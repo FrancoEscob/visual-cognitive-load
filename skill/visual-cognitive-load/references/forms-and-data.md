@@ -6,7 +6,7 @@ Read this reference whenever forms, multi-step onboarding, complex workflows, or
 
 ## Part 1: Forms & Transactional Flows (NN/g 4 Principles, Wang 2025)
 
-Every form field costs interpretation, memory retrieval, formatting, and decision effort. Apply all 4 principles:
+Every form field costs interpretation, memory retrieval, formatting, and decision effort. Check all 4 principles:
 
 ### 1. Structure (Clear Path, Zero Scan Ambiguity)
 - **Single-column layout by default:** Vertical scanning keeps visual order, Tab order, and screen-reader order identical (only pair tightly coupled micro-fields like `City / State / ZIP` or `MM / YY` when culturally inseparable).
@@ -63,7 +63,7 @@ Match visual encoding to the user's analytical task:
 5. **Color saturation / lightness** -> Quantitative heatmaps (light-to-dark single hue, never rainbow scales).
 6. **Color hue** -> Nominal categories only (`<= 5–6` distinct hues, always paired with text/shape/pattern for colorblind accessibility).
 
-### 2. Four-Criteria Visualization Audit (All 4 Must Pass)
+### 2. Four-Criteria Visualization Audit (Check All 4)
 - **Clarity (< 5s takeaway):** Descriptive title stating the insight or exact metric, labeled axes with units, direct data labels on series instead of eye-zippering back to distant legends.
 - **Efficiency (Data-Ink Ratio):** Strip heavy gridlines, background textures, decorative 3D, and repeated caption chrome; highlight the 1 target series in accent while muting comparison series in neutral gray.
 - **Integrity (Zero Misleads):** Start bar-chart baselines at `0`; use uniform scale intervals; show absolute + relative numbers together (`+500%` without `$10k -> $50k` creates false anchoring); avoid cherry-picked date ranges or biased framing.

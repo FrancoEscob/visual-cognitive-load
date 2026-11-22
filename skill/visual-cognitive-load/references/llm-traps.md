@@ -44,7 +44,7 @@ Stable IDs for failures seen in real LLM-generated and hand-built interfaces. Ci
 
 | ID | Symptom | Cognitive failure | Fix |
 |---|---|---|---|
-| `cog/left-stripe-slop` | Coloured bar on one edge of cards or callouts, purple-blue gradients, icon-in-tinted-square rows, emoji as icons. | A generic tell that lowers perceived craft. Applies to unmotivated defaults, never to a product's deliberate signature. | Full subtle borders or surface steps, a calibrated SVG icon set, a domain-derived palette. |
+| `cog/left-stripe-slop` | Colored bar on one edge of cards or callouts, purple-blue gradients, icon-in-tinted-square rows, emoji as icons. | A generic tell that lowers perceived craft. Applies to unmotivated defaults, never to a product's deliberate signature. | Full subtle borders or surface steps, a calibrated SVG icon set, a domain-derived palette. |
 | `cog/theme-cosplay` | Literal themed vocabulary or screensaver backgrounds in a serious tool. | Breaks MAYA typicality and trust; adds decorative noise. | Express the domain through light, material, type and one functional signature. |
 
 ---
@@ -56,7 +56,7 @@ Stable IDs for failures seen in real LLM-generated and hand-built interfaces. Ci
 | `cog/low-contrast` | Text below its APCA floor (`Lc 75` body and any text under `14px`, `60` larger labels, `45` large headings). | Lower acuity raises reading effort, most for small text in negative polarity (Piepenbrock et al.). | Raise the text token one luminance step. When the token is global, report it as one finding for the whole product. |
 | `cog/small-text` | Readable text below `12px`, or touch inputs below `16px`. | Acuity limit; iOS zooms inputs under `16px`. | Raise to the floor; move whisper-level metadata on demand. |
 | `cog/small-target` | Hit area below `44px` on touch or `24px` on pointer. | Fitts's Law: small, close targets cost time and errors. | Enlarge the hit area (padding or an invisible extension), keeping the visual size. |
-| `cog/colour-only` | A state, category or alert told apart by colour alone. | Invisible to colour-blind readers; forces colour-to-meaning recall for everyone. | Add text, an icon or a shape to the colour. |
+| `cog/color-only` | A state, category or alert told apart by color alone. | Invisible to color-blind readers; forces color-to-meaning recall for everyone. | Add text, an icon or a shape to the color. |
 | `cog/invisible-boundaries` | `6–8%` borders on dark surfaces (`< Lc 15`), or no tonal step between panels and inputs. | Broken figure-ground and common region (Palmer & Rock): modules melt, inputs vanish. | Three stepped surface planes with `>= Lc 15` edges; distinct fills for controls. |
 | `cog/dark-halation` | Pure `#FFFFFF` on `#000000`, or small light-on-dark body copy. | Retinal blooming in negative polarity. | Soft off-white on deep charcoal; body `>= 14px`; line-height near `1.55`. |
 | `cog/optical-misalignment` | Labels, icons or buttons miss their container's dominant edge by `>= 2px`. | More alignment axes raise visual entropy (Miniukovich). | Align through shared inset tokens, never single-item nudges. |

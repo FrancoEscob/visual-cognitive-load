@@ -23,7 +23,7 @@ Signature:  [1 visual or spatial element that could ONLY belong to this product 
 Rejecting:  [Default 1 -> Domain alternative], [Default 2 -> Alternative], [Default 3 -> Alternative]
 ```
 
-**Litmus test:** Remove the brand name from your brief. Could a reader still tell what product this is? If not, deepen the framing.
+**Litmus test:** Remove the brand name from your framing. Could a reader still tell what product this is? If not, deepen the framing.
 
 **Tone calibration guardrail:** Translate domain metaphors into **materials, light, proportion, and structure** — never literal cosplay copy (e.g., an executive accelerator named *Astral* gets obsidian surfaces, optical light horizon, and a 12-week trajectory arc — *not* "Pre-Flight Launchpad" or sci-fi spaceship labels).
 

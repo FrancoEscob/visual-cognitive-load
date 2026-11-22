@@ -85,3 +85,24 @@ Tres revisiones independientes sobre el primer borrador de la V2 (commit `640be5
 - La tabla completa de APCA por tamaño y peso: se simplificó a una sola regla (texto chico, contraste alto).
 
 **Pendiente de probar:** una ronda 4 con la V2 sobre la pantalla Negocio real, con el dueño contestando el acuerdo.
+
+## Segunda vuelta con Gemini 4 Neon
+
+Sobre la V2 ya corregida. Tres agentes: una segunda auditoría de redacción, una búsqueda de casos que la rompen y una simulación autónoma.
+
+**Segunda auditoría de redacción.** Veredicto: lista para probar con agentes reales. Puntajes, primera vuelta → segunda: previsibilidad 7 → 8,5; claridad de conceptos 8 → 9; criterios de finalización 5 → 8; concisión 7 → 8,5; consistencia interna 5 → 7,5. Lo que pidió y se hizo:
+
+- La sonda ahora recorre todo el scroll y guarda dos capturas por tamaño: la primera pantalla y la página completa, con las marcas en su lugar.
+- El contraste bajo permitido para títulos (45) vale solo para títulos grandes (24 px en negrita o 36 px).
+- El paso de construir termina cuando el producto compila y se muestra sin errores.
+- Ortografía americana en todos los nombres (`cog/color-only`).
+
+**Casos que la rompen.** Robustez: 6 de 10. Cinco fallas de fondo, todas corregidas:
+
+- **Un pedido mínimo disparaba el proceso entero.** Franco lo resumió así: el agente tiene que ser inteligente; la skill es una guía con pasos que dependen del contexto, no veinte pasos al pie de la letra. Si se pide cambiar un color, no hace falta una hora de capturas y revisiones. La skill ahora abre con «Cómo usar esta guía»: cada pedido ya trae parte del acuerdo, cada paso cubre solo lo que el pedido deja abierto, y cuánto proceso hace falta se juzga por lo que costaría equivocarse.
+- **Los pisos se contradecían** (el acuerdo mandaba sobre ellos, pero la comprobación final los exigía sin excepción). Ahora: los cambios del agente siempre los cumplen; si la identidad existente está por debajo, el dueño decide, y si la mantiene queda anotada como excepción aceptada.
+- **No servía para una pantalla que no existe.** Mirar pasó a ser «juntar la evidencia que haya».
+- **El acuerdo quedaba congelado.** Ahora es vivo: una corrección del dueño, incluso después de ver el resultado, actualiza la línea que toca y el trabajo vuelve al paso que corresponde.
+- **Empujaba a inventar problemas.** Ahora puede decir «no hay nada serio» y recomendar no tocar.
+
+Además: «decidí vos» cuenta como confirmación de lo recomendado; en un recorrido, cada paso tiene que justificar su lugar; y un pedido que nombra su capa se diagnostica en esa capa y en las más profundas, donde puede estar la causa.
