@@ -1,0 +1,4642 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DashboardM · Negocio — Panel ejecutivo diario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — «Grafito» (Dark Default) & «Papel» (Light)
+       Calibrated for APCA Lc >= 75 body, >= 60 labels, >= 18 structural borders
+       ========================================================================= */
+    :root,
+    [data-theme="dark"] {
+      --bg-canvas: #0C0D10;
+      --bg-surface: #15171D;
+      --bg-elevated: #1F222B;
+      --bg-hover: #282C37;
+      --bg-backdrop: rgba(8, 9, 12, 0.72);
+
+      --border-subtle: #4A5161;
+      --border-default: #555D70;
+      --border-strong: #6D768D;
+
+      --ink-1: #F4F2ED;
+      --ink-2: #E2DED6;
+      --ink-3: #CFCBC2;
+
+      --accent: #E5AA4E;
+      --accent-hover: #EEB966;
+      --accent-ink: #111318;
+      --accent-line: #E5AA4E;
+      --accent-soft: #272115;
+      --accent-border: #8E6E38;
+      --accent-text: #F2C170;
+
+      --red-dot: #F05A5A;
+      --red-text: #FF9A96;
+      --red-bg: #271618;
+      --red-border: #A84F4F;
+
+      --amber-dot: #E2A23B;
+      --amber-text: #F2C170;
+      --amber-bg: #261F13;
+      --amber-border: #8F6D34;
+
+      --green-dot: #44B87E;
+      --green-text: #7AE0AC;
+      --green-bg: #13241C;
+      --green-border: #3F8462;
+
+      --neutral-pill-bg: #222530;
+      --neutral-pill-border: #586074;
+      --neutral-pill-text: #D2CEC6;
+
+      --bar-track: #262A35;
+      --bar-muted: #6C7488;
+      --chart-grid: #313644;
+      --chart-prev: #9299AC;
+
+      --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.55);
+      --focus-ring: #F2C170;
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #F4F1EA;
+      --bg-surface: #FCFBF8;
+      --bg-elevated: #ECE7DC;
+      --bg-hover: #E2DCD0;
+      --bg-backdrop: rgba(22, 24, 29, 0.45);
+
+      --border-subtle: #B6AFA2;
+      --border-default: #9F9789;
+      --border-strong: #7B7468;
+
+      --ink-1: #16181D;
+      --ink-2: #2E323C;
+      --ink-3: #454A56;
+
+      --accent: #181A20;
+      --accent-hover: #2C303A;
+      --accent-ink: #FCFBF8;
+      --accent-line: #9B5E0E;
+      --accent-soft: #F4EAD8;
+      --accent-border: #A47533;
+      --accent-text: #764609;
+
+      --red-dot: #C92A2A;
+      --red-text: #9C1D1D;
+      --red-bg: #FCEEEE;
+      --red-border: #C77474;
+
+      --amber-dot: #B86E11;
+      --amber-text: #7A4607;
+      --amber-bg: #FBF1DF;
+      --amber-border: #BE904B;
+
+      --green-dot: #1E7E4F;
+      --green-text: #145B38;
+      --green-bg: #EBF6EF;
+      --green-border: #68A383;
+
+      --neutral-pill-bg: #ECE7DC;
+      --neutral-pill-border: #9F9789;
+      --neutral-pill-text: #343842;
+
+      --bar-track: #E5DFD3;
+      --bar-muted: #827B6F;
+      --chart-grid: #D9D2C5;
+      --chart-prev: #6D7382;
+
+      --shadow-drawer: -12px 0 32px rgba(22, 24, 29, 0.16);
+      --focus-ring: #9B5E0E;
+    }
+
+    /* =========================================================================
+       BASE & TYPOGRAPHY (Zero text < 12px, tabular numerals everywhere)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    @media (min-width: 2000px) {
+      html { font-size: 16px; }
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink-1);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, p, ul, ol, figure {
+      margin: 0;
+    }
+
+    .font-serif {
+      font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       INTERACTIVE CONTROLS & FOCUS RING
+       ========================================================================= */
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      transition: background-color 90ms ease, border-color 90ms ease, color 90ms ease, transform 75ms ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 18px;
+      border-radius: 7px;
+      background-color: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.933rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover:not(:disabled) {
+        background-color: var(--accent-hover);
+      }
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 7px;
+      background-color: var(--bg-elevated);
+      color: var(--ink-1);
+      border: 1px solid var(--border-default);
+      font-size: 0.867rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      .btn-secondary:hover:not(:disabled) {
+        background-color: var(--bg-hover);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .btn-quiet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background-color: transparent;
+      color: var(--ink-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.867rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      .btn-quiet:hover:not(:disabled) {
+        background-color: var(--bg-elevated);
+        color: var(--ink-1);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 0 4px;
+      color: var(--ink-1);
+      font-size: 0.867rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--border-strong);
+      border-radius: 4px;
+    }
+
+    @media (hover: hover) {
+      .btn-link:hover {
+        text-decoration-color: var(--ink-1);
+      }
+    }
+
+    .icon-sm {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       LAYOUT SHELL — Shared Optical Rail (390 / 1440 / 2560)
+       ========================================================================= */
+    .shell {
+      width: 100%;
+      max-width: 1240px;
+      margin-inline: auto;
+      padding-inline: 32px;
+    }
+
+    @media (min-width: 2000px) {
+      .shell {
+        max-width: 1440px;
+        padding-inline: 40px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        padding-inline: 16px;
+      }
+    }
+
+    /* =========================================================================
+       MASTHEAD (Compact Executive Bar)
+       ========================================================================= */
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 64px;
+      padding-block: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
+      line-height: 1.1;
+    }
+
+    .brand-sep {
+      color: var(--border-strong);
+      font-size: 1rem;
+    }
+
+    .brand-sub {
+      font-size: 0.867rem;
+      font-weight: 500;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    .masthead-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 5px;
+      font-size: 0.867rem;
+      font-weight: 500;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      .seg-btn:hover:not([aria-pressed="true"]) {
+        color: var(--ink-1);
+        background-color: var(--bg-elevated);
+      }
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--bg-elevated);
+      color: var(--ink-1);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+    }
+
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      color: var(--ink-1);
+      font-size: 0.867rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      .health-pill:hover {
+        background-color: var(--bg-elevated);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      color: var(--ink-2);
+      font-size: 0.867rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      .theme-btn:hover {
+        color: var(--ink-1);
+        background-color: var(--bg-elevated);
+        border-color: var(--border-strong);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .masthead-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding-block: 12px;
+      }
+      .masthead-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .masthead-controls {
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .period-seg {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .period-seg .seg-btn {
+        min-height: 44px;
+        padding: 0 8px;
+        font-size: 0.867rem;
+      }
+      .health-pill, .theme-btn {
+        min-height: 44px;
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+    }
+
+    /* =========================================================================
+       STATUS PILLS & SEMANTIC INDICATORS (No left-stripe slop, >= 12px)
+       ========================================================================= */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-red {
+      background-color: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+    .status-red .status-dot { background-color: var(--red-dot); }
+
+    .status-amber {
+      background-color: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+    .status-amber .status-dot { background-color: var(--amber-dot); }
+
+    .status-green {
+      background-color: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+    .status-green .status-dot { background-color: var(--green-dot); }
+
+    .status-neutral {
+      background-color: var(--neutral-pill-bg);
+      border-color: var(--neutral-pill-border);
+      color: var(--neutral-pill-text);
+    }
+    .status-neutral .status-dot { background-color: var(--ink-3); }
+
+    .status-missing {
+      background-color: transparent;
+      border: 1.5px dashed var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE FLOW (Strict vertical rhythm: 32px–48px between bands)
+       ========================================================================= */
+    main {
+      padding-top: 28px;
+      padding-bottom: 72px;
+    }
+
+    .band {
+      margin-bottom: 44px;
+    }
+
+    .band-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .band-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .band-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.467rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .band-meta {
+      font-size: 0.867rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       LAYER 1A — SIGNATURE: RITMO DEL MES (Plumb-Line Pace Instrument)
+       ========================================================================= */
+    .pace-band {
+      padding-bottom: 26px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .pace-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .pace-headline-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pace-context {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.867rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .pace-figure-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pace-hero-value {
+      font-size: clamp(2rem, 3.2vw, 2.667rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--ink-1);
+    }
+
+    .pace-hero-target {
+      font-size: 1.067rem;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .pace-gap-summary {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pace-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-end;
+    }
+
+    @media (max-width: 760px) {
+      .pace-stat {
+        align-items: flex-start;
+      }
+    }
+
+    .pace-stat-label {
+      font-size: 0.8rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .pace-stat-value {
+      font-size: 1.067rem;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .pace-stat-value.is-amber { color: var(--amber-text); }
+    .pace-stat-value.is-red { color: var(--red-text); }
+    .pace-stat-value.is-green { color: var(--green-text); }
+
+    /* Plumb-Line Pace Ruler */
+    .plumb-ruler {
+      position: relative;
+      padding-top: 24px;
+      padding-bottom: 6px;
+    }
+
+    .plumb-marker-label {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .plumb-marker-label.align-right {
+      transform: translateX(-100%);
+    }
+
+    .plumb-track {
+      position: relative;
+      height: 14px;
+      border-radius: 4px;
+      background-color: var(--bar-track);
+      border: 1px solid var(--border-subtle);
+      overflow: visible;
+    }
+
+    .plumb-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 240ms ease;
+    }
+
+    .plumb-fill.tone-amber { background-color: var(--amber-dot); }
+    .plumb-fill.tone-red { background-color: var(--red-dot); }
+    .plumb-fill.tone-green { background-color: var(--green-dot); }
+
+    .plumb-line {
+      position: absolute;
+      top: -6px;
+      bottom: -6px;
+      width: 2px;
+      background-color: var(--ink-1);
+      border-radius: 1px;
+    }
+
+    .plumb-ticks {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       LAYER 1B — DECIDIR HOY (1 Focal Critical Block + 3 Peer Rows + Scent)
+       ========================================================================= */
+    .decision-focal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: center;
+      padding: 20px 22px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--red-border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .decision-focal.is-calm {
+      border-color: var(--green-border);
+    }
+
+    .decision-focal.is-amber {
+      border-color: var(--amber-border);
+    }
+
+    .decision-focal-main {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .decision-focal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .decision-focal-title {
+      font-size: 1.133rem;
+      font-weight: 600;
+      color: var(--ink-1);
+      line-height: 1.3;
+    }
+
+    .decision-focal-metric {
+      font-size: 1.267rem;
+      font-weight: 700;
+      color: var(--red-text);
+    }
+
+    .decision-focal.is-amber .decision-focal-metric { color: var(--amber-text); }
+    .decision-focal.is-calm .decision-focal-metric { color: var(--green-text); }
+
+    .decision-focal-desc {
+      font-size: 0.933rem;
+      color: var(--ink-2);
+      max-width: 66ch;
+      text-wrap: pretty;
+    }
+
+    .decision-focal-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 760px) {
+      .decision-focal {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 14px;
+      }
+      .decision-focal-actions {
+        width: 100%;
+      }
+      .decision-focal-actions .btn-primary,
+      .decision-focal-actions .btn-secondary {
+        width: 100%;
+        min-height: 44px;
+      }
+    }
+
+    /* Peer decision rows (clean ruled list, proximity-grouped, zero carditis) */
+    .decision-list {
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .decision-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .decision-row:last-child {
+      border-bottom: none;
+    }
+
+    .decision-row-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .decision-row-line {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .decision-row-name {
+      font-size: 0.967rem;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .decision-row-value {
+      font-size: 0.967rem;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    .decision-row-value.is-green { color: var(--green-text); }
+    .decision-row-value.is-amber { color: var(--amber-text); }
+    .decision-row-value.is-red { color: var(--red-text); }
+
+    .decision-row-sub {
+      font-size: 0.867rem;
+      color: var(--ink-3);
+      max-width: 64ch;
+    }
+
+    @media (max-width: 760px) {
+      .decision-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px 0;
+      }
+      .decision-row .btn-secondary,
+      .decision-row .btn-quiet {
+        width: 100%;
+        min-height: 44px;
+      }
+    }
+
+    .decision-scent-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .decision-scent-text {
+      font-size: 0.867rem;
+      color: var(--ink-3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .decision-scent-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .minor-inline-box {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       LAYER 2A — LAS 9 CIFRAS (3-Column Ruled Accounting Ledger)
+       ========================================================================= */
+    .ledger-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 32px;
+    }
+
+    .ledger-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .ledger-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .ledger-col-title {
+      font-size: 0.933rem;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .ledger-col-tag {
+      font-size: 0.8rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .kpi-entry {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kpi-entry-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-label {
+      font-size: 0.867rem;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .kpi-value {
+      font-size: 1.533rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-1);
+      line-height: 1.15;
+    }
+
+    .kpi-value.is-red { color: var(--red-text); }
+
+    .kpi-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--ink-3);
+    }
+
+    .kpi-cue-btn {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--amber-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (max-width: 960px) {
+      .ledger-panel {
+        grid-template-columns: 1fr;
+        padding: 18px 16px;
+        gap: 28px;
+      }
+    }
+
+    /* =========================================================================
+       LAYER 2B — EMBUDOS (Perfil vs VSL + Sin embudo)
+       ========================================================================= */
+    .funnels-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .funnel-sheet {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .funnel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .funnel-name-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .funnel-name {
+      font-size: 1.133rem;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .funnel-share {
+      font-size: 0.867rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .funnel-rev {
+      font-size: 1.667rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-1);
+    }
+
+    .funnel-bar-track {
+      height: 8px;
+      border-radius: 4px;
+      background-color: var(--bar-track);
+      overflow: hidden;
+    }
+
+    .funnel-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+    }
+
+    .funnel-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .funnel-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .funnel-metric-label {
+      font-size: 0.8rem;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .funnel-metric-val {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .funnel-metric-val.is-red { color: var(--red-text); }
+    .funnel-metric-val.is-green { color: var(--green-text); }
+
+    .funnel-ig-note {
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.867rem;
+      color: var(--ink-2);
+    }
+
+    .funnel-unattributed {
+      margin-top: 14px;
+      padding: 12px 18px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      border: 1px dashed var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.867rem;
+      color: var(--ink-2);
+    }
+
+    /* Funnel Detail Table */
+    .table-surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-3);
+      border-bottom: 1px solid var(--border-default);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--ink-1);
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table .col-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 820px) {
+      .funnels-grid {
+        grid-template-columns: 1fr;
+      }
+      .funnel-sheet {
+        padding: 16px;
+      }
+      .funnel-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* =========================================================================
+       LAYER 2C — EVOLUCIÓN DIARIA (Data-Ink SVG Chart)
+       ========================================================================= */
+    .chart-surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      padding: 20px 22px;
+    }
+
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .chart-summary {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-total {
+      font-size: 1.467rem;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    .chart-compare-note {
+      font-size: 0.867rem;
+      color: var(--ink-3);
+    }
+
+    .chart-stage {
+      width: 100%;
+      position: relative;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: 270px;
+      overflow: visible;
+    }
+
+    @media (max-width: 640px) {
+      .chart-surface {
+        padding: 16px;
+      }
+      .chart-svg {
+        height: 230px;
+      }
+    }
+
+    .chart-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.867rem;
+    }
+
+    .chart-readout {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--ink-2);
+    }
+
+    .chart-events-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--ink-3);
+      font-size: 0.8rem;
+    }
+
+    .event-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-2);
+    }
+
+    .event-marker-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background-color: var(--accent-line);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       LAYER 2D — AGENDAS POR PROCEDENCIA & DINERO (2-Col Broadsheet Spread)
+       ========================================================================= */
+    .split-spread {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .split-spread {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .module-sheet {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .module-sheet {
+        padding: 16px;
+      }
+    }
+
+    .module-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .module-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.333rem;
+      font-weight: 600;
+      color: var(--ink-1);
+      line-height: 1.2;
+    }
+
+    .module-total {
+      font-size: 1.067rem;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    /* Horizontal Aligned Bars (Agendas) */
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 148px minmax(0, 1fr) 82px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .hbar-label {
+      font-size: 0.867rem;
+      color: var(--ink-2);
+      font-weight: 500;
+    }
+
+    .hbar-track {
+      height: 10px;
+      background-color: var(--bar-track);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background-color: var(--accent-line);
+    }
+
+    .hbar-fill.is-muted {
+      background-color: var(--bar-muted);
+    }
+
+    .hbar-val {
+      text-align: right;
+      font-size: 0.867rem;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+
+    .hbar-pct {
+      font-weight: 400;
+      color: var(--ink-3);
+      margin-left: 4px;
+    }
+
+    @media (max-width: 520px) {
+      .hbar-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 5px;
+      }
+      .hbar-track {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+
+    /* Disclosure Panel (Quién creó la cita) */
+    .disclosure-block {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .disclosure-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      font-size: 0.867rem;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    @media (hover: hover) {
+      .disclosure-trigger:hover {
+        background-color: var(--bg-hover);
+      }
+    }
+
+    .creator-breakdown {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    @media (max-width: 520px) {
+      .creator-breakdown {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .creator-stat {
+      padding: 10px 12px;
+      border-radius: 7px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .creator-stat-label {
+      font-size: 0.8rem;
+      color: var(--ink-3);
+    }
+
+    .creator-stat-val {
+      font-size: 1.067rem;
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    .agenda-footer-action {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       WATERFALL CASCADE (Facturación -> Resultado) + PENDIENTE DE COBRO
+       ========================================================================= */
+    .waterfall-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .wf-row {
+      display: grid;
+      grid-template-columns: 122px minmax(0, 1fr) 104px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .wf-row.is-total {
+      padding-top: 10px;
+      margin-top: 4px;
+      border-top: 1px solid var(--border-default);
+    }
+
+    .wf-label {
+      font-size: 0.867rem;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .wf-row.is-total .wf-label {
+      font-weight: 700;
+      color: var(--ink-1);
+    }
+
+    .wf-track {
+      position: relative;
+      height: 16px;
+      background-color: var(--bar-track);
+      border-radius: 3px;
+    }
+
+    .wf-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 3px;
+    }
+
+    .wf-bar.is-rev { background-color: var(--ink-2); }
+    .wf-bar.is-cost { background-color: var(--bar-muted); }
+    .wf-bar.is-res { background-color: var(--green-dot); }
+
+    .wf-missing-slot {
+      width: 100%;
+      height: 28px;
+      border-radius: 5px;
+      border: 1.5px dashed var(--amber-border);
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+    }
+
+    @media (hover: hover) {
+      .wf-missing-slot:hover {
+        border-color: var(--amber-text);
+      }
+    }
+
+    .wf-amount {
+      text-align: right;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+    }
+
+    .wf-amount.is-cost { color: var(--ink-2); }
+    .wf-amount.is-missing { color: var(--amber-text); }
+    .wf-amount.is-res { font-weight: 700; color: var(--green-text); }
+
+    @media (max-width: 520px) {
+      .wf-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        row-gap: 5px;
+      }
+      .wf-track, .wf-missing-slot {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+    }
+
+    /* Aging Bar & Client Balances (Proximity-first, zero nested carditis) */
+    .pending-block {
+      margin-top: 8px;
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-divider {
+      border: 0;
+      height: 1px;
+      background-color: var(--border-subtle);
+      margin: 4px 0 0;
+    }
+
+    .pending-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pending-title {
+      font-size: 0.967rem;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .aging-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 4px;
+      overflow: hidden;
+      gap: 2px;
+      background-color: var(--bar-track);
+    }
+
+    .aging-seg-1 { background-color: var(--amber-dot); }
+    .aging-seg-2 { background-color: #D4783A; }
+    .aging-seg-3 { background-color: var(--red-dot); }
+
+    .aging-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--ink-2);
+    }
+
+    .client-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .client-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.867rem;
+    }
+
+    .client-name {
+      color: var(--ink-1);
+      font-weight: 500;
+    }
+
+    .client-meta {
+      color: var(--ink-3);
+      font-size: 0.8rem;
+      margin-left: 8px;
+    }
+
+    /* =========================================================================
+       LAYER 3 — SLIDE-OVER DRAWER (Accessible Modal + NN/g Forms)
+       ========================================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: var(--bg-backdrop);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop[hidden] {
+      display: none;
+    }
+
+    .drawer-panel {
+      width: min(640px, 100vw);
+      height: 100%;
+      background-color: var(--bg-canvas);
+      border-left: 1px solid var(--border-default);
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      background-color: var(--bg-surface);
+    }
+
+    .drawer-title {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.333rem;
+      font-weight: 600;
+      color: var(--ink-1);
+      line-height: 1.25;
+    }
+
+    .drawer-subtitle {
+      margin-top: 4px;
+      font-size: 0.867rem;
+      color: var(--ink-3);
+      max-width: 56ch;
+    }
+
+    .drawer-close {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 7px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-elevated);
+      color: var(--ink-1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) {
+      .drawer-close:hover {
+        background-color: var(--bg-hover);
+      }
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 20px 22px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .drawer-header, .drawer-body {
+        padding-inline: 16px;
+      }
+      .drawer-close {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+
+    /* Drawer Internal Components */
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+
+    .filter-chip {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-surface);
+      color: var(--ink-2);
+      font-size: 0.833rem;
+      font-weight: 500;
+    }
+
+    .filter-chip[aria-pressed="true"] {
+      background-color: var(--bg-elevated);
+      border-color: var(--accent-line);
+      color: var(--ink-1);
+      font-weight: 600;
+    }
+
+    @media (max-width: 640px) {
+      .filter-chip {
+        min-height: 44px;
+      }
+    }
+
+    .detail-box {
+      padding: 16px 18px;
+      border-radius: 9px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    @media (max-width: 520px) {
+      .detail-kv-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .queue-item {
+      padding: 14px 16px;
+      border-radius: 9px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .queue-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .queue-actions button {
+        min-height: 44px;
+        flex: 1 1 auto;
+      }
+    }
+
+    /* NN/g Form Styling */
+    .nng-form {
+      margin-top: 6px;
+      padding: 14px;
+      border-radius: 8px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.867rem;
+      font-weight: 600;
+      color: var(--ink-1);
+    }
+
+    .field-helper {
+      font-size: 0.8rem;
+      color: var(--ink-3);
+    }
+
+    .field-input, .field-select {
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-1);
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    .field-input.is-narrow {
+      max-width: 220px;
+    }
+
+    .field-input[aria-invalid="true"] {
+      border-color: var(--red-dot);
+    }
+
+    .field-error {
+      font-size: 0.833rem;
+      font-weight: 500;
+      color: var(--red-text);
+    }
+
+    /* Controls Matrix inside Drawer */
+    .controls-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.833rem;
+      color: var(--ink-2);
+    }
+
+    .sort-select {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 7px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      color: var(--ink-1);
+      font-size: 0.833rem;
+    }
+
+    .control-row-card {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) 90px 110px auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .control-row-card:last-child {
+      border-bottom: none;
+    }
+
+    @media (max-width: 600px) {
+      .control-row-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 10px;
+      }
+      .control-meta-pair {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* Live Feedback Toast with Undo */
+    .toast-region {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      z-index: 80;
+      max-width: min(440px, calc(100vw - 32px));
+    }
+
+    .toast-card {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      font-size: 0.867rem;
+      color: var(--ink-1);
+    }
+
+    @media (max-width: 640px) {
+      .toast-region {
+        right: 16px;
+        left: 16px;
+        bottom: 16px;
+      }
+    }
+
+    /* Final cascade mobile touch-target guarantee (>= 44x44px at <= 760px) */
+    @media (max-width: 760px) {
+      .btn-primary,
+      .btn-secondary,
+      .btn-quiet,
+      .btn-link,
+      .seg-btn,
+      .kpi-cue-btn,
+      .disclosure-trigger,
+      .wf-missing-slot,
+      .filter-chip {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .kpi-cue-btn {
+        padding: 8px 4px;
+      }
+      .chart-metric-seg {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .funnel-view-seg {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       EXECUTIVE MASTHEAD
+       ===================================================================== -->
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand-group">
+        <span class="brand-title">Negocio</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub">Creator Founder · EUR</span>
+      </div>
+
+      <div class="masthead-controls">
+        <div class="segmented period-seg" role="group" aria-label="Periodo de análisis">
+          <button type="button" class="seg-btn" data-period="nov" aria-pressed="true">1–18 Nov</button>
+          <button type="button" class="seg-btn" data-period="oct" aria-pressed="false">Oct 2026</button>
+          <button type="button" class="seg-btn" data-period="7d" aria-pressed="false">Últimos 7 días</button>
+        </div>
+
+        <button type="button" class="health-pill" id="btn-open-controls-top" data-focus-id="controls-top">
+          <span class="status-dot" id="top-health-dot" style="background-color: var(--amber-dot);"></span>
+          <span id="top-health-label" class="num">9/16 en objetivo</span>
+        </button>
+
+        <button type="button" class="theme-btn" id="btn-theme-toggle" aria-label="Cambiar tema de color">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" id="theme-icon">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <span id="theme-label">Papel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT (3-Layer Progressive Disclosure)
+       ===================================================================== -->
+  <main class="shell" id="app-main">
+    <!-- LAYER 1A: Ritmo del mes (Signature Plumb-Line Instrument) -->
+    <section class="pace-band" aria-labelledby="pace-heading" id="section-pace"></section>
+
+    <!-- LAYER 1B: Decidir hoy (<= 4 focal chunks, 1 Primary CTA) -->
+    <section class="band" aria-labelledby="decisions-heading" id="section-decisions"></section>
+
+    <!-- LAYER 2A: Las 9 cifras del periodo (3-Column Ruled Ledger) -->
+    <section class="band" aria-labelledby="kpis-heading" id="section-kpis"></section>
+
+    <!-- LAYER 2B: Embudos (Perfil vs VSL + Sin embudo) -->
+    <section class="band" aria-labelledby="funnels-heading" id="section-funnels"></section>
+
+    <!-- LAYER 2C: Evolución diaria (SVG Time Series) -->
+    <section class="band" aria-labelledby="evolution-heading" id="section-evolution"></section>
+
+    <!-- LAYER 2D: Agendas por procedencia + Dinero (Cascada & Pendiente) -->
+    <section class="band split-spread" aria-label="Agendas por procedencia y dinero" id="section-spread"></section>
+  </main>
+
+  <!-- =====================================================================
+       LAYER 3: ON-DEMAND SLIDE-OVER DRAWER
+       ===================================================================== -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" id="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h2 class="drawer-title" id="drawer-title" tabindex="-1">Detalle</h2>
+          <p class="drawer-subtitle" id="drawer-subtitle"></p>
+        </div>
+        <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="Cerrar panel">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+  </div>
+
+  <!-- Live Feedback Toast -->
+  <div class="toast-region" aria-live="polite" id="toast-region"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         FORMATTING HELPERS (European Spanish EUR, always dot-grouped thousands)
+         ===================================================================== */
+      const fmtInt = (n) => Math.round(n).toLocaleString('es-ES', { useGrouping: 'always' });
+      const fmtEur = (n, signed = false) => {
+        const abs = Math.round(Math.abs(n)).toLocaleString('es-ES', { useGrouping: 'always' });
+        if (n < 0) return `\u2212€${abs}`;
+        if (signed && n > 0) return `+€${abs}`;
+        return `€${abs}`;
+      };
+      const fmtPct = (n, decimals = 1, signed = false) => {
+        const abs = Math.abs(n).toFixed(decimals).replace('.', ',');
+        if (n < 0) return `\u2212${abs} %`;
+        if (signed && n > 0) return `+${abs} %`;
+        return `${abs} %`;
+      };
+      const fmtRoas = (n) => `${n.toFixed(2).replace('.', ',')}×`;
+
+      const ICON_CHEVRON = `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>`;
+      const ICON_DOWN = `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>`;
+      const ICON_UP = `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>`;
+      const ICON_INFO = `<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4M12 8h.01"></path></svg>`;
+
+      /* =====================================================================
+         REALISTIC APPOINTMENT & PAYMENT GENERATORS (1:1 Exact Totals)
+         ===================================================================== */
+      function buildNovAppointments() {
+        const perfilNames = [
+          ['Laura Serrano', '18 nov · 11:30', 'Carlos M.'],
+          ['Diego Ibáñez', '18 nov · 10:00', 'Paula R.'],
+          ['Sofía Benítez', '17 nov · 18:00', 'Carlos M.'],
+          ['Andrés Velasco', '17 nov · 16:30', 'Nuria G.'],
+          ['Marina Lozano', '17 nov · 12:00', 'Paula R.'],
+          ['Javier Pardo', '16 nov · 19:00', 'Carlos M.'],
+          ['Elena Morales', '16 nov · 17:00', 'Nuria G.'],
+          ['Pablo Cuevas', '16 nov · 11:00', 'Paula R.'],
+          ['Lucía Navarro', '15 nov · 18:30', 'Carlos M.'],
+          ['Hugo Delgado', '15 nov · 15:00', 'Nuria G.'],
+          ['Carmen Ortiz', '15 nov · 10:30', 'Paula R.'],
+          ['Iván Herrera', '14 nov · 17:30', 'Carlos M.'],
+          ['Beatriz León', '14 nov · 12:30', 'Nuria G.'],
+          ['Sergio Ramos', '13 nov · 16:00', 'Paula R.']
+        ];
+        const vslNames = [
+          ['Álvaro Domínguez', '18 nov · 12:00', 'Carlos M.'],
+          ['Marta Soler', '18 nov · 09:30', 'Nuria G.'],
+          ['Rubén Castro', '17 nov · 19:00', 'Paula R.'],
+          ['Patricia Gil', '17 nov · 15:30', 'Carlos M.'],
+          ['Óscar Fuentes', '16 nov · 18:00', 'Nuria G.'],
+          ['Irene Gallego', '16 nov · 13:00', 'Paula R.'],
+          ['Tomás Vidal', '15 nov · 17:00', 'Carlos M.'],
+          ['Raquel Molina', '15 nov · 11:30', 'Nuria G.'],
+          ['David Cortés', '14 nov · 16:30', 'Paula R.']
+        ];
+        const list = [];
+        perfilNames.forEach(([lead, when, closer], i) => {
+          list.push({ id: `nov-p-${i + 1}`, lead, funnel: 'Perfil', when, closer, status: null });
+        });
+        vslNames.forEach(([lead, when, closer], i) => {
+          list.push({ id: `nov-v-${i + 1}`, lead, funnel: 'VSL', when, closer, status: null });
+        });
+        return list; // Exact 14 Perfil + 9 VSL = 23
+      }
+
+      function build7dAppointments() {
+        const perfil = [
+          ['Laura Serrano', '18 nov · 11:30', 'Carlos M.'],
+          ['Diego Ibáñez', '18 nov · 10:00', 'Paula R.'],
+          ['Sofía Benítez', '17 nov · 18:00', 'Carlos M.'],
+          ['Andrés Velasco', '17 nov · 16:30', 'Nuria G.'],
+          ['Marina Lozano', '16 nov · 12:00', 'Paula R.'],
+          ['Javier Pardo', '15 nov · 19:00', 'Carlos M.']
+        ];
+        const vsl = [
+          ['Álvaro Domínguez', '18 nov · 12:00', 'Carlos M.'],
+          ['Marta Soler', '18 nov · 09:30', 'Nuria G.'],
+          ['Rubén Castro', '17 nov · 19:00', 'Paula R.'],
+          ['Patricia Gil', '16 nov · 15:30', 'Carlos M.'],
+          ['Óscar Fuentes', '15 nov · 18:00', 'Nuria G.']
+        ];
+        const list = [];
+        perfil.forEach(([lead, when, closer], i) => list.push({ id: `7d-p-${i + 1}`, lead, funnel: 'Perfil', when, closer, status: null }));
+        vsl.forEach(([lead, when, closer], i) => list.push({ id: `7d-v-${i + 1}`, lead, funnel: 'VSL', when, closer, status: null }));
+        return list; // Exact 6 Perfil + 5 VSL = 11
+      }
+
+      /* =====================================================================
+         COMPLETE PERIOD DATASETS (Exact Brief Reconciliation)
+         ===================================================================== */
+      function createInitialData() {
+        return {
+          nov: {
+            id: 'nov',
+            label: '1–18 Nov 2026',
+            compareLabel: 'vs 1–18 Oct 2026',
+            dayInfo: 'Día 18 de 30 · Europe/Madrid',
+            pace: {
+              actual: 84600,
+              monthTarget: 150000,
+              expectedToday: 90000,
+              expectedPct: 60.0,
+              actualPct: 56.4,
+              gapEur: -5400,
+              gapPts: -3.6,
+              tone: 'amber',
+              statusLabel: 'Retraso leve frente al plan',
+              markerLabel: 'Hoy · día 18 (60,0 % · €90.000)'
+            },
+            deviations: [
+              {
+                id: 'cpa-vsl',
+                severity: 'red',
+                tier: 'focal',
+                tag: 'Línea roja',
+                title: 'CPA de VSL',
+                value: '€742',
+                delta: '+38 % vs media 14/30d',
+                summary: 'Gasto de €11.870 para 16 ventas; quema ~€3.550 sobre plan esta semana (meta ≤ €520 · rojo si > €650).',
+                cause: 'Dos anuncios nuevos de retargeting lanzados el 12 nov duplicaron el coste por agenda en VSL sin elevar la tasa de cierre.',
+                recommendation: 'Pausar los 2 conjuntos de retargeting recientes y redistribuir €350/día hacia Perfil mientras se valida un nuevo creativo.',
+                meta: '≤ €520',
+                redRule: '> €650',
+                silenced: false,
+                silencedUntil: null
+              },
+              {
+                id: 'ticket-perfil',
+                severity: 'green',
+                tier: 'peer',
+                tag: 'A favor',
+                title: 'Ticket medio en Perfil',
+                value: '€3.650',
+                delta: '+19 % vs media 30d',
+                summary: '14 ventas con el nuevo plan de 2 cuotas elevan el ingreso inicial por alumno.',
+                cause: 'La nueva estructura de pago en 2 cuotas (50 % / 50 %) ha desplazado ventas del plan financiado largo hacia mayor cobro inicial.',
+                recommendation: 'Mantener el anclaje en 2 cuotas como opción por defecto en llamadas de Perfil y replicar el guion en VSL.',
+                meta: '≥ €3.000',
+                redRule: '< €2.500',
+                silenced: false,
+                silencedUntil: null
+              },
+              {
+                id: 'asistencia-vsl',
+                severity: 'amber',
+                tier: 'minor',
+                tag: 'Atención menor',
+                title: 'Tasa de asistencia VSL',
+                value: '61 %',
+                delta: '−6 pts vs meta 67 %',
+                summary: 'Por debajo de meta (67 %), aún con margen sobre línea roja (< 55 %).',
+                cause: 'Aumento de reservas con más de 72 h de antelación sin recordatorio por WhatsApp el mismo día.',
+                recommendation: 'Activar confirmación manual del setter 4 h antes de cada cita VSL.',
+                meta: '≥ 67 %',
+                redRule: '< 55 %',
+                silenced: false,
+                silencedUntil: null
+              },
+              {
+                id: 'cpl-perfil',
+                severity: 'amber',
+                tier: 'minor',
+                tag: 'Atención',
+                title: 'CPL Perfil',
+                value: '€12,40',
+                delta: '+11 % vs meta €11,00',
+                summary: 'Prueba activa de audiencias similares en España y Latam.',
+                cause: 'Fase de aprendizaje prevista tras rotación semanal de creativos de perfil.',
+                recommendation: 'Reevaluar tras completar 7 días de volumen estadístico.',
+                meta: '≤ €11,00',
+                redRule: '> €15,00',
+                silenced: true,
+                silencedUntil: '25 nov'
+              },
+              {
+                id: 'agendas-domingo',
+                severity: 'amber',
+                tier: 'minor',
+                tag: 'Atención',
+                title: 'Agendas de domingo',
+                value: '4 citas',
+                delta: '−38 % vs media semanal',
+                summary: 'Caída habitual de fin de semana sin impacto en cierre semanal.',
+                cause: 'Estacionalidad recurrente en bloques de domingo por la tarde.',
+                recommendation: 'Mantener silenciada salvo caída acumulada en lunes y martes.',
+                meta: '≥ 7 citas',
+                redRule: '< 3 citas',
+                silenced: true,
+                silencedUntil: '30 nov'
+              }
+            ],
+            appointments: buildNovAppointments(),
+            payments: [
+              { id: 'pay-1', client: 'Estudio Nexo', funnel: 'Perfil', date: '16 nov', bucket: '0–30 d', amount: 5400, paid: false },
+              { id: 'pay-2', client: 'Estudio Nexo', funnel: 'Perfil', date: '24 oct · cuota 2', bucket: '30–60 d', amount: 3800, paid: false },
+              { id: 'pay-3', client: 'Marcos R.', funnel: 'VSL', date: '15 nov', bucket: '0–30 d', amount: 4800, paid: false },
+              { id: 'pay-4', client: 'Marcos R.', funnel: 'VSL', date: '19 oct · cuota 2', bucket: '30–60 d', amount: 2000, paid: false },
+              { id: 'pay-5', client: 'Agencia Veloz', funnel: 'Perfil', date: '14 nov', bucket: '0–30 d', amount: 4500, paid: false },
+              { id: 'pay-6', client: 'Clara Méndez', funnel: 'VSL', date: '17 nov', bucket: '0–30 d', amount: 1500, paid: false },
+              { id: 'pay-7', client: 'Taller Norte', funnel: 'Perfil', date: '12 sep · saldo', bucket: '+60 d', amount: 2500, paid: false }
+            ],
+            kpis: {
+              facturacion: 84600,
+              facturacionDelta: '+6,2 % vs 1–18 Oct',
+              facturacionMeta: 'Meta €90.000',
+              facturacionTone: 'amber',
+              cobradoBase: 60100,
+              resultadoBase: 34820,
+              techCost: null, // Sin dato — NUNCA 0 €
+              inversion: 22480,
+              inversionUsd: '$24.278 USD',
+              inversionDelta: '+14,1 % vs Oct',
+              roas: 3.76,
+              roasMeta: 'Meta ≥ 4,20×',
+              roasTone: 'amber',
+              cpa: 624,
+              cpaDelta: '+21,0 % vs Oct',
+              cpaMeta: 'Meta ≤ €540',
+              cpaTone: 'red',
+              ventas: 36,
+              ventasDelta: '+2 vs Oct',
+              ventasMeta: 'Meta 38',
+              ventasTone: 'amber',
+              ticket: 2350,
+              ticketDelta: '+4,4 % vs Oct',
+              ticketTone: 'green',
+              agendas: 148,
+              agendasDelta: '−5,1 % vs Oct'
+            },
+            funnels: {
+              perfil: {
+                name: 'Perfil',
+                facturacion: 51100,
+                share: 60.4,
+                inversion: 10610,
+                resultado: 36890,
+                cpa: 530,
+                cpaTone: 'green',
+                roas: 4.82,
+                roasTone: 'green',
+                ventas: 20,
+                agendas: 86,
+                igNeto: '+1.420',
+                igAds: '980 desde Ads',
+                igEst: '440 diferencia estimada'
+              },
+              vsl: {
+                name: 'VSL',
+                facturacion: 29900,
+                share: 35.3,
+                inversion: 11870,
+                resultado: 15630,
+                cpa: 742,
+                cpaTone: 'red',
+                roas: 2.52,
+                roasTone: 'amber',
+                ventas: 16,
+                agendas: 54
+              },
+              unattributed: {
+                facturacion: 3600,
+                share: 4.3,
+                ventas: 2,
+                agendas: 8
+              }
+            },
+            evolution: {
+              days: ['1 nov', '2 nov', '3 nov', '4 nov', '5 nov', '6 nov', '7 nov', '8 nov', '9 nov', '10 nov', '11 nov', '12 nov', '13 nov', '14 nov', '15 nov', '16 nov', '17 nov', '18 nov'],
+              events: [
+                { index: 7, short: '8 nov', label: '8 nov: Creativo VSL-04' },
+                { index: 11, short: '12 nov', label: '12 nov: Subida ticket Perfil' }
+              ],
+              series: {
+                facturacion: {
+                  label: 'Facturación diaria',
+                  unit: '€',
+                  current: [4800, 4500, 5200, 5600, 4900, 4600, 4100, 5900, 5500, 5400, 5200, 5300, 4400, 3900, 3600, 4100, 3800, 3800],
+                  previous: [4400, 4300, 4700, 4600, 4500, 4200, 3900, 4600, 4500, 4400, 4300, 4600, 4500, 4400, 4200, 4600, 4500, 4460]
+                },
+                inversion: {
+                  label: 'Inversión diaria en anuncios',
+                  unit: '€',
+                  current: [1120, 1140, 1160, 1180, 1150, 1120, 1090, 1240, 1220, 1210, 1210, 1380, 1420, 1390, 1340, 1410, 1360, 1340],
+                  previous: [1080, 1090, 1100, 1110, 1090, 1060, 1040, 1110, 1100, 1090, 1080, 1120, 1110, 1100, 1080, 1130, 1110, 1100]
+                },
+                ventas: {
+                  label: 'Ventas cerradas por día',
+                  unit: 'ventas',
+                  current: [2, 2, 2, 3, 2, 2, 1, 3, 3, 2, 2, 2, 2, 2, 1, 2, 1, 2],
+                  previous: [2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2]
+                },
+                agendas: {
+                  label: 'Agendas generadas por día',
+                  unit: 'citas',
+                  current: [9, 8, 9, 10, 9, 8, 6, 10, 10, 9, 9, 8, 8, 7, 6, 8, 7, 7],
+                  previous: [9, 9, 9, 10, 9, 8, 7, 9, 9, 9, 8, 9, 9, 8, 8, 9, 9, 8]
+                }
+              }
+            },
+            agendas: {
+              total: 148,
+              sources: [
+                { name: 'Ads Perfil', count: 52, muted: false },
+                { name: 'Ads VSL', count: 44, muted: false },
+                { name: 'Autosetter', count: 26, muted: false },
+                { name: 'Directo / sin identificar', count: 18, muted: true },
+                { name: 'Sin rastro', count: 8, muted: true }
+              ],
+              creators: [
+                { label: 'Reservó sola (web)', count: 94 },
+                { label: 'La agendó el equipo', count: 46 },
+                { label: 'No se sabe', count: 8 }
+              ]
+            },
+            waterfall: {
+              facturacion: 84600,
+              ads: 22480,
+              payroll: 24100,
+              puntuales: 3200,
+              tech: null // Sin cargar
+            },
+            controlsBase: [
+              { id: 'c1', name: 'CPA de VSL', group: 'Embudos', real: '€742', meta: '≤ €520', redRule: '> €650', status: 'red' },
+              { id: 'c2', name: 'CPA global', group: 'Anuncios', real: '€624', meta: '≤ €540', redRule: '> €600', status: 'red' },
+              { id: 'c3', name: 'Facturación (ritmo día 18)', group: 'Dinero', real: '€84.600', meta: '≥ €90.000', redRule: '< €78.000', status: 'amber' },
+              { id: 'c4', name: 'ROAS global', group: 'Anuncios', real: '3,76×', meta: '≥ 4,20×', redRule: '< 3,20×', status: 'amber' },
+              { id: 'c5', name: 'Ventas del periodo', group: 'Actividad', real: '36', meta: '≥ 38', redRule: '< 30', status: 'amber' },
+              { id: 'c6', name: 'Tasa de asistencia VSL', group: 'Embudos', real: '61 %', meta: '≥ 67 %', redRule: '< 55 %', status: 'amber' },
+              { id: 'c7', name: 'ROAS sobre cobrado', group: 'Dinero', real: '—', meta: '≥ 3,50×', redRule: '< 2,80×', status: 'unevaluated', reason: 'Faltan 7 ventas por cargar cobro' },
+              { id: 'c8', name: 'Ticket medio global', group: 'Actividad', real: '€2.350', meta: '≥ €2.200', redRule: '< €1.900', status: 'ok' },
+              { id: 'c9', name: 'Ticket medio Perfil', group: 'Embudos', real: '€3.650', meta: '≥ €3.000', redRule: '< €2.500', status: 'ok' },
+              { id: 'c10', name: 'ROAS de Perfil', group: 'Embudos', real: '4,82×', meta: '≥ 4,20×', redRule: '< 3,30×', status: 'ok' },
+              { id: 'c11', name: 'CPA de Perfil', group: 'Embudos', real: '€530', meta: '≤ €560', redRule: '> €650', status: 'ok' },
+              { id: 'c12', name: 'Agendas totales', group: 'Actividad', real: '148', meta: '≥ 140', redRule: '< 115', status: 'ok' },
+              { id: 'c13', name: 'Inversión en presupuesto', group: 'Anuncios', real: '€22.480', meta: '≤ €24.000', redRule: '> €28.000', status: 'ok' },
+              { id: 'c14', name: 'Seguidores IG netos', group: 'Embudos', real: '+1.420', meta: '≥ +1.200', redRule: '< +800', status: 'ok' },
+              { id: 'c15', name: 'Peso Payroll s/ facturación', group: 'Dinero', real: '28,5 %', meta: '≤ 32,0 %', redRule: '> 38,0 %', status: 'ok' },
+              { id: 'c16', name: 'Atribución trazada', group: 'Actividad', real: '94,6 %', meta: '≥ 90,0 %', redRule: '< 82,0 %', status: 'ok' }
+            ]
+          },
+
+          oct: {
+            id: 'oct',
+            label: 'Oct 2026 (mes cerrado)',
+            compareLabel: 'vs Sep 2026',
+            dayInfo: 'Mes cerrado · 1–31 Oct 2026',
+            pace: {
+              actual: 142800,
+              monthTarget: 145000,
+              expectedToday: 145000,
+              expectedPct: 100.0,
+              actualPct: 98.5,
+              gapEur: -2200,
+              gapPts: -1.5,
+              tone: 'green',
+              statusLabel: 'Mes cerrado · 98,5 % del plan',
+              markerLabel: 'Cierre de mes (100 % · €145.000)'
+            },
+            deviations: [
+              {
+                id: 'oct-perfil-roas',
+                severity: 'green',
+                tier: 'peer',
+                tag: 'A favor',
+                title: 'ROAS de Perfil en octubre',
+                value: '4,76×',
+                delta: '+13 % sobre meta',
+                summary: '€84.200 facturados con €17.700 de inversión y CPA controlado en €492.',
+                cause: 'Alta retención de audiencia orgánica combinada con creativos de caso de éxito.',
+                recommendation: 'Tomar octubre como referencia base de eficiencia para el plan de noviembre.',
+                meta: '≥ 4,20×',
+                redRule: '< 3,30×',
+                silenced: false,
+                silencedUntil: null
+              },
+              {
+                id: 'oct-vsl-cpa',
+                severity: 'amber',
+                tier: 'minor',
+                tag: 'Atención menor',
+                title: 'CPA de VSL en cierre',
+                value: '€637',
+                delta: 'Bajo línea roja (> €650)',
+                summary: 'Cerró en franja de atención pero sin romper línea roja en todo el mes.',
+                cause: 'Subida ligera de CPM en la última semana de octubre.',
+                recommendation: 'Vigilar creativos en la primera quincena de noviembre.',
+                meta: '≤ €520',
+                redRule: '> €650',
+                silenced: false,
+                silencedUntil: null
+              }
+            ],
+            appointments: [], // 0 citas sin marcar (Cero real)
+            payments: [], // 0 cobros sin cargar (Cero real)
+            kpis: {
+              facturacion: 142800,
+              facturacionDelta: '+9,4 % vs Sep',
+              facturacionMeta: 'Meta €145.000',
+              facturacionTone: 'green',
+              cobradoBase: 139200,
+              resultadoBase: 68400,
+              techCost: 4100, // Dato completo
+              inversion: 34900,
+              inversionUsd: '$37.692 USD',
+              inversionDelta: '+3,2 % vs Sep',
+              roas: 4.09,
+              roasMeta: 'Meta ≥ 4,00×',
+              roasTone: 'green',
+              cpa: 537,
+              cpaDelta: '−2,8 % vs Sep',
+              cpaMeta: 'Meta ≤ €540',
+              cpaTone: 'green',
+              ventas: 65,
+              ventasDelta: '+5 vs Sep',
+              ventasMeta: 'Meta 64',
+              ventasTone: 'green',
+              ticket: 2197,
+              ticketDelta: '+1,9 % vs Sep',
+              ticketTone: 'green',
+              agendas: 264,
+              agendasDelta: '+6,4 % vs Sep'
+            },
+            funnels: {
+              perfil: {
+                name: 'Perfil',
+                facturacion: 84200,
+                share: 59.0,
+                inversion: 17700,
+                resultado: 61400,
+                cpa: 492,
+                cpaTone: 'green',
+                roas: 4.76,
+                roasTone: 'green',
+                ventas: 36,
+                agendas: 154,
+                igNeto: '+2.180',
+                igAds: '1.510 desde Ads',
+                igEst: '670 diferencia estimada'
+              },
+              vsl: {
+                name: 'VSL',
+                facturacion: 53400,
+                share: 37.4,
+                inversion: 17200,
+                resultado: 31200,
+                cpa: 637,
+                cpaTone: 'amber',
+                roas: 3.10,
+                roasTone: 'amber',
+                ventas: 27,
+                agendas: 102
+              },
+              unattributed: {
+                facturacion: 5200,
+                share: 3.6,
+                ventas: 2,
+                agendas: 8
+              }
+            },
+            evolution: {
+              days: ['1–5 oct', '6–10 oct', '11–15 oct', '16–20 oct', '21–25 oct', '26–31 oct'],
+              events: [
+                { index: 3, short: '18 oct', label: '18 oct: Cierre cohorte otoño' }
+              ],
+              series: {
+                facturacion: {
+                  label: 'Facturación por tramo (mes cerrado)',
+                  unit: '€',
+                  current: [21800, 23400, 24100, 25600, 23200, 24700],
+                  previous: [19900, 21200, 22400, 22800, 21500, 22700]
+                },
+                inversion: {
+                  label: 'Inversión en anuncios por tramo',
+                  unit: '€',
+                  current: [5600, 5800, 5750, 5950, 5800, 6000],
+                  previous: [5400, 5600, 5550, 5700, 5650, 5900]
+                },
+                ventas: {
+                  label: 'Ventas cerradas por tramo',
+                  unit: 'ventas',
+                  current: [10, 11, 11, 12, 10, 11],
+                  previous: [9, 10, 10, 11, 10, 10]
+                },
+                agendas: {
+                  label: 'Agendas generadas por tramo',
+                  unit: 'citas',
+                  current: [42, 44, 45, 47, 42, 44],
+                  previous: [39, 41, 42, 43, 41, 42]
+                }
+              }
+            },
+            agendas: {
+              total: 264,
+              sources: [
+                { name: 'Ads Perfil', count: 96, muted: false },
+                { name: 'Ads VSL', count: 80, muted: false },
+                { name: 'Autosetter', count: 48, muted: false },
+                { name: 'Directo / sin identificar', count: 32, muted: true },
+                { name: 'Sin rastro', count: 8, muted: true }
+              ],
+              creators: [
+                { label: 'Reservó sola (web)', count: 172 },
+                { label: 'La agendó el equipo', count: 84 },
+                { label: 'No se sabe', count: 8 }
+              ]
+            },
+            waterfall: {
+              facturacion: 142800,
+              ads: 34900,
+              payroll: 30800,
+              puntuales: 4600,
+              tech: 4100 // Completo
+            },
+            controlsBase: [
+              { id: 'o1', name: 'CPA de VSL', group: 'Embudos', real: '€637', meta: '≤ €520', redRule: '> €650', status: 'amber' },
+              { id: 'o2', name: 'Facturación mensual', group: 'Dinero', real: '€142.800', meta: '≥ €145.000', redRule: '< €125.000', status: 'amber' },
+              { id: 'o3', name: 'ROAS de VSL', group: 'Embudos', real: '3,10×', meta: '≥ 3,50×', redRule: '< 2,50×', status: 'amber' },
+              { id: 'o4', name: 'CPA global', group: 'Anuncios', real: '€537', meta: '≤ €540', redRule: '> €600', status: 'ok' },
+              { id: 'o5', name: 'ROAS global', group: 'Anuncios', real: '4,09×', meta: '≥ 4,00×', redRule: '< 3,20×', status: 'ok' },
+              { id: 'o6', name: 'ROAS sobre cobrado', group: 'Dinero', real: '3,99×', meta: '≥ 3,50×', redRule: '< 2,80×', status: 'ok' },
+              { id: 'o7', name: 'Resultado neto', group: 'Dinero', real: '€68.400', meta: '≥ €60.000', redRule: '< €48.000', status: 'ok' },
+              { id: 'o8', name: 'Ventas cerradas', group: 'Actividad', real: '65', meta: '≥ 64', redRule: '< 52', status: 'ok' },
+              { id: 'o9', name: 'Ticket medio', group: 'Actividad', real: '€2.197', meta: '≥ €2.150', redRule: '< €1.900', status: 'ok' },
+              { id: 'o10', name: 'Agendas totales', group: 'Actividad', real: '264', meta: '≥ 240', redRule: '< 200', status: 'ok' },
+              { id: 'o11', name: 'ROAS de Perfil', group: 'Embudos', real: '4,76×', meta: '≥ 4,20×', redRule: '< 3,30×', status: 'ok' },
+              { id: 'o12', name: 'CPA de Perfil', group: 'Embudos', real: '€492', meta: '≤ €560', redRule: '> €650', status: 'ok' },
+              { id: 'o13', name: 'Tasa asistencia VSL', group: 'Embudos', real: '68 %', meta: '≥ 67 %', redRule: '< 55 %', status: 'ok' },
+              { id: 'o14', name: 'Seguidores IG netos', group: 'Embudos', real: '+2.180', meta: '≥ +1.800', redRule: '< +1.200', status: 'ok' },
+              { id: 'o15', name: 'Citas sin marcar', group: 'Actividad', real: '0', meta: '≤ 5', redRule: '> 30', status: 'ok' },
+              { id: 'o16', name: 'Atribución trazada', group: 'Actividad', real: '97,0 %', meta: '≥ 90,0 %', redRule: '< 82,0 %', status: 'ok' }
+            ]
+          },
+
+          '7d': {
+            id: '7d',
+            label: '12–18 Nov 2026',
+            compareLabel: 'vs 5–11 Nov 2026',
+            dayInfo: 'Últimos 7 días · Ventana móvil',
+            pace: {
+              actual: 28900,
+              monthTarget: 35000,
+              expectedToday: 35000,
+              expectedPct: 100.0,
+              actualPct: 82.6,
+              gapEur: -6100,
+              gapPts: -17.4,
+              tone: 'red',
+              statusLabel: 'Semana en desvío crítico',
+              markerLabel: 'Objetivo semanal (€35.000)'
+            },
+            deviations: [
+              {
+                id: '7d-cpa-vsl',
+                severity: 'red',
+                tier: 'focal',
+                tag: 'Línea roja',
+                title: 'CPA de VSL (7 días)',
+                value: '€860',
+                delta: '+65 % sobre meta ≤ €520',
+                summary: 'Gasto semanal de €5.160 para 6 ventas; arrastra el CPA global a €803 y el ROAS a 3,00×.',
+                cause: 'Los 2 anuncios de retargeting activos desde el 12 nov absorben el 44 % del presupuesto semanal de VSL con baja conversión.',
+                recommendation: 'Cortar inmediatamente los dos conjuntos de retargeting antes del cierre de hoy.',
+                meta: '≤ €520',
+                redRule: '> €650',
+                silenced: false,
+                silencedUntil: null
+              },
+              {
+                id: '7d-roas-cpa',
+                severity: 'red',
+                tier: 'peer',
+                tag: 'Línea roja',
+                title: 'CPA global €803 y ROAS 3,00×',
+                value: '3,00×',
+                delta: 'Bajo línea roja (< 3,20×)',
+                summary: 'La inversión subió +22,5 % esta semana mientras la facturación cayó −14,2 %.',
+                cause: 'Desbalance temporal entre inversión escalada en VSL y cierres pendientes de marcar.',
+                recommendation: 'Frenar escala en VSL hasta recuperar CPA ≤ €540 y actualizar las 11 citas sin marcar.',
+                meta: '≥ 4,20×',
+                redRule: '< 3,20×',
+                silenced: false,
+                silencedUntil: null
+              }
+            ],
+            appointments: build7dAppointments(), // Exact 11 citas
+            payments: [
+              { id: 'p7-1', client: 'Estudio Nexo', funnel: 'Perfil', date: '16 nov', bucket: '0–30 d', amount: 3400, paid: false },
+              { id: 'p7-2', client: 'Marcos R.', funnel: 'VSL', date: '15 nov', bucket: '0–30 d', amount: 2600, paid: false },
+              { id: 'p7-3', client: 'Agencia Veloz', funnel: 'Perfil', date: '14 nov', bucket: '0–30 d', amount: 2000, paid: false },
+              { id: 'p7-4', client: 'Clara Méndez', funnel: 'VSL', date: '17 nov', bucket: '0–30 d', amount: 1500, paid: false }
+            ], // Exact 4 ventas = €9.500 (28900 - 19400)
+            kpis: {
+              facturacion: 28900,
+              facturacionDelta: '−14,2 % vs 5–11 Nov',
+              facturacionMeta: 'Meta €35.000',
+              facturacionTone: 'amber',
+              cobradoBase: 19400,
+              resultadoBase: 10660,
+              techCost: null,
+              inversion: 9640,
+              inversionUsd: '$10.411 USD',
+              inversionDelta: '+22,5 % vs sem. ant.',
+              roas: 3.00,
+              roasMeta: 'Rojo si < 3,20×',
+              roasTone: 'red',
+              cpa: 803,
+              cpaDelta: '+41,2 % vs sem. ant.',
+              cpaMeta: 'Rojo si > €600',
+              cpaTone: 'red',
+              ventas: 12,
+              ventasDelta: '−3 vs sem. ant.',
+              ventasMeta: 'Meta 15',
+              ventasTone: 'amber',
+              ticket: 2408,
+              ticketDelta: '+5,2 % vs sem. ant.',
+              ticketTone: 'green',
+              agendas: 51,
+              agendasDelta: '−12,1 % vs sem. ant.'
+            },
+            funnels: {
+              perfil: {
+                name: 'Perfil',
+                facturacion: 16800,
+                share: 58.1,
+                inversion: 2920,
+                resultado: 12480,
+                cpa: 584,
+                cpaTone: 'amber',
+                roas: 5.75,
+                roasTone: 'green',
+                ventas: 5,
+                agendas: 26,
+                igNeto: '+540',
+                igAds: '370 desde Ads',
+                igEst: '170 diferencia estimada'
+              },
+              vsl: {
+                name: 'VSL',
+                facturacion: 9900,
+                share: 34.3,
+                inversion: 5160,
+                resultado: 3420,
+                cpa: 860,
+                cpaTone: 'red',
+                roas: 1.92,
+                roasTone: 'red',
+                ventas: 6,
+                agendas: 22
+              },
+              unattributed: {
+                facturacion: 2200,
+                share: 7.6,
+                ventas: 1,
+                agendas: 3
+              }
+            },
+            evolution: {
+              days: ['12 nov', '13 nov', '14 nov', '15 nov', '16 nov', '17 nov', '18 nov'],
+              events: [
+                { index: 0, short: '12 nov', label: '12 nov: Subida ticket Perfil + Retargeting VSL' }
+              ],
+              series: {
+                facturacion: {
+                  label: 'Facturación diaria (últimos 7 días)',
+                  unit: '€',
+                  current: [5300, 4400, 3900, 3600, 4100, 3800, 3800],
+                  previous: [4900, 4600, 4100, 5900, 5500, 5400, 5200]
+                },
+                inversion: {
+                  label: 'Inversión diaria en anuncios (7 días)',
+                  unit: '€',
+                  current: [1380, 1420, 1390, 1340, 1410, 1360, 1340],
+                  previous: [1150, 1120, 1090, 1240, 1220, 1210, 1210]
+                },
+                ventas: {
+                  label: 'Ventas diarias (7 días)',
+                  unit: 'ventas',
+                  current: [2, 2, 2, 1, 2, 1, 2],
+                  previous: [2, 2, 1, 3, 3, 2, 2]
+                },
+                agendas: {
+                  label: 'Agendas diarias (7 días)',
+                  unit: 'citas',
+                  current: [8, 8, 7, 6, 8, 7, 7],
+                  previous: [9, 8, 6, 10, 10, 9, 9]
+                }
+              }
+            },
+            agendas: {
+              total: 51,
+              sources: [
+                { name: 'Ads Perfil', count: 18, muted: false },
+                { name: 'Ads VSL', count: 17, muted: false },
+                { name: 'Autosetter', count: 8, muted: false },
+                { name: 'Directo / sin identificar', count: 5, muted: true },
+                { name: 'Sin rastro', count: 3, muted: true }
+              ],
+              creators: [
+                { label: 'Reservó sola (web)', count: 33 },
+                { label: 'La agendó el equipo', count: 15 },
+                { label: 'No se sabe', count: 3 }
+              ]
+            },
+            waterfall: {
+              facturacion: 28900,
+              ads: 9640,
+              payroll: 7600,
+              puntuales: 1000,
+              tech: null
+            },
+            controlsBase: [
+              { id: 'w1', name: 'CPA de VSL', group: 'Embudos', real: '€860', meta: '≤ €520', redRule: '> €650', status: 'red' },
+              { id: 'w2', name: 'CPA global', group: 'Anuncios', real: '€803', meta: '≤ €540', redRule: '> €600', status: 'red' },
+              { id: 'w3', name: 'ROAS global', group: 'Anuncios', real: '3,00×', meta: '≥ 4,20×', redRule: '< 3,20×', status: 'red' },
+              { id: 'w4', name: 'Facturación semanal', group: 'Dinero', real: '€28.900', meta: '≥ €35.000', redRule: '< €26.000', status: 'amber' },
+              { id: 'w5', name: 'Ventas semanales', group: 'Actividad', real: '12', meta: '≥ 15', redRule: '< 10', status: 'amber' },
+              { id: 'w6', name: 'Agendas semanales', group: 'Actividad', real: '51', meta: '≥ 56', redRule: '< 45', status: 'amber' },
+              { id: 'w7', name: 'CPA de Perfil', group: 'Embudos', real: '€584', meta: '≤ €560', redRule: '> €650', status: 'amber' },
+              { id: 'w8', name: 'Tasa asistencia VSL', group: 'Embudos', real: '59 %', meta: '≥ 67 %', redRule: '< 55 %', status: 'amber' },
+              { id: 'w9', name: 'Inversión semanal', group: 'Anuncios', real: '€9.640', meta: '≤ €8.500', redRule: '> €10.500', status: 'amber' },
+              { id: 'w10', name: 'ROAS sobre cobrado', group: 'Dinero', real: '—', meta: '≥ 3,50×', redRule: '< 2,80×', status: 'unevaluated', reason: 'Faltan 4 ventas por cargar cobro' },
+              { id: 'w11', name: 'Ticket medio', group: 'Actividad', real: '€2.408', meta: '≥ €2.200', redRule: '< €1.900', status: 'ok' },
+              { id: 'w12', name: 'ROAS de Perfil', group: 'Embudos', real: '5,75×', meta: '≥ 4,20×', redRule: '< 3,30×', status: 'ok' },
+              { id: 'w13', name: 'Ticket medio Perfil', group: 'Embudos', real: '€3.360', meta: '≥ €3.000', redRule: '< €2.500', status: 'ok' },
+              { id: 'w14', name: 'Seguidores IG netos', group: 'Embudos', real: '+540', meta: '≥ +450', redRule: '< +300', status: 'ok' },
+              { id: 'w15', name: 'Peso Payroll semanal', group: 'Dinero', real: '26,3 %', meta: '≤ 32,0 %', redRule: '> 38,0 %', status: 'ok' },
+              { id: 'w16', name: 'Atribución trazada', group: 'Actividad', real: '94,1 %', meta: '≥ 90,0 %', redRule: '< 82,0 %', status: 'ok' }
+            ]
+          }
+        };
+      }
+
+      /* =====================================================================
+         APPLICATION STATE
+         ===================================================================== */
+      const state = {
+        period: 'nov',
+        theme: 'dark',
+        funnelView: 'summary',
+        chartMetric: 'facturacion',
+        selectedDayIndex: null,
+        creatorExpanded: false,
+        minorExpanded: false,
+        drawer: null,
+        lastFocusId: null,
+        lastTriggerEl: null,
+        toast: null,
+        toastTimer: null,
+        data: createInitialData()
+      };
+
+      function getCurrent() {
+        return state.data[state.period];
+      }
+
+      /* =====================================================================
+         DERIVED METRICS (Live Recalculation from Mutations)
+         ===================================================================== */
+      function computeDerived(p) {
+        const pendingAppts = p.appointments.filter((a) => !a.status);
+        const pendingPerfil = pendingAppts.filter((a) => a.funnel === 'Perfil').length;
+        const pendingVsl = pendingAppts.filter((a) => a.funnel === 'VSL').length;
+
+        const unpaidPayments = p.payments.filter((x) => !x.paid);
+        const paidInSession = p.payments.reduce((acc, x) => acc + (x.paidAmount || 0), 0);
+        const cobrado = p.kpis.cobradoBase + paidInSession;
+        const cobradoPct = (cobrado / p.kpis.facturacion) * 100;
+        const pendingTotal = unpaidPayments.reduce((acc, x) => acc + (x.amount - (x.paidAmount || 0)), 0);
+
+        const buckets = { '0–30 d': 0, '30–60 d': 0, '+60 d': 0 };
+        const clientMap = new Map();
+        unpaidPayments.forEach((item) => {
+          const rem = item.amount - (item.paidAmount || 0);
+          buckets[item.bucket] = (buckets[item.bucket] || 0) + rem;
+          clientMap.set(item.client, (clientMap.get(item.client) || 0) + rem);
+        });
+
+        const topClients = Array.from(clientMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3);
+
+        const cobradoComplete = unpaidPayments.length === 0;
+        const roasCobradoVal = cobrado / p.kpis.inversion;
+
+        // Live controls derivation (unlocks ROAS sobre cobrado once all payments are recorded)
+        const controls = p.controlsBase.map((c) => {
+          if (c.name === 'ROAS sobre cobrado' && cobradoComplete && c.status === 'unevaluated') {
+            const st = roasCobradoVal >= 3.5 ? 'ok' : roasCobradoVal < 2.8 ? 'red' : 'amber';
+            return { ...c, real: fmtRoas(roasCobradoVal), status: st, reason: null };
+          }
+          if (c.name === 'ROAS sobre cobrado' && !cobradoComplete && c.status === 'unevaluated') {
+            return { ...c, reason: `Faltan ${unpaidPayments.length} ventas por cargar cobro` };
+          }
+          return c;
+        });
+
+        const okCount = controls.filter((c) => c.status === 'ok').length;
+        const redCount = controls.filter((c) => c.status === 'red').length;
+        const amberCount = controls.filter((c) => c.status === 'amber').length;
+        const unevalCount = controls.filter((c) => c.status === 'unevaluated').length;
+
+        const activeDevs = p.deviations.filter((d) => !d.silenced);
+        const silencedDevs = p.deviations.filter((d) => d.silenced);
+        const unevalControls = controls.filter((c) => c.status === 'unevaluated');
+
+        const resultadoMargin = (p.kpis.resultadoBase / p.kpis.facturacion) * 100;
+
+        return {
+          pendingAppts,
+          pendingPerfil,
+          pendingVsl,
+          unpaidPayments,
+          cobrado,
+          cobradoPct,
+          pendingTotal,
+          buckets,
+          topClients,
+          cobradoComplete,
+          roasCobradoVal,
+          controls,
+          okCount,
+          redCount,
+          amberCount,
+          unevalCount,
+          activeDevs,
+          silencedDevs,
+          unevalControls,
+          resultadoMargin
+        };
+      }
+
+      /* =====================================================================
+         TOAST FEEDBACK WITH UNDO (< 100ms acknowledgement)
+         ===================================================================== */
+      function showToast(message, undoFn = null) {
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toast = { message, undoFn };
+        renderToast();
+        state.toastTimer = setTimeout(() => {
+          state.toast = null;
+          renderToast();
+        }, 6500);
+      }
+
+      function renderToast() {
+        const host = document.getElementById('toast-region');
+        if (!state.toast) {
+          host.innerHTML = '';
+          return;
+        }
+        host.innerHTML = `
+          <div class="toast-card" role="status">
+            <span>${state.toast.message}</span>
+            ${state.toast.undoFn ? `<button type="button" class="btn-secondary" id="btn-toast-undo">Deshacer</button>` : ''}
+          </div>
+        `;
+        const undoBtn = document.getElementById('btn-toast-undo');
+        if (undoBtn && state.toast.undoFn) {
+          undoBtn.addEventListener('click', () => {
+            const fn = state.toast.undoFn;
+            state.toast = null;
+            renderToast();
+            fn();
+          });
+        }
+      }
+
+      /* =====================================================================
+         DRAWER MANAGEMENT & FOCUS RESTORATION
+         ===================================================================== */
+      function openDrawer(drawerConfig, triggerEl = null) {
+        if (triggerEl) {
+          state.lastTriggerEl = triggerEl;
+          state.lastFocusId = triggerEl.getAttribute('data-focus-id') || null;
+        }
+        state.drawer = drawerConfig;
+        renderDrawer();
+        const backdrop = document.getElementById('drawer-backdrop');
+        backdrop.hidden = false;
+        document.body.style.overflow = 'hidden';
+        const titleEl = document.getElementById('drawer-title');
+        if (titleEl) titleEl.focus();
+      }
+
+      function closeDrawer() {
+        state.drawer = null;
+        const backdrop = document.getElementById('drawer-backdrop');
+        backdrop.hidden = true;
+        document.body.style.overflow = '';
+        // Restore focus reliably
+        if (state.lastFocusId) {
+          const target = document.querySelector(`[data-focus-id="${state.lastFocusId}"]`);
+          if (target) {
+            target.focus();
+            return;
+          }
+        }
+        if (state.lastTriggerEl && document.contains(state.lastTriggerEl)) {
+          state.lastTriggerEl.focus();
+        }
+      }
+
+      /* =====================================================================
+         RENDER: MASTHEAD DYNAMIC STATUS
+         ===================================================================== */
+      function renderMasthead(p, d) {
+        document.querySelectorAll('.period-seg .seg-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-period') === state.period;
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        const healthLabel = document.getElementById('top-health-label');
+        const healthDot = document.getElementById('top-health-dot');
+        healthLabel.textContent = `${d.okCount}/${d.controls.length} en objetivo`;
+        healthDot.style.backgroundColor = d.redCount > 0 ? 'var(--red-dot)' : d.amberCount > 3 ? 'var(--amber-dot)' : 'var(--green-dot)';
+
+        const themeLabel = document.getElementById('theme-label');
+        themeLabel.textContent = state.theme === 'dark' ? 'Papel' : 'Grafito';
+      }
+
+      /* =====================================================================
+         RENDER LAYER 1A: RITMO DEL MES (Plumb-Line Signature)
+         ===================================================================== */
+      function renderPace(p) {
+        const el = document.getElementById('section-pace');
+        const pace = p.pace;
+        const pctBar = Math.min(100, Math.max(2, pace.actualPct));
+        const markerPct = Math.min(100, Math.max(0, pace.expectedPct));
+        const labelAlign = markerPct > 82 ? 'align-right' : '';
+        const pillClass = pace.tone === 'red' ? 'status-red' : pace.tone === 'green' ? 'status-green' : 'status-amber';
+        const valToneClass = pace.tone === 'red' ? 'is-red' : pace.tone === 'green' ? 'is-green' : 'is-amber';
+
+        el.innerHTML = `
+          <div class="pace-top">
+            <div class="pace-headline-wrap">
+              <div class="pace-context">
+                <h1 id="pace-heading" class="sr-only">Ritmo del periodo ${p.label}</h1>
+                <span>${p.label}</span>
+                <span aria-hidden="true">·</span>
+                <span>${p.compareLabel}</span>
+                <span aria-hidden="true">·</span>
+                <span>${p.dayInfo}</span>
+                <span class="status-pill ${pillClass}">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  ${pace.statusLabel}
+                </span>
+              </div>
+              <div class="pace-figure-row">
+                <span class="pace-hero-value num">${fmtEur(pace.actual)}</span>
+                <span class="pace-hero-target num">de ${fmtEur(pace.monthTarget)} objetivo (${fmtPct(pace.actualPct, 1)})</span>
+              </div>
+            </div>
+
+            <div class="pace-gap-summary">
+              <div class="pace-stat">
+                <span class="pace-stat-label">Esperado a hoy</span>
+                <span class="pace-stat-value num">${fmtEur(pace.expectedToday)} (${fmtPct(pace.expectedPct, 1)})</span>
+              </div>
+              <div class="pace-stat">
+                <span class="pace-stat-label">Desvío frente a ritmo</span>
+                <span class="pace-stat-value num ${valToneClass}">${fmtEur(pace.gapEur)} (${fmtPct(pace.gapPts, 1).replace(' %', ' pts')})</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="plumb-ruler" role="img" aria-label="Avance de facturación ${fmtPct(pace.actualPct, 1)} frente al ritmo esperado de ${fmtPct(pace.expectedPct, 1)}">
+            <div class="plumb-marker-label num ${labelAlign}" style="left: ${markerPct}%;">
+              ${pace.markerLabel}
+            </div>
+            <div class="plumb-track">
+              <div class="plumb-fill tone-${pace.tone}" style="width: ${pctBar}%;"></div>
+              <div class="plumb-line" style="left: ${markerPct}%;"></div>
+            </div>
+            <div class="plumb-ticks num">
+              <span>€0</span>
+              <span>${fmtEur(pace.monthTarget / 2)} (50 %)</span>
+              <span>${fmtEur(pace.monthTarget)} (100 %)</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =====================================================================
+         RENDER LAYER 1B: DECIDIR HOY (1 Primary CTA + <= 3 Peer Rows + Scent)
+         ===================================================================== */
+      function renderDecisions(p, d) {
+        const el = document.getElementById('section-decisions');
+
+        // Build active focal + peer queue items cleanly
+        const focalDev = d.activeDevs.find((x) => x.severity === 'red') || null;
+        const peerDevs = d.activeDevs.filter((x) => x !== focalDev && x.tier !== 'minor');
+        const minorDevs = d.activeDevs.filter((x) => x !== focalDev && x.tier === 'minor');
+
+        // Operational queues count as peer rows when non-zero
+        const hasPendingAppts = d.pendingAppts.length > 0;
+        const hasUnpaid = d.unpaidPayments.length > 0;
+
+        let focalHtml = '';
+        if (focalDev) {
+          focalHtml = `
+            <article class="decision-focal" data-decision-id="${focalDev.id}">
+              <div class="decision-focal-main">
+                <div class="decision-focal-head">
+                  <span class="status-pill status-red"><span class="status-dot" aria-hidden="true"></span>${focalDev.tag}</span>
+                  <h3 class="decision-focal-title">${focalDev.title}</h3>
+                  <span class="decision-focal-metric num">${focalDev.value}</span>
+                  <span class="band-meta num">${focalDev.delta}</span>
+                </div>
+                <p class="decision-focal-desc">${focalDev.summary}</p>
+              </div>
+              <div class="decision-focal-actions">
+                <button type="button" class="btn-primary" data-action="open-dev" data-dev-id="${focalDev.id}" data-focus-id="focal-dev-btn">
+                  <span>Revisar desvío</span>
+                  ${ICON_CHEVRON}
+                </button>
+              </div>
+            </article>
+          `;
+        } else {
+          // Calm state (e.g., Oct 2026 closed month or after silencing red-line)
+          const calmTitle = p.id === 'oct'
+            ? 'Sin líneas rojas ni colas operativas pendientes'
+            : 'Sin líneas rojas activas en este momento';
+          const calmDesc = p.id === 'oct'
+            ? 'Octubre cerró al 98,5 % del plan con 13 de 16 controles en objetivo, Tech cargado y cero cobros o citas sin registrar.'
+            : 'Todos los desvíos críticos están silenciados. Podés reactivarlos en cualquier momento desde el panel de desvíos.';
+          focalHtml = `
+            <article class="decision-focal is-calm">
+              <div class="decision-focal-main">
+                <div class="decision-focal-head">
+                  <span class="status-pill status-green"><span class="status-dot" aria-hidden="true"></span>Estado calmo</span>
+                  <h3 class="decision-focal-title">${calmTitle}</h3>
+                </div>
+                <p class="decision-focal-desc">${calmDesc}</p>
+              </div>
+              <div class="decision-focal-actions">
+                <button type="button" class="btn-secondary" data-action="open-controls" data-focus-id="calm-controls-btn">
+                  <span>Ver los 16 controles</span>
+                  ${ICON_CHEVRON}
+                </button>
+              </div>
+            </article>
+          `;
+        }
+
+        // Peer rows (max 3 visible to respect Cowan 4 +/- 1 budget alongside focal)
+        const rows = [];
+
+        if (hasPendingAppts) {
+          rows.push(`
+            <div class="decision-row" data-row-type="appointments">
+              <div><span class="status-pill status-amber"><span class="status-dot" aria-hidden="true"></span>Cola operativa</span></div>
+              <div class="decision-row-body">
+                <div class="decision-row-line">
+                  <span class="decision-row-name">Citas pasadas sin marcar</span>
+                  <span class="decision-row-value num is-amber" id="decision-appts-count">${d.pendingAppts.length} citas</span>
+                  <span class="band-meta num">${d.pendingPerfil} en Perfil · ${d.pendingVsl} en VSL</span>
+                </div>
+                <p class="decision-row-sub">Sin marcar asistencia y cierre, la tasa real de conversión queda distorsionada.</p>
+              </div>
+              <div>
+                <button type="button" class="btn-secondary" data-action="open-appointments" data-focus-id="dec-appts-btn">
+                  <span>Marcar citas</span>
+                  ${ICON_CHEVRON}
+                </button>
+              </div>
+            </div>
+          `);
+        }
+
+        if (hasUnpaid) {
+          rows.push(`
+            <div class="decision-row" data-row-type="payments">
+              <div><span class="status-pill status-amber"><span class="status-dot" aria-hidden="true"></span>Dato parcial</span></div>
+              <div class="decision-row-body">
+                <div class="decision-row-line">
+                  <span class="decision-row-name">Cobros sin cargar</span>
+                  <span class="decision-row-value num is-amber" id="decision-payments-count">${d.unpaidPayments.length} ventas (${fmtEur(d.pendingTotal)})</span>
+                </div>
+                <p class="decision-row-sub">Mantiene Cobrado en dato parcial y deja ROAS sobre cobrado sin evaluar hoy.</p>
+              </div>
+              <div>
+                <button type="button" class="btn-secondary" data-action="open-payments" data-focus-id="dec-payments-btn">
+                  <span>Registrar cobros</span>
+                  ${ICON_CHEVRON}
+                </button>
+              </div>
+            </div>
+          `);
+        }
+
+        peerDevs.slice(0, 2).forEach((dev) => {
+          const pillCls = dev.severity === 'green' ? 'status-green' : dev.severity === 'red' ? 'status-red' : 'status-amber';
+          const valCls = dev.severity === 'green' ? 'is-green' : dev.severity === 'red' ? 'is-red' : 'is-amber';
+          rows.push(`
+            <div class="decision-row" data-decision-id="${dev.id}">
+              <div><span class="status-pill ${pillCls}"><span class="status-dot" aria-hidden="true"></span>${dev.tag}</span></div>
+              <div class="decision-row-body">
+                <div class="decision-row-line">
+                  <span class="decision-row-name">${dev.title}</span>
+                  <span class="decision-row-value num ${valCls}">${dev.value}</span>
+                  <span class="band-meta num">${dev.delta}</span>
+                </div>
+                <p class="decision-row-sub">${dev.summary}</p>
+              </div>
+              <div>
+                <button type="button" class="btn-secondary" data-action="open-dev" data-dev-id="${dev.id}" data-focus-id="dec-dev-${dev.id}">
+                  <span>Ver detalle</span>
+                  ${ICON_CHEVRON}
+                </button>
+              </div>
+            </div>
+          `);
+        });
+
+        const scentParts = [];
+        if (minorDevs.length > 0) {
+          scentParts.push(`${minorDevs.length} atención menor (${minorDevs[0].title} ${minorDevs[0].value})`);
+        }
+        if (d.silencedDevs.length > 0) {
+          scentParts.push(`${d.silencedDevs.length} silenciados`);
+        }
+        if (d.unevalControls.length > 0) {
+          scentParts.push(`${d.unevalControls.length} sin evaluar hoy (${d.unevalControls[0].name})`);
+        }
+
+        const totalPanelCount = p.deviations.length + d.unevalControls.length;
+        const minorInlineHtml = state.minorExpanded && minorDevs.length > 0
+          ? minorDevs.map((m) => `
+              <div class="minor-inline-box">
+                <div class="decision-row-body">
+                  <div class="decision-row-line">
+                    <span class="status-pill status-amber"><span class="status-dot" aria-hidden="true"></span>${m.tag}</span>
+                    <span class="decision-row-name">${m.title}</span>
+                    <span class="decision-row-value num is-amber">${m.value}</span>
+                    <span class="band-meta num">${m.delta}</span>
+                  </div>
+                  <p class="decision-row-sub">${m.summary}</p>
+                </div>
+                <button type="button" class="btn-quiet" data-action="open-dev" data-dev-id="${m.id}" data-focus-id="minor-dev-${m.id}">
+                  <span>Abrir detalle</span>
+                </button>
+              </div>
+            `).join('')
+          : '';
+
+        el.innerHTML = `
+          <div class="band-header">
+            <div class="band-title-group">
+              <h2 class="band-title" id="decisions-heading">Qué decidir hoy</h2>
+              <span class="band-meta num">${d.redCount} línea roja · ${rows.length + (focalDev ? 1 : 0)} elementos prioritarios</span>
+            </div>
+          </div>
+
+          ${focalHtml}
+          ${rows.length > 0 ? `<div class="decision-list">${rows.join('')}</div>` : ''}
+
+          <div class="decision-scent-bar">
+            <div class="decision-scent-text">
+              <span>${scentParts.length ? `Secundarios: ${scentParts.join(' · ')}` : 'Sin desvíos secundarios ni silenciados en este periodo.'}</span>
+            </div>
+            <div class="decision-scent-actions">
+              ${minorDevs.length > 0 ? `
+                <button type="button" class="btn-quiet" data-action="toggle-minor" aria-expanded="${state.minorExpanded ? 'true' : 'false'}">
+                  <span>${state.minorExpanded ? 'Ocultar menor' : 'Ver atención menor'}</span>
+                  ${state.minorExpanded ? ICON_UP : ICON_DOWN}
+                </button>
+              ` : ''}
+              <button type="button" class="btn-quiet" data-action="open-all-devs" data-focus-id="open-all-devs-btn">
+                <span>Panel de desvíos (${totalPanelCount})</span>
+                ${ICON_CHEVRON}
+              </button>
+            </div>
+          </div>
+          ${minorInlineHtml}
+        `;
+      }
+
+      /* =====================================================================
+         RENDER LAYER 2A: LAS 9 CIFRAS (3-Column Ruled Ledger)
+         ===================================================================== */
+      function renderKpis(p, d) {
+        const el = document.getElementById('section-kpis');
+        const k = p.kpis;
+        const factPill = k.facturacionTone === 'green' ? 'status-green' : k.facturacionTone === 'red' ? 'status-red' : 'status-amber';
+        const roasPill = k.roasTone === 'green' ? 'status-green' : k.roasTone === 'red' ? 'status-red' : 'status-amber';
+        const cpaPill = k.cpaTone === 'green' ? 'status-green' : k.cpaTone === 'red' ? 'status-red' : 'status-amber';
+        const ventasPill = k.ventasTone === 'green' ? 'status-green' : 'status-amber';
+
+        const cobradoBadge = d.cobradoComplete
+          ? `<span class="status-pill status-green"><span class="status-dot" aria-hidden="true"></span>Completo · 0 sin cargar</span>`
+          : `<button type="button" class="kpi-cue-btn" data-action="open-payments" data-focus-id="kpi-cobrado-btn">Parcial · faltan ${d.unpaidPayments.length} ventas</button>`;
+
+        const resultadoBadge = k.techCost === null
+          ? `<button type="button" class="kpi-cue-btn" data-action="open-honesty" data-topic="tech" data-focus-id="kpi-tech-btn">Parcial · falta Tech (—)</button>`
+          : `<span class="status-pill status-green"><span class="status-dot" aria-hidden="true"></span>Completo · Tech cargado</span>`;
+
+        const agendasCue = d.pendingAppts.length > 0
+          ? `<button type="button" class="kpi-cue-btn" data-action="open-appointments" data-focus-id="kpi-appts-btn">${d.pendingAppts.length} citas sin marcar</button>`
+          : `<span class="status-pill status-green"><span class="status-dot" aria-hidden="true"></span>0 sin marcar</span>`;
+
+        el.innerHTML = `
+          <div class="band-header">
+            <div class="band-title-group">
+              <h2 class="band-title" id="kpis-heading">Las 9 cifras del periodo</h2>
+              <span class="band-meta num">Salud del plan: ${d.okCount} de ${d.controls.length} en objetivo</span>
+            </div>
+            <button type="button" class="btn-link" data-action="open-controls" data-focus-id="kpis-controls-link">
+              <span>Consultar los 16 controles frente al plan</span>
+              ${ICON_CHEVRON}
+            </button>
+          </div>
+
+          <div class="ledger-panel">
+            <!-- Columna 1: Dinero -->
+            <div class="ledger-col">
+              <div class="ledger-col-head">
+                <h3 class="ledger-col-title">Dinero</h3>
+                <span class="ledger-col-tag">Caja y margen</span>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">Facturación</span>
+                  <span class="status-pill ${factPill}"><span class="status-dot" aria-hidden="true"></span>${k.facturacionMeta}</span>
+                </div>
+                <div class="kpi-value num" id="kpi-facturacion">${fmtEur(k.facturacion)}</div>
+                <div class="kpi-sub-row num">
+                  <span>${k.facturacionDelta}</span>
+                  <span>${fmtPct(p.pace.actualPct, 1)} del plan</span>
+                </div>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">Cobrado</span>
+                  ${cobradoBadge}
+                </div>
+                <div class="kpi-value num" id="kpi-cobrado">${fmtEur(d.cobrado)}</div>
+                <div class="kpi-sub-row num">
+                  <span id="kpi-cobrado-pct">${fmtPct(d.cobradoPct, 1)} cobrado</span>
+                  <span>${d.cobradoComplete ? `ROAS cobrado ${fmtRoas(d.roasCobradoVal)}` : 'ROAS cobrado: —'}</span>
+                </div>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">Resultado</span>
+                  ${resultadoBadge}
+                </div>
+                <div class="kpi-value num" id="kpi-resultado">${fmtEur(k.resultadoBase)}</div>
+                <div class="kpi-sub-row num">
+                  <span>Margen ${fmtPct(d.resultadoMargin, 1)} ${k.techCost === null ? 'parcial' : 'real'}</span>
+                  <span>${k.techCost === null ? 'Tech: — (sin cargar)' : `Tech: ${fmtEur(k.techCost)}`}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna 2: Anuncios -->
+            <div class="ledger-col">
+              <div class="ledger-col-head">
+                <h3 class="ledger-col-title">Anuncios</h3>
+                <span class="ledger-col-tag">Adquisición paga</span>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">Inversión</span>
+                  <span class="status-pill status-neutral">${k.inversionUsd}</span>
+                </div>
+                <div class="kpi-value num">${fmtEur(k.inversion)}</div>
+                <div class="kpi-sub-row num">
+                  <span>${k.inversionDelta}</span>
+                  <span>Pago en USD convertido</span>
+                </div>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">ROAS</span>
+                  <span class="status-pill ${roasPill}"><span class="status-dot" aria-hidden="true"></span>${k.roasMeta}</span>
+                </div>
+                <div class="kpi-value num ${k.roasTone === 'red' ? 'is-red' : ''}">${fmtRoas(k.roas)}</div>
+                <div class="kpi-sub-row num">
+                  <span>Sobre facturación</span>
+                  <span>${k.roasTone === 'red' ? 'Línea roja activa' : k.roasTone === 'amber' ? 'En umbral de atención' : 'En objetivo'}</span>
+                </div>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">CPA</span>
+                  <span class="status-pill ${cpaPill}"><span class="status-dot" aria-hidden="true"></span>${k.cpaTone === 'red' ? 'Línea roja' : k.cpaMeta}</span>
+                </div>
+                <div class="kpi-value num ${k.cpaTone === 'red' ? 'is-red' : ''}">${fmtEur(k.cpa)}</div>
+                <div class="kpi-sub-row num">
+                  <span>${k.cpaDelta}</span>
+                  <span>${k.cpaMeta}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Columna 3: Actividad -->
+            <div class="ledger-col">
+              <div class="ledger-col-head">
+                <h3 class="ledger-col-title">Actividad</h3>
+                <span class="ledger-col-tag">Demanda y cierre</span>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">Ventas</span>
+                  <span class="status-pill ${ventasPill}"><span class="status-dot" aria-hidden="true"></span>${k.ventasMeta}</span>
+                </div>
+                <div class="kpi-value num">${k.ventas}</div>
+                <div class="kpi-sub-row num">
+                  <span>${k.ventasDelta}</span>
+                  <span>Cierre s/ agendas ${fmtPct((k.ventas / k.agendas) * 100, 1)}</span>
+                </div>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">Ticket medio</span>
+                  <span class="status-pill status-green"><span class="status-dot" aria-hidden="true"></span>En objetivo</span>
+                </div>
+                <div class="kpi-value num">${fmtEur(k.ticket)}</div>
+                <div class="kpi-sub-row num">
+                  <span>${k.ticketDelta}</span>
+                  <span>Facturación / ventas</span>
+                </div>
+              </div>
+
+              <div class="kpi-entry">
+                <div class="kpi-entry-top">
+                  <span class="kpi-label">Agendas</span>
+                  ${agendasCue}
+                </div>
+                <div class="kpi-value num">${k.agendas}</div>
+                <div class="kpi-sub-row num">
+                  <span>${k.agendasDelta}</span>
+                  <span id="kpi-appts-note">${d.pendingAppts.length > 0 ? `${d.pendingAppts.length} pendientes de marcar` : 'Todas verificadas'}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      /* =====================================================================
+         RENDER LAYER 2B: EMBUDOS (Perfil vs VSL + Sin embudo)
+         ===================================================================== */
+      function renderFunnels(p) {
+        const el = document.getElementById('section-funnels');
+        const { perfil, vsl, unattributed } = p.funnels;
+
+        let bodyHtml = '';
+        if (state.funnelView === 'summary') {
+          const card = (f, accentColor, extraHtml = '') => {
+            const cpaCls = f.cpaTone === 'red' ? 'is-red' : f.cpaTone === 'green' ? 'is-green' : '';
+            const roasCls = f.roasTone === 'red' ? 'is-red' : f.roasTone === 'green' ? 'is-green' : '';
+            const statusBadge = f.cpaTone === 'red'
+              ? `<span class="status-pill status-red"><span class="status-dot" aria-hidden="true"></span>CPA en línea roja</span>`
+              : f.cpaTone === 'amber'
+                ? `<span class="status-pill status-amber"><span class="status-dot" aria-hidden="true"></span>CPA en atención</span>`
+                : `<span class="status-pill status-green"><span class="status-dot" aria-hidden="true"></span>Rentable</span>`;
+
+            return `
+              <article class="funnel-sheet">
+                <div class="funnel-head">
+                  <div class="funnel-name-wrap">
+                    <h3 class="funnel-name">${f.name}</h3>
+                    <span class="funnel-share num">${fmtPct(f.share, 1)} de facturación</span>
+                  </div>
+                  ${statusBadge}
+                </div>
+
+                <div>
+                  <div class="funnel-rev num">${fmtEur(f.facturacion)}</div>
+                  <div class="funnel-bar-track" style="margin-top: 8px;" aria-hidden="true">
+                    <div class="funnel-bar-fill" style="width: ${f.share}%; background-color: ${accentColor};"></div>
+                  </div>
+                </div>
+
+                <div class="funnel-metrics-grid num">
+                  <div class="funnel-metric">
+                    <span class="funnel-metric-label">Inversión</span>
+                    <span class="funnel-metric-val">${fmtEur(f.inversion)}</span>
+                  </div>
+                  <div class="funnel-metric">
+                    <span class="funnel-metric-label">Resultado</span>
+                    <span class="funnel-metric-val">${fmtEur(f.resultado)}</span>
+                  </div>
+                  <div class="funnel-metric">
+                    <span class="funnel-metric-label">ROAS</span>
+                    <span class="funnel-metric-val ${roasCls}">${fmtRoas(f.roas)}</span>
+                  </div>
+                  <div class="funnel-metric">
+                    <span class="funnel-metric-label">CPA</span>
+                    <span class="funnel-metric-val ${cpaCls}">${fmtEur(f.cpa)}</span>
+                  </div>
+                  <div class="funnel-metric">
+                    <span class="funnel-metric-label">Ventas</span>
+                    <span class="funnel-metric-val">${f.ventas}</span>
+                  </div>
+                  <div class="funnel-metric">
+                    <span class="funnel-metric-label">Agendas</span>
+                    <span class="funnel-metric-val">${f.agendas}</span>
+                  </div>
+                </div>
+                ${extraHtml}
+              </article>
+            `;
+          };
+
+          const igStrip = `
+            <div class="funnel-ig-note num">
+              <span><strong>Seguidores IG:</strong> ${perfil.igNeto} netos</span>
+              <span class="band-meta">${perfil.igAds} · ${perfil.igEst}</span>
+            </div>
+          `;
+
+          bodyHtml = `
+            <div class="funnels-grid">
+              ${card(perfil, 'var(--green-dot)', igStrip)}
+              ${card(vsl, vsl.cpaTone === 'red' ? 'var(--red-dot)' : 'var(--amber-dot)')}
+            </div>
+            <div class="funnel-unattributed num">
+              <span><strong>Sin embudo / sin rastro:</strong> ${fmtEur(unattributed.facturacion)} (${fmtPct(unattributed.share, 1)})</span>
+              <span class="band-meta">${unattributed.ventas} ventas sin embudo asignado · ${unattributed.agendas} agendas sin rastro</span>
+            </div>
+          `;
+        } else {
+          bodyHtml = `
+            <div class="table-surface">
+              <table class="data-table" id="funnels-detail-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Métrica</th>
+                    <th scope="col" class="col-num">Perfil (${fmtPct(perfil.share, 1)})</th>
+                    <th scope="col" class="col-num">VSL (${fmtPct(vsl.share, 1)})</th>
+                    <th scope="col" class="col-num">Sin embudo (${fmtPct(unattributed.share, 1)})</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Facturación</td>
+                    <td class="col-num"><strong>${fmtEur(perfil.facturacion)}</strong></td>
+                    <td class="col-num"><strong>${fmtEur(vsl.facturacion)}</strong></td>
+                    <td class="col-num">${fmtEur(unattributed.facturacion)}</td>
+                  </tr>
+                  <tr>
+                    <td>Inversión en anuncios</td>
+                    <td class="col-num">${fmtEur(perfil.inversion)}</td>
+                    <td class="col-num">${fmtEur(vsl.inversion)}</td>
+                    <td class="col-num">—</td>
+                  </tr>
+                  <tr>
+                    <td>Resultado atribuido</td>
+                    <td class="col-num">${fmtEur(perfil.resultado)}</td>
+                    <td class="col-num">${fmtEur(vsl.resultado)}</td>
+                    <td class="col-num">—</td>
+                  </tr>
+                  <tr>
+                    <td>CPA</td>
+                    <td class="col-num" style="color: var(--green-text); font-weight: 600;">${fmtEur(perfil.cpa)}</td>
+                    <td class="col-num" style="color: ${vsl.cpaTone === 'red' ? 'var(--red-text)' : 'var(--amber-text)'}; font-weight: 600;">${fmtEur(vsl.cpa)}</td>
+                    <td class="col-num">—</td>
+                  </tr>
+                  <tr>
+                    <td>ROAS</td>
+                    <td class="col-num" style="color: var(--green-text); font-weight: 600;">${fmtRoas(perfil.roas)}</td>
+                    <td class="col-num">${fmtRoas(vsl.roas)}</td>
+                    <td class="col-num">—</td>
+                  </tr>
+                  <tr>
+                    <td>Ventas</td>
+                    <td class="col-num">${perfil.ventas}</td>
+                    <td class="col-num">${vsl.ventas}</td>
+                    <td class="col-num">${unattributed.ventas}</td>
+                  </tr>
+                  <tr>
+                    <td>Agendas</td>
+                    <td class="col-num">${perfil.agendas}</td>
+                    <td class="col-num">${vsl.agendas}</td>
+                    <td class="col-num">${unattributed.agendas}</td>
+                  </tr>
+                  <tr>
+                    <td>Seguidores IG netos</td>
+                    <td class="col-num">${perfil.igNeto} (${perfil.igAds})</td>
+                    <td class="col-num">—</td>
+                    <td class="col-num">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        el.innerHTML = `
+          <div class="band-header">
+            <div class="band-title-group">
+              <h2 class="band-title" id="funnels-heading">Embudos: Perfil frente a VSL</h2>
+              <span class="band-meta">Comparativa directa y atribución sin embudo</span>
+            </div>
+            <div class="segmented funnel-view-seg" role="group" aria-label="Vista de embudos">
+              <button type="button" class="seg-btn" data-funnel-view="summary" aria-pressed="${state.funnelView === 'summary'}">Resumen</button>
+              <button type="button" class="seg-btn" data-funnel-view="table" aria-pressed="${state.funnelView === 'table'}">Tabla detalle</button>
+            </div>
+          </div>
+          ${bodyHtml}
+        `;
+      }
+
+      /* =====================================================================
+         RENDER LAYER 2C: EVOLUCIÓN DIARIA (Pixel-calibrated Honest SVG)
+         ===================================================================== */
+      function renderEvolution(p) {
+        const el = document.getElementById('section-evolution');
+        const ev = p.evolution;
+        const metricKey = state.chartMetric;
+        const series = ev.series[metricKey];
+        const curSum = series.current.reduce((a, b) => a + b, 0);
+        const prevSum = series.previous.reduce((a, b) => a + b, 0);
+        const deltaPct = prevSum > 0 ? ((curSum - prevSum) / prevSum) * 100 : 0;
+
+        const dayCount = ev.days.length;
+        const activeIdx = state.selectedDayIndex !== null && state.selectedDayIndex < dayCount
+          ? state.selectedDayIndex
+          : dayCount - 1;
+
+        const fmtVal = (v) => series.unit === '€' ? fmtEur(v) : `${fmtInt(v)} ${series.unit}`;
+
+        el.innerHTML = `
+          <div class="band-header">
+            <div class="band-title-group">
+              <h2 class="band-title" id="evolution-heading">Evolución diaria</h2>
+              <span class="band-meta">${p.label} ${p.compareLabel}</span>
+            </div>
+            <div class="segmented chart-metric-seg" role="group" aria-label="Serie de evolución">
+              <button type="button" class="seg-btn" data-chart-metric="facturacion" aria-pressed="${metricKey === 'facturacion'}">Facturación</button>
+              <button type="button" class="seg-btn" data-chart-metric="inversion" aria-pressed="${metricKey === 'inversion'}">Inversión</button>
+              <button type="button" class="seg-btn" data-chart-metric="ventas" aria-pressed="${metricKey === 'ventas'}">Ventas</button>
+              <button type="button" class="seg-btn" data-chart-metric="agendas" aria-pressed="${metricKey === 'agendas'}">Agendas</button>
+            </div>
+          </div>
+
+          <div class="chart-surface">
+            <div class="chart-head">
+              <div class="chart-summary">
+                <span class="chart-total num" id="chart-total-label">${fmtVal(curSum)}</span>
+                <span class="chart-compare-note num">${series.label} · ${fmtPct(deltaPct, 1, true)} frente a ${fmtVal(prevSum)}</span>
+              </div>
+              <div class="chart-events-legend">
+                <span class="event-tag"><span style="width:16px;height:2px;background:var(--accent-line);display:inline-block;"></span> Actual</span>
+                <span class="event-tag"><span style="width:16px;height:0;border-top:2px dashed var(--chart-prev);display:inline-block;"></span> Comparativa</span>
+              </div>
+            </div>
+
+            <div class="chart-stage" id="chart-stage">
+              <svg class="chart-svg" id="evolution-svg" role="img" aria-label="${series.label}"></svg>
+            </div>
+
+            <div class="chart-footer">
+              <div class="chart-readout num" id="chart-readout">
+                <button type="button" class="btn-quiet" data-action="chart-step" data-dir="-1" aria-label="Día anterior" ${activeIdx <= 0 ? 'disabled' : ''}>Anterior</button>
+                <button type="button" class="btn-quiet" data-action="chart-step" data-dir="1" aria-label="Día siguiente" ${activeIdx >= dayCount - 1 ? 'disabled' : ''}>Siguiente</button>
+                <strong>${ev.days[activeIdx]}:</strong>
+                <span>Actual <strong>${fmtVal(series.current[activeIdx])}</strong></span>
+                <span class="band-meta">Comparativa ${fmtVal(series.previous[activeIdx])}</span>
+              </div>
+              <div class="chart-events-legend">
+                ${ev.events.map((e) => `<span class="event-tag"><span class="event-marker-dot" aria-hidden="true"></span>${e.label}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        drawEvolutionSvg(p, activeIdx);
+      }
+
+      function drawEvolutionSvg(p, activeIdx) {
+        const svg = document.getElementById('evolution-svg');
+        const stage = document.getElementById('chart-stage');
+        if (!svg || !stage) return;
+
+        const ev = p.evolution;
+        const series = ev.series[state.chartMetric];
+        const W = Math.max(300, Math.round(stage.clientWidth || 720));
+        const H = W < 520 ? 230 : 270;
+
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+        const padL = W < 520 ? 52 : 64;
+        const padR = W < 520 ? 18 : 26;
+        const padT = 26;
+        const padB = 34;
+        const innerW = W - padL - padR;
+        const innerH = H - padT - padB;
+
+        const maxRaw = Math.max(...series.current, ...series.previous, 1);
+        const niceStep = maxRaw > 10000 ? 5000 : maxRaw > 2000 ? 1500 : maxRaw > 500 ? 400 : maxRaw > 15 ? 10 : 1;
+        const yMax = Math.ceil((maxRaw * 1.15) / niceStep) * niceStep;
+
+        const n = series.current.length;
+        const xOf = (i) => padL + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
+        const yOf = (v) => padT + innerH - (v / yMax) * innerH;
+
+        const fmtAxis = (v) => {
+          if (series.unit === '€') {
+            return v >= 1000 ? `€${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1).replace('.', ',')}k` : `€${v}`;
+          }
+          return `${Math.round(v)}`;
+        };
+
+        const ticks = [0, yMax * 0.5, yMax];
+        const gridSvg = ticks.map((t) => {
+          const y = yOf(t).toFixed(1);
+          return `
+            <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${t === 0 ? 'var(--border-default)' : 'var(--chart-grid)'}" stroke-width="1" />
+            <text x="${padL - 10}" y="${Number(y) + 4}" text-anchor="end" fill="var(--ink-3)" font-size="12" font-family="Inter, sans-serif">${fmtAxis(t)}</text>
+          `;
+        }).join('');
+
+        const eventSvg = ev.events.map((e) => {
+          if (e.index >= n) return '';
+          const x = xOf(e.index).toFixed(1);
+          const anchor = e.index > n - 3 ? 'end' : 'middle';
+          return `
+            <line x1="${x}" y1="${padT - 4}" x2="${x}" y2="${padT + innerH}" stroke="var(--accent-border)" stroke-width="1.25" stroke-dasharray="3 3" />
+            <rect x="${Number(x) - 3.5}" y="${padT - 7}" width="7" height="7" rx="1.5" fill="var(--accent-line)" />
+            <text x="${x}" y="${padT - 11}" text-anchor="${anchor}" fill="var(--ink-2)" font-size="12" font-weight="600" font-family="Inter, sans-serif">${e.short}</text>
+          `;
+        }).join('');
+
+        const prevPath = series.previous.map((v, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+        const curPath = series.current.map((v, i) => `${i === 0 ? 'M' : 'L'}${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+
+        const stepX = n <= 7 ? 1 : W < 520 ? 4 : 3;
+        const xLabels = ev.days.map((dLabel, i) => {
+          if (i !== 0 && i !== n - 1 && i % stepX !== 0) return '';
+          const x = xOf(i).toFixed(1);
+          const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
+          return `<text x="${x}" y="${H - 8}" text-anchor="${anchor}" fill="var(--ink-3)" font-size="12" font-family="Inter, sans-serif">${dLabel}</text>`;
+        }).join('');
+
+        // Clean visual data markers (pointer scrub handled on SVG surface; touch/keyboard handled via 44px step buttons)
+        const activeX = xOf(activeIdx).toFixed(1);
+        const pointsSvg = series.current.map((v, i) => {
+          const cx = xOf(i).toFixed(1);
+          const cy = yOf(v).toFixed(1);
+          const isSelected = i === activeIdx;
+          return `<circle cx="${cx}" cy="${cy}" r="${isSelected ? 5.5 : 3}" fill="${isSelected ? 'var(--accent-line)' : 'var(--bg-surface)'}" stroke="var(--accent-line)" stroke-width="2" />`;
+        }).join('');
+
+        svg.innerHTML = `
+          ${gridSvg}
+          ${eventSvg}
+          <line x1="${activeX}" y1="${padT}" x2="${activeX}" y2="${padT + innerH}" stroke="var(--border-strong)" stroke-width="1" />
+          <path d="${prevPath}" fill="none" stroke="var(--chart-prev)" stroke-width="1.75" stroke-dasharray="5 4" />
+          <path id="evolution-current-path" d="${curPath}" fill="none" stroke="var(--accent-line)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+          ${xLabels}
+          ${pointsSvg}
+        `;
+
+        const selectFromClientX = (clientX) => {
+          const rect = svg.getBoundingClientRect();
+          const relX = ((clientX - rect.left) / rect.width) * W;
+          const clamped = Math.max(padL, Math.min(W - padR, relX));
+          const idx = Math.round(((clamped - padL) / innerW) * (n - 1));
+          if (idx !== state.selectedDayIndex) {
+            state.selectedDayIndex = idx;
+            renderEvolution(p);
+          }
+        };
+
+        svg.onmousemove = (e) => selectFromClientX(e.clientX);
+        svg.onclick = (e) => selectFromClientX(e.clientX);
+      }
+
+      /* =====================================================================
+         RENDER LAYER 2D: AGENDAS POR PROCEDENCIA + DINERO (CASCADA & PENDIENTE)
+         ===================================================================== */
+      function renderSpread(p, d) {
+        const el = document.getElementById('section-spread');
+        const ag = p.agendas;
+        const maxSource = Math.max(...ag.sources.map((s) => s.count), 1);
+
+        const sourceRows = ag.sources.map((s) => {
+          const share = (s.count / ag.total) * 100;
+          const barW = (s.count / maxSource) * 100;
+          return `
+            <div class="hbar-row">
+              <span class="hbar-label">${s.name}</span>
+              <div class="hbar-track" aria-hidden="true">
+                <div class="hbar-fill ${s.muted ? 'is-muted' : ''}" style="width: ${barW.toFixed(1)}%;"></div>
+              </div>
+              <span class="hbar-val num">${s.count}<span class="hbar-pct">${fmtPct(share, 0)}</span></span>
+            </div>
+          `;
+        }).join('');
+
+        const creatorSection = state.creatorExpanded
+          ? `
+            <div class="creator-breakdown num" id="creator-breakdown-panel">
+              ${ag.creators.map((c) => `
+                <div class="creator-stat">
+                  <span class="creator-stat-label">${c.label}</span>
+                  <span class="creator-stat-val">${c.count} <span class="band-meta">(${fmtPct((c.count / ag.total) * 100, 1)})</span></span>
+                </div>
+              `).join('')}
+            </div>
+          `
+          : '';
+
+        // Waterfall geometry on honest 0 -> Facturación scale
+        const wf = p.waterfall;
+        const scale = wf.facturacion;
+        const afterAds = wf.facturacion - wf.ads;
+        const afterPayroll = afterAds - wf.payroll;
+        const afterPunt = afterPayroll - wf.puntuales;
+        const afterTech = wf.tech !== null ? afterPunt - wf.tech : afterPunt;
+
+        const pct = (v) => `${Math.max(1.5, (v / scale) * 100).toFixed(2)}%`;
+        const leftPct = (v) => `${Math.max(0, (v / scale) * 100).toFixed(2)}%`;
+
+        const techRow = wf.tech === null
+          ? `
+            <div class="wf-row" data-waterfall="tech-missing">
+              <span class="wf-label">Tech / software</span>
+              <button type="button" class="wf-missing-slot" data-action="open-honesty" data-topic="tech" data-focus-id="wf-tech-btn">
+                ${ICON_INFO}
+                <span>Sin cargar (no se asume €0)</span>
+              </button>
+              <span class="wf-amount is-missing num">—</span>
+            </div>
+          `
+          : `
+            <div class="wf-row" data-waterfall="tech-loaded">
+              <span class="wf-label">− Tech / software</span>
+              <div class="wf-track" aria-hidden="true">
+                <div class="wf-bar is-cost" style="left: ${leftPct(afterTech)}; width: ${pct(wf.tech)};"></div>
+              </div>
+              <span class="wf-amount is-cost num">${fmtEur(-wf.tech)}</span>
+            </div>
+          `;
+
+        // Aging & Pending Payments
+        const agingTotal = d.pendingTotal;
+        let pendingBlockHtml = '';
+        if (agingTotal > 0) {
+          const b1 = d.buckets['0–30 d'] || 0;
+          const b2 = d.buckets['30–60 d'] || 0;
+          const b3 = d.buckets['+60 d'] || 0;
+          pendingBlockHtml = `
+            <div class="pending-block">
+              <div class="pending-head">
+                <h3 class="pending-title">Pendiente de cobro</h3>
+                <span class="module-total num" id="pending-total-val">${fmtEur(agingTotal)}</span>
+              </div>
+
+              <div class="aging-bar" role="img" aria-label="Antigüedad de pendiente de cobro: 0 a 30 días ${fmtEur(b1)}, 30 a 60 días ${fmtEur(b2)}, más de 60 días ${fmtEur(b3)}">
+                ${b1 > 0 ? `<div class="aging-seg-1" style="width: ${(b1 / agingTotal) * 100}%;"></div>` : ''}
+                ${b2 > 0 ? `<div class="aging-seg-2" style="width: ${(b2 / agingTotal) * 100}%;"></div>` : ''}
+                ${b3 > 0 ? `<div class="aging-seg-3" style="width: ${(b3 / agingTotal) * 100}%;"></div>` : ''}
+              </div>
+
+              <div class="aging-labels num">
+                <span>0–30 d: <strong id="aging-b1">${fmtEur(b1)}</strong></span>
+                <span>30–60 d: <strong id="aging-b2">${fmtEur(b2)}</strong></span>
+                <span>+60 d: <strong id="aging-b3">${fmtEur(b3)}</strong></span>
+              </div>
+
+              <div class="client-list">
+                ${d.topClients.map(([client, amt]) => `
+                  <div class="client-row">
+                    <span class="client-name">${client}</span>
+                    <span class="num"><strong>${fmtEur(amt)}</strong></span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div>
+                <button type="button" class="btn-secondary" data-action="open-payments" data-focus-id="money-payments-btn">
+                  <span>Abrir cola de cobros (${d.unpaidPayments.length} ventas)</span>
+                  ${ICON_CHEVRON}
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          pendingBlockHtml = `
+            <div class="pending-block">
+              <div class="pending-head">
+                <h3 class="pending-title">Pendiente sin cargar</h3>
+                <span class="status-pill status-green num"><span class="status-dot" aria-hidden="true"></span>€0 · Cero real</span>
+              </div>
+              <p class="decision-row-sub">Todas las ventas del periodo tienen su cobro conciliado (0 cobros sin cargar).</p>
+            </div>
+          `;
+        }
+
+        el.innerHTML = `
+          <!-- Left: Agendas por procedencia -->
+          <article class="module-sheet" aria-labelledby="agendas-title">
+            <div class="module-head">
+              <h2 class="module-title" id="agendas-title">Agendas por procedencia</h2>
+              <span class="module-total num">${ag.total} citas</span>
+            </div>
+
+            <div class="hbar-list">
+              ${sourceRows}
+            </div>
+
+            <div class="disclosure-block">
+              <button type="button" class="disclosure-trigger" id="btn-toggle-creator" aria-expanded="${state.creatorExpanded ? 'true' : 'false'}" aria-controls="creator-breakdown-panel">
+                <span>Quién creó la cita</span>
+                ${state.creatorExpanded ? ICON_UP : ICON_DOWN}
+              </button>
+              ${creatorSection}
+            </div>
+
+            <div class="agenda-footer-action">
+              ${d.pendingAppts.length > 0 ? `
+                <span class="band-meta num">Hay <strong style="color: var(--amber-text);">${d.pendingAppts.length} citas pasadas</strong> sin marcar estado.</span>
+                <button type="button" class="btn-secondary" data-action="open-appointments" data-focus-id="agendas-appts-btn">
+                  <span>Marcar citas (${d.pendingAppts.length})</span>
+                  ${ICON_CHEVRON}
+                </button>
+              ` : `
+                <span class="status-pill status-green num"><span class="status-dot" aria-hidden="true"></span>0 citas sin marcar (cero real)</span>
+              `}
+            </div>
+          </article>
+
+          <!-- Right: Dinero (Cascada + Pendiente de cobro) -->
+          <article class="module-sheet" aria-labelledby="money-title">
+            <div class="module-head">
+              <h2 class="module-title" id="money-title">Dinero · Cascada a resultado</h2>
+              <span class="status-pill ${wf.tech === null ? 'status-amber' : 'status-green'}">
+                <span class="status-dot" aria-hidden="true"></span>
+                ${wf.tech === null ? 'Resultado parcial' : 'Cierre completo'}
+              </span>
+            </div>
+
+            <div class="waterfall-list">
+              <div class="wf-row">
+                <span class="wf-label">Facturación</span>
+                <div class="wf-track" aria-hidden="true">
+                  <div class="wf-bar is-rev" style="left: 0%; width: 100%;"></div>
+                </div>
+                <span class="wf-amount num">${fmtEur(wf.facturacion)}</span>
+              </div>
+
+              <div class="wf-row">
+                <span class="wf-label">− Ads</span>
+                <div class="wf-track" aria-hidden="true">
+                  <div class="wf-bar is-cost" style="left: ${leftPct(afterAds)}; width: ${pct(wf.ads)};"></div>
+                </div>
+                <span class="wf-amount is-cost num">${fmtEur(-wf.ads)}</span>
+              </div>
+
+              <div class="wf-row">
+                <span class="wf-label">− Payroll</span>
+                <div class="wf-track" aria-hidden="true">
+                  <div class="wf-bar is-cost" style="left: ${leftPct(afterPayroll)}; width: ${pct(wf.payroll)};"></div>
+                </div>
+                <span class="wf-amount is-cost num">${fmtEur(-wf.payroll)}</span>
+              </div>
+
+              <div class="wf-row">
+                <span class="wf-label">− Puntuales</span>
+                <div class="wf-track" aria-hidden="true">
+                  <div class="wf-bar is-cost" style="left: ${leftPct(afterPunt)}; width: ${pct(wf.puntuales)};"></div>
+                </div>
+                <span class="wf-amount is-cost num">${fmtEur(-wf.puntuales)}</span>
+              </div>
+
+              ${techRow}
+
+              <div class="wf-row is-total">
+                <span class="wf-label">${wf.tech === null ? '= Resultado parcial' : '= Resultado real'}</span>
+                <div class="wf-track" aria-hidden="true">
+                  <div class="wf-bar is-res" style="left: 0%; width: ${pct(afterTech)};"></div>
+                </div>
+                <span class="wf-amount is-res num">${fmtEur(afterTech)}</span>
+              </div>
+            </div>
+
+            <hr class="section-divider" />
+            ${pendingBlockHtml}
+          </article>
+        `;
+      }
+
+      /* =====================================================================
+         RENDER LAYER 3: CONTEXTUAL DRAWERS
+         ===================================================================== */
+      function renderDrawer() {
+        const cfg = state.drawer;
+        if (!cfg) return;
+
+        const p = getCurrent();
+        const d = computeDerived(p);
+        const titleEl = document.getElementById('drawer-title');
+        const subEl = document.getElementById('drawer-subtitle');
+        const bodyEl = document.getElementById('drawer-body');
+
+        /* --- DRAWER 1: DESVÍOS (Detalle + Activos + Silenciados + Sin evaluar) --- */
+        if (cfg.type === 'deviations') {
+          titleEl.textContent = 'Panel de desvíos y alertas';
+          subEl.textContent = `${p.label} · Silenciar un desvío lo oculta de «Qué decidir hoy» hasta la fecha elegida, sin borrar su historial.`;
+
+          const tab = cfg.tab || 'active';
+          const selectedDev = cfg.id ? p.deviations.find((x) => x.id === cfg.id) : null;
+
+          const tabsHtml = `
+            <div class="drawer-tabs" role="tablist">
+              ${selectedDev ? `<button type="button" class="filter-chip" data-dev-tab="detail" aria-pressed="${tab === 'detail'}">Detalle: ${selectedDev.title}</button>` : ''}
+              <button type="button" class="filter-chip" data-dev-tab="active" aria-pressed="${tab === 'active'}">Activos (${d.activeDevs.length})</button>
+              <button type="button" class="filter-chip" data-dev-tab="silenced" aria-pressed="${tab === 'silenced'}">Silenciados (${d.silencedDevs.length})</button>
+              <button type="button" class="filter-chip" data-dev-tab="unevaluated" aria-pressed="${tab === 'unevaluated'}">Sin evaluar (${d.unevalControls.length})</button>
+            </div>
+          `;
+
+          let contentHtml = '';
+
+          if (tab === 'detail' && selectedDev) {
+            const pillCls = selectedDev.severity === 'red' ? 'status-red' : selectedDev.severity === 'green' ? 'status-green' : 'status-amber';
+            contentHtml = `
+              <div class="detail-box">
+                <div class="decision-focal-head">
+                  <span class="status-pill ${pillCls}"><span class="status-dot" aria-hidden="true"></span>${selectedDev.tag}</span>
+                  <strong style="font-size: 1.067rem;">${selectedDev.title}</strong>
+                  <span class="num" style="font-weight: 700; font-size: 1.133rem;">${selectedDev.value}</span>
+                </div>
+                <p style="color: var(--ink-2); font-size: 0.933rem;">${selectedDev.summary}</p>
+                <div class="detail-kv-grid num">
+                  <div>
+                    <div class="funnel-metric-label">Desvío</div>
+                    <div class="funnel-metric-val">${selectedDev.delta}</div>
+                  </div>
+                  <div>
+                    <div class="funnel-metric-label">Meta</div>
+                    <div class="funnel-metric-val">${selectedDev.meta}</div>
+                  </div>
+                  <div>
+                    <div class="funnel-metric-label">Línea roja si</div>
+                    <div class="funnel-metric-val">${selectedDev.redRule}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-box">
+                <strong style="font-size: 0.933rem;">Diagnóstico causal</strong>
+                <p style="color: var(--ink-2); font-size: 0.933rem;">${selectedDev.cause}</p>
+                <strong style="font-size: 0.933rem; margin-top: 4px;">Acción recomendada</strong>
+                <p style="color: var(--ink-2); font-size: 0.933rem;">${selectedDev.recommendation}</p>
+              </div>
+
+              <div class="detail-box">
+                <strong style="font-size: 0.933rem;">Gestión de la alerta</strong>
+                ${selectedDev.silenced ? `
+                  <p style="color: var(--ink-2); font-size: 0.867rem;">Esta alerta está silenciada hasta <strong>${selectedDev.silencedUntil}</strong>.</p>
+                  <div class="queue-actions">
+                    <button type="button" class="btn-primary" data-action="reactivate-dev" data-dev-id="${selectedDev.id}">Reactivar alerta ahora</button>
+                  </div>
+                ` : `
+                  <p style="color: var(--ink-3); font-size: 0.867rem;">Si ya tomaste acción o el desvío está controlado temporalmente, podés silenciarlo.</p>
+                  <div class="queue-actions">
+                    <button type="button" class="btn-secondary" data-action="silence-dev" data-dev-id="${selectedDev.id}" data-days="7">Silenciar 7 días</button>
+                    <button type="button" class="btn-secondary" data-action="silence-dev" data-dev-id="${selectedDev.id}" data-days="30">Silenciar 30 días</button>
+                  </div>
+                `}
+              </div>
+            `;
+          } else if (tab === 'active') {
+            contentHtml = d.activeDevs.length === 0
+              ? `<div class="detail-box"><p style="color: var(--ink-2);">No hay desvíos activos en este periodo. Revisá la pestaña de silenciados si querés reactivar alguno.</p></div>`
+              : d.activeDevs.map((dev) => {
+                  const pillCls = dev.severity === 'red' ? 'status-red' : dev.severity === 'green' ? 'status-green' : 'status-amber';
+                  return `
+                    <div class="queue-item">
+                      <div class="queue-item-head">
+                        <div class="decision-focal-head">
+                          <span class="status-pill ${pillCls}"><span class="status-dot" aria-hidden="true"></span>${dev.tag}</span>
+                          <strong>${dev.title}</strong>
+                          <span class="num"><strong>${dev.value}</strong></span>
+                        </div>
+                        <span class="band-meta num">${dev.delta}</span>
+                      </div>
+                      <p style="font-size: 0.867rem; color: var(--ink-2);">${dev.summary}</p>
+                      <div class="queue-actions">
+                        <button type="button" class="btn-secondary" data-action="inspect-dev" data-dev-id="${dev.id}">Ver diagnóstico</button>
+                        <button type="button" class="btn-quiet" data-action="silence-dev" data-dev-id="${dev.id}" data-days="7">Silenciar 7 d</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('');
+          } else if (tab === 'silenced') {
+            contentHtml = d.silencedDevs.length === 0
+              ? `<div class="detail-box"><p style="color: var(--ink-2);">No hay alertas silenciadas en este periodo.</p></div>`
+              : d.silencedDevs.map((dev) => `
+                  <div class="queue-item" data-silenced-id="${dev.id}">
+                    <div class="queue-item-head">
+                      <div>
+                        <strong>${dev.title}</strong>
+                        <span class="band-meta num" style="margin-left: 8px;">${dev.value} · Silenciada hasta ${dev.silencedUntil}</span>
+                      </div>
+                      <span class="status-pill status-neutral">Silenciada</span>
+                    </div>
+                    <p style="font-size: 0.867rem; color: var(--ink-3);">${dev.summary}</p>
+                    <div class="queue-actions">
+                      <button type="button" class="btn-secondary" data-action="reactivate-dev" data-dev-id="${dev.id}">Reactivar</button>
+                      <button type="button" class="btn-quiet" data-action="inspect-dev" data-dev-id="${dev.id}">Ver detalle</button>
+                    </div>
+                  </div>
+                `).join('');
+          } else {
+            contentHtml = d.unevalControls.length === 0
+              ? `<div class="detail-box"><p style="color: var(--ink-2);">Todos los KPIs cuentan con cobertura completa para evaluarse hoy.</p></div>`
+              : d.unevalControls.map((c) => `
+                  <div class="queue-item">
+                    <div class="queue-item-head">
+                      <strong>${c.name}</strong>
+                      <span class="status-pill status-missing">Sin evaluar hoy (—)</span>
+                    </div>
+                    <p style="font-size: 0.867rem; color: var(--ink-2);">Motivo: ${c.reason}. Nunca mostramos un 0 € ni un ratio falso cuando faltan cargas.</p>
+                    <div class="queue-actions">
+                      <button type="button" class="btn-secondary" data-action="open-payments">Abrir cola de cobros pendientes</button>
+                    </div>
+                  </div>
+                `).join('');
+          }
+
+          bodyEl.innerHTML = tabsHtml + contentHtml;
+        }
+
+        /* --- DRAWER 2: COLA DE CITAS SIN MARCAR --- */
+        else if (cfg.type === 'appointments') {
+          const filter = cfg.filter || 'all';
+          titleEl.textContent = `Citas pasadas sin marcar (${d.pendingAppts.length})`;
+          subEl.textContent = `Perfil: ${d.pendingPerfil} · VSL: ${d.pendingVsl}. Al marcar cada cita se actualiza el contador de todo el panel en vivo.`;
+
+          const filtered = d.pendingAppts.filter((a) => filter === 'all' || a.funnel === filter);
+
+          const filterHtml = `
+            <div class="drawer-tabs" role="group" aria-label="Filtrar citas por embudo">
+              <button type="button" class="filter-chip" data-appt-filter="all" aria-pressed="${filter === 'all'}">Todas (${d.pendingAppts.length})</button>
+              <button type="button" class="filter-chip" data-appt-filter="Perfil" aria-pressed="${filter === 'Perfil'}">Perfil (${d.pendingPerfil})</button>
+              <button type="button" class="filter-chip" data-appt-filter="VSL" aria-pressed="${filter === 'VSL'}">VSL (${d.pendingVsl})</button>
+            </div>
+          `;
+
+          const listHtml = filtered.length === 0
+            ? `<div class="detail-box">
+                 <strong>Cola al día</strong>
+                 <p style="color: var(--ink-2); font-size: 0.9rem;">No quedan citas sin marcar en este filtro. Las tasas de asistencia y cierre reflejan ahora la realidad completa.</p>
+               </div>`
+            : filtered.map((a) => `
+                <div class="queue-item" data-appt-id="${a.id}">
+                  <div class="queue-item-head">
+                    <div>
+                      <strong>${a.lead}</strong>
+                      <span class="band-meta" style="margin-left: 8px;">${a.when} · ${a.closer}</span>
+                    </div>
+                    <span class="status-pill status-neutral">${a.funnel}</span>
+                  </div>
+                  <div class="queue-actions">
+                    <button type="button" class="btn-secondary" data-action="mark-appt" data-appt-id="${a.id}" data-outcome="Asistió">Asistió</button>
+                    <button type="button" class="btn-quiet" data-action="mark-appt" data-appt-id="${a.id}" data-outcome="No-show">No-show</button>
+                    <button type="button" class="btn-secondary" data-action="mark-appt" data-appt-id="${a.id}" data-outcome="Cerrada">Cerrada</button>
+                  </div>
+                </div>
+              `).join('');
+
+          bodyEl.innerHTML = filterHtml + listHtml;
+        }
+
+        /* --- DRAWER 3: COLA DE COBROS SIN CARGAR (NN/g Forms) --- */
+        else if (cfg.type === 'payments') {
+          titleEl.textContent = `Cobros sin cargar (${d.unpaidPayments.length})`;
+          subEl.textContent = `Pendiente: ${fmtEur(d.pendingTotal)} · Cobrado actual: ${fmtEur(d.cobrado)} (${fmtPct(d.cobradoPct, 1)}).`;
+
+          const listHtml = d.unpaidPayments.length === 0
+            ? `<div class="detail-box">
+                 <span class="status-pill status-green" style="align-self: flex-start;"><span class="status-dot" aria-hidden="true"></span>Cobertura 100 %</span>
+                 <strong>Todos los cobros están registrados</strong>
+                 <p style="color: var(--ink-2); font-size: 0.9rem;">Cobrado pasa a dato completo (${fmtEur(d.cobrado)}) y ROAS sobre cobrado queda evaluado en ${fmtRoas(d.roasCobradoVal)}.</p>
+               </div>`
+            : d.unpaidPayments.map((item) => {
+                const rem = item.amount - (item.paidAmount || 0);
+                const isEditing = cfg.editingId === item.id;
+                const bucketCls = item.bucket === '+60 d' ? 'status-red' : item.bucket === '30–60 d' ? 'status-amber' : 'status-neutral';
+
+                const formHtml = isEditing
+                  ? `
+                    <form class="nng-form" id="manual-payment-form" data-pay-id="${item.id}" novalidate>
+                      <div class="field-group">
+                        <label class="field-label" for="payment-amount-input">Importe cobrado (EUR)</label>
+                        <input
+                          class="field-input is-narrow num"
+                          id="payment-amount-input"
+                          name="amount"
+                          type="text"
+                          inputmode="decimal"
+                          value="${rem}"
+                          aria-describedby="payment-amount-help payment-amount-error"
+                          aria-invalid="false"
+                        />
+                        <span class="field-helper" id="payment-amount-help">Número en euros entre €1 y ${fmtEur(rem)} (ej. ${rem}).</span>
+                        <span class="field-error" id="payment-amount-error" role="alert" hidden></span>
+                      </div>
+
+                      <div class="field-group">
+                        <label class="field-label" for="payment-method-select">Medio de cobro</label>
+                        <select class="field-select" id="payment-method-select" name="method">
+                          <option value="Transferencia SEPA">Transferencia SEPA</option>
+                          <option value="Stripe">Stripe</option>
+                          <option value="Tarjeta / TPV">Tarjeta / TPV</option>
+                        </select>
+                      </div>
+
+                      <div class="queue-actions">
+                        <button type="submit" class="btn-primary">Confirmar cobro</button>
+                        <button type="button" class="btn-quiet" data-action="cancel-manual-pay">Cancelar</button>
+                      </div>
+                    </form>
+                  `
+                  : '';
+
+                return `
+                  <div class="queue-item" data-pay-row="${item.id}">
+                    <div class="queue-item-head">
+                      <div>
+                        <strong>${item.client}</strong>
+                        <span class="band-meta" style="margin-left: 8px;">${item.funnel} · ${item.date}</span>
+                      </div>
+                      <span class="status-pill ${bucketCls} num">${item.bucket} · ${fmtEur(rem)}</span>
+                    </div>
+                    <div class="queue-actions">
+                      <button type="button" class="btn-secondary" data-action="quick-pay" data-pay-id="${item.id}">Registrar completo (${fmtEur(rem)})</button>
+                      <button type="button" class="btn-quiet" data-action="open-manual-pay" data-pay-id="${item.id}">${isEditing ? 'Ocultar formulario' : 'Importe manual'}</button>
+                    </div>
+                    ${formHtml}
+                  </div>
+                `;
+              }).join('');
+
+          bodyEl.innerHTML = listHtml;
+          bindPaymentFormValidation(d);
+        }
+
+        /* --- DRAWER 4: FRENTE AL PLAN (16 CONTROLES) --- */
+        else if (cfg.type === 'controls') {
+          const filter = cfg.filter || 'all';
+          const sort = cfg.sort || 'priority';
+          titleEl.textContent = `Frente al plan · ${d.controls.length} controles`;
+          subEl.textContent = `${d.okCount} en objetivo · ${d.redCount} en línea roja · ${d.amberCount} en atención · ${d.unevalCount} sin evaluar.`;
+
+          const sevOrder = { red: 0, amber: 1, unevaluated: 2, ok: 3 };
+          let rows = d.controls.filter((c) => filter === 'all' || c.status === filter);
+          rows = [...rows].sort((a, b) => {
+            if (sort === 'priority') return sevOrder[a.status] - sevOrder[b.status] || a.name.localeCompare(b.name, 'es');
+            if (sort === 'group') return a.group.localeCompare(b.group, 'es') || sevOrder[a.status] - sevOrder[b.status];
+            return a.name.localeCompare(b.name, 'es');
+          });
+
+          const statusMeta = (st) => {
+            if (st === 'red') return ['status-red', 'Línea roja'];
+            if (st === 'amber') return ['status-amber', 'Atención'];
+            if (st === 'unevaluated') return ['status-missing', 'Sin evaluar'];
+            return ['status-green', 'En objetivo'];
+          };
+
+          bodyEl.innerHTML = `
+            <div class="controls-toolbar">
+              <div class="drawer-tabs" style="border-bottom: none; padding-bottom: 0;" role="group" aria-label="Filtrar controles por estado">
+                <button type="button" class="filter-chip" data-ctrl-filter="all" aria-pressed="${filter === 'all'}">Todos (${d.controls.length})</button>
+                <button type="button" class="filter-chip" data-ctrl-filter="red" aria-pressed="${filter === 'red'}">Línea roja (${d.redCount})</button>
+                <button type="button" class="filter-chip" data-ctrl-filter="amber" aria-pressed="${filter === 'amber'}">Atención (${d.amberCount})</button>
+                <button type="button" class="filter-chip" data-ctrl-filter="ok" aria-pressed="${filter === 'ok'}">En objetivo (${d.okCount})</button>
+                <button type="button" class="filter-chip" data-ctrl-filter="unevaluated" aria-pressed="${filter === 'unevaluated'}">Sin evaluar (${d.unevalCount})</button>
+              </div>
+              <div class="sort-wrap">
+                <label for="controls-sort-select">Orden:</label>
+                <select class="sort-select" id="controls-sort-select">
+                  <option value="priority" ${sort === 'priority' ? 'selected' : ''}>Prioridad</option>
+                  <option value="group" ${sort === 'group' ? 'selected' : ''}>Grupo</option>
+                  <option value="name" ${sort === 'name' ? 'selected' : ''}>Nombre (A–Z)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-surface" id="controls-list-container">
+              ${rows.length === 0 ? `
+                <div style="padding: 20px; color: var(--ink-2);">No hay controles en este estado para el periodo seleccionado.</div>
+              ` : rows.map((c) => {
+                const [cls, label] = statusMeta(c.status);
+                return `
+                  <div class="control-row-card" data-control-status="${c.status}">
+                    <div>
+                      <div style="font-weight: 600; color: var(--ink-1);">${c.name}</div>
+                      <div class="band-meta">${c.group}${c.reason ? ` · ${c.reason}` : ''}</div>
+                    </div>
+                    <div class="num" style="font-weight: 700; font-size: 0.967rem;">${c.real}</div>
+                    <div class="control-meta-pair num band-meta">
+                      <div>Meta ${c.meta}</div>
+                      <div>Rojo ${c.redRule}</div>
+                    </div>
+                    <div>
+                      <span class="status-pill ${cls}"><span class="status-dot" aria-hidden="true"></span>${label}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          const sortSel = document.getElementById('controls-sort-select');
+          if (sortSel) {
+            sortSel.addEventListener('change', () => {
+              state.drawer.sort = sortSel.value;
+              renderDrawer();
+            });
+          }
+        }
+
+        /* --- DRAWER 5: EXPLICACIÓN DE HONESTIDAD DEL DATO --- */
+        else if (cfg.type === 'data-honesty') {
+          titleEl.textContent = 'Honestidad del dato · Sin cargar (—)';
+          subEl.textContent = 'Por qué mostramos una casilla punteada en lugar de €0.';
+          bodyEl.innerHTML = `
+            <div class="detail-box">
+              <span class="status-pill status-missing" style="align-self: flex-start;">Sin dato (—) ≠ Cero real (€0)</span>
+              <strong>Costes de Tech / software pendientes de carga</strong>
+              <p style="color: var(--ink-2); font-size: 0.933rem;">
+                La factura mensual de infraestructura y herramientas (CRM, hosting, automatizaciones) se cierra a final de mes.
+                En octubre ascendió a <strong>€4.100</strong>.
+              </p>
+              <p style="color: var(--ink-2); font-size: 0.933rem;">
+                Imputar <strong>€0</strong> inflaría artificialmente el margen operativo en ~5 puntos. Por eso el Resultado de ${p.label}
+                se marca explícitamente como <strong>Resultado parcial (${fmtEur(p.kpis.resultadoBase)})</strong>.
+              </p>
+            </div>
+          `;
+        }
+      }
+
+      /* =====================================================================
+         NN/g BLUR-FIRST PAYMENT VALIDATION
+         ===================================================================== */
+      function bindPaymentFormValidation(d) {
+        const form = document.getElementById('manual-payment-form');
+        if (!form) return;
+        const payId = form.getAttribute('data-pay-id');
+        const item = d.unpaidPayments.find((x) => x.id === payId);
+        if (!item) return;
+        const maxRem = item.amount - (item.paidAmount || 0);
+        const input = document.getElementById('payment-amount-input');
+        const errEl = document.getElementById('payment-amount-error');
+        let touched = false;
+
+        const validate = () => {
+          const raw = input.value.trim().replace(/\./g, '').replace(',', '.');
+          const val = Number(raw);
+          if (!raw || Number.isNaN(val) || val <= 0) {
+            input.setAttribute('aria-invalid', 'true');
+            errEl.textContent = `Introducí un importe válido mayor que €0 (máximo ${fmtEur(maxRem)}).`;
+            errEl.hidden = false;
+            return null;
+          }
+          if (val > maxRem) {
+            input.setAttribute('aria-invalid', 'true');
+            errEl.textContent = `El importe supera el saldo pendiente de ${fmtEur(maxRem)}. Ajustalo sin borrar el registro.`;
+            errEl.hidden = false;
+            return null;
+          }
+          input.setAttribute('aria-invalid', 'false');
+          errEl.textContent = '';
+          errEl.hidden = true;
+          return Math.round(val);
+        };
+
+        input.addEventListener('blur', () => {
+          touched = true;
+          validate();
+        });
+
+        input.addEventListener('input', () => {
+          if (touched) validate();
+        });
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          touched = true;
+          const amount = validate();
+          if (amount === null) {
+            input.focus();
+            return;
+          }
+          recordPayment(payId, amount);
+        });
+      }
+
+      /* =====================================================================
+         STATE MUTATIONS (Live + Undoable)
+         ===================================================================== */
+      function silenceDeviation(devId, days) {
+        const p = getCurrent();
+        const dev = p.deviations.find((x) => x.id === devId);
+        if (!dev) return;
+        const prev = { silenced: dev.silenced, silencedUntil: dev.silencedUntil };
+        dev.silenced = true;
+        dev.silencedUntil = days === 7 ? '25 nov' : '18 dic';
+        if (state.drawer && state.drawer.type === 'deviations') {
+          state.drawer.tab = 'silenced';
+        }
+        renderAll();
+        showToast(`«${dev.title}» silenciada ${days} días (hasta ${dev.silencedUntil}).`, () => {
+          dev.silenced = prev.silenced;
+          dev.silencedUntil = prev.silencedUntil;
+          renderAll();
+        });
+      }
+
+      function reactivateDeviation(devId) {
+        const p = getCurrent();
+        const dev = p.deviations.find((x) => x.id === devId);
+        if (!dev) return;
+        const prev = { silenced: dev.silenced, silencedUntil: dev.silencedUntil };
+        dev.silenced = false;
+        dev.silencedUntil = null;
+        if (state.drawer && state.drawer.type === 'deviations') {
+          state.drawer.tab = 'active';
+        }
+        renderAll();
+        showToast(`«${dev.title}» reactivada en el panel ejecutivo.`, () => {
+          dev.silenced = prev.silenced;
+          dev.silencedUntil = prev.silencedUntil;
+          renderAll();
+        });
+      }
+
+      function markAppointment(apptId, outcome) {
+        const p = getCurrent();
+        const appt = p.appointments.find((a) => a.id === apptId);
+        if (!appt) return;
+        const prev = appt.status;
+        appt.status = outcome;
+        renderAll();
+        showToast(`Cita de ${appt.lead} marcada como «${outcome}».`, () => {
+          appt.status = prev;
+          renderAll();
+        });
+      }
+
+      function recordPayment(payId, amount) {
+        const p = getCurrent();
+        const item = p.payments.find((x) => x.id === payId);
+        if (!item) return;
+        const prevPaid = item.paid;
+        const prevPaidAmt = item.paidAmount || 0;
+        const nextPaidAmt = prevPaidAmt + amount;
+        item.paidAmount = nextPaidAmt;
+        if (nextPaidAmt >= item.amount) {
+          item.paid = true;
+        }
+        if (state.drawer && state.drawer.type === 'payments') {
+          state.drawer.editingId = null;
+        }
+        renderAll();
+        showToast(`Cobro de ${fmtEur(amount)} registrado (${item.client}).`, () => {
+          item.paid = prevPaid;
+          item.paidAmount = prevPaidAmt;
+          renderAll();
+        });
+      }
+
+      /* =====================================================================
+         MASTER RENDER
+         ===================================================================== */
+      function renderAll() {
+        const p = getCurrent();
+        const d = computeDerived(p);
+        renderMasthead(p, d);
+        renderPace(p);
+        renderDecisions(p, d);
+        renderKpis(p, d);
+        renderFunnels(p);
+        renderEvolution(p);
+        renderSpread(p, d);
+        if (state.drawer) renderDrawer();
+      }
+
+      /* =====================================================================
+         EVENT DELEGATION
+         ===================================================================== */
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) {
+          if (e.target.id === 'drawer-backdrop') closeDrawer();
+          return;
+        }
+
+        // Period switch
+        if (btn.hasAttribute('data-period')) {
+          state.period = btn.getAttribute('data-period');
+          state.selectedDayIndex = null;
+          state.minorExpanded = false;
+          renderAll();
+          return;
+        }
+
+        // Theme toggle
+        if (btn.id === 'btn-theme-toggle') {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', state.theme);
+          renderAll();
+          return;
+        }
+
+        // Top controls button
+        if (btn.id === 'btn-open-controls-top') {
+          openDrawer({ type: 'controls', filter: 'all', sort: 'priority' }, btn);
+          return;
+        }
+
+        // Funnel view toggle
+        if (btn.hasAttribute('data-funnel-view')) {
+          state.funnelView = btn.getAttribute('data-funnel-view');
+          renderFunnels(getCurrent());
+          return;
+        }
+
+        // Chart metric switch
+        if (btn.hasAttribute('data-chart-metric')) {
+          state.chartMetric = btn.getAttribute('data-chart-metric');
+          renderEvolution(getCurrent());
+          return;
+        }
+
+        // Toggle creator breakdown
+        if (btn.id === 'btn-toggle-creator') {
+          state.creatorExpanded = !state.creatorExpanded;
+          renderSpread(getCurrent(), computeDerived(getCurrent()));
+          return;
+        }
+
+        // Drawer close
+        if (btn.id === 'drawer-close-btn') {
+          closeDrawer();
+          return;
+        }
+
+        // Drawer internal tabs/filters
+        if (btn.hasAttribute('data-dev-tab')) {
+          state.drawer.tab = btn.getAttribute('data-dev-tab');
+          renderDrawer();
+          return;
+        }
+        if (btn.hasAttribute('data-appt-filter')) {
+          state.drawer.filter = btn.getAttribute('data-appt-filter');
+          renderDrawer();
+          return;
+        }
+        if (btn.hasAttribute('data-ctrl-filter')) {
+          state.drawer.filter = btn.getAttribute('data-ctrl-filter');
+          renderDrawer();
+          return;
+        }
+
+        // Named actions
+        const action = btn.getAttribute('data-action');
+        if (!action) return;
+
+        if (action === 'open-dev') {
+          openDrawer({ type: 'deviations', tab: 'detail', id: btn.getAttribute('data-dev-id') }, btn);
+        } else if (action === 'inspect-dev') {
+          state.drawer = { type: 'deviations', tab: 'detail', id: btn.getAttribute('data-dev-id') };
+          renderDrawer();
+        } else if (action === 'open-all-devs') {
+          openDrawer({ type: 'deviations', tab: 'active' }, btn);
+        } else if (action === 'toggle-minor') {
+          state.minorExpanded = !state.minorExpanded;
+          renderDecisions(getCurrent(), computeDerived(getCurrent()));
+        } else if (action === 'open-appointments') {
+          openDrawer({ type: 'appointments', filter: 'all' }, btn);
+        } else if (action === 'open-payments') {
+          openDrawer({ type: 'payments', editingId: null }, btn);
+        } else if (action === 'open-controls') {
+          openDrawer({ type: 'controls', filter: 'all', sort: 'priority' }, btn);
+        } else if (action === 'open-honesty') {
+          openDrawer({ type: 'data-honesty', topic: btn.getAttribute('data-topic') || 'tech' }, btn);
+        } else if (action === 'silence-dev') {
+          silenceDeviation(btn.getAttribute('data-dev-id'), Number(btn.getAttribute('data-days')));
+        } else if (action === 'reactivate-dev') {
+          reactivateDeviation(btn.getAttribute('data-dev-id'));
+        } else if (action === 'mark-appt') {
+          markAppointment(btn.getAttribute('data-appt-id'), btn.getAttribute('data-outcome'));
+        } else if (action === 'quick-pay') {
+          const p = getCurrent();
+          const item = p.payments.find((x) => x.id === btn.getAttribute('data-pay-id'));
+          if (item) recordPayment(item.id, item.amount - (item.paidAmount || 0));
+        } else if (action === 'open-manual-pay') {
+          const id = btn.getAttribute('data-pay-id');
+          state.drawer.editingId = state.drawer.editingId === id ? null : id;
+          renderDrawer();
+        } else if (action === 'cancel-manual-pay') {
+          state.drawer.editingId = null;
+          renderDrawer();
+        } else if (action === 'chart-step') {
+          const p = getCurrent();
+          const n = p.evolution.days.length;
+          const cur = state.selectedDayIndex !== null && state.selectedDayIndex < n ? state.selectedDayIndex : n - 1;
+          const dir = Number(btn.getAttribute('data-dir'));
+          state.selectedDayIndex = Math.max(0, Math.min(n - 1, cur + dir));
+          renderEvolution(p);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.drawer) {
+          e.preventDefault();
+          closeDrawer();
+        }
+      });
+
+      // Responsive SVG redraw on resize (keeps 1px SVG == 1px CSS across 390/1440/2560)
+      let resizeRaf = null;
+      window.addEventListener('resize', () => {
+        if (resizeRaf) cancelAnimationFrame(resizeRaf);
+        resizeRaf = requestAnimationFrame(() => {
+          const p = getCurrent();
+          const n = p.evolution.days.length;
+          const idx = state.selectedDayIndex !== null && state.selectedDayIndex < n ? state.selectedDayIndex : n - 1;
+          drawEvolutionSvg(p, idx);
+        });
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

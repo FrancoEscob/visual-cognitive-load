@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel — Live cashflow, runway and margin telemetry</title>
+<meta name="description" content="Kestrel connects Stripe, bank accounts, payroll and ad platforms in 8 minutes and surfaces the anomalies that need a decision today — before month-end close.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2315171A'/%3E%3Cpath d='M12 13.5 3.5 7.5l6.4 1.3L12 5.5l2.1 3.3 6.4-1.3z' fill='%23E2643A'/%3E%3Cpath d='m12 13.5-1.9 5.5h3.8z' fill='%23E2643A'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F1EA; --paper-2:#EBE6DA; --card:#FCFAF6; --white:#FFFFFF;
+  --ink:#15171A; --ink-2:#3F4348; --ink-3:#666A70;
+  --line:#DAD4C6; --line-2:#C4BDAC;
+  --rust:#B4411C; --rust-soft:#F5E1D7;
+  --green:#1D6A49; --green-soft:#DDECE2;
+  --p-bg:#111315; --p-bg2:#181B1E; --p-bg3:#202428; --p-line:#2C3136;
+  --p-text:#EDEAE3; --p-mute:#A0A4AA; --p-rust:#F2794A; --p-green:#62C794; --p-amber:#EDB552;
+  --serif:"Source Serif 4","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Liberation Mono",monospace;
+  --focus:var(--rust);
+  --r:.875rem;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:clamp(16px,.55vw + 8.1px,20px);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:5.25rem}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol,figure,fieldset,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+legend{padding:0}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+svg{display:block}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:.25rem}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.wrap{width:min(100% - 2.5rem,80rem);margin-inline:auto}
+@media (min-width:48rem){.wrap{width:min(100% - 5rem,80rem)}}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.i{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3rem;padding:.7rem 1.25rem;border:1px solid var(--ink);border-radius:.5rem;background:var(--ink);color:var(--paper);font-weight:500;font-size:1rem;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease}
+.btn .i{transition:transform .2s ease}
+.btn:hover{background:#000}
+.btn:hover .i{transform:translateX(3px)}
+.btn:active{transform:translateY(1px)}
+.btn-sm{min-height:2.5rem;padding:.5rem .9rem;font-size:.9rem}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.btn-ghost:hover{background:var(--paper-2);border-color:var(--ink)}
+.btn-paper{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn-paper:hover{background:#fff}
+.link{display:inline-flex;align-items:center;gap:.5rem;min-height:3rem;padding:.25rem .25rem;font-weight:500;text-decoration:underline;text-decoration-color:var(--line-2);text-decoration-thickness:1px;text-underline-offset:.3em;transition:text-decoration-color .15s ease}
+.link:hover{text-decoration-color:var(--ink)}
+
+/* ---------- Header ---------- */
+.site-head{position:sticky;top:0;z-index:50;background:rgba(244,241,234,.86);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .2s ease}
+.site-head.is-stuck{border-bottom-color:var(--line)}
+.head-in{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:4rem}
+.brand{display:inline-flex;align-items:center;gap:.55rem;font-family:var(--serif);font-size:1.4rem;font-weight:600;letter-spacing:-.02em;text-decoration:none}
+.brand svg{width:1.5rem;height:1.5rem;fill:var(--rust)}
+.nav{display:none;gap:2rem;font-size:.92rem;color:var(--ink-2)}
+.nav a{text-decoration:none;padding:.5rem 0}
+.nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1px}
+@media (min-width:52rem){.nav{display:flex}}
+
+/* ---------- Section scaffolding ---------- */
+.sec{padding-block:clamp(4rem,8vw,7.5rem)}
+.sec-head{max-width:46rem;margin-bottom:clamp(2rem,4vw,3.25rem)}
+.eyebrow{display:flex;align-items:center;gap:.6rem;margin-bottom:1rem;font:500 .74rem/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.eyebrow::before{content:"";width:.5rem;height:.5rem;background:var(--rust);flex:none}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(1.85rem,1.2rem + 1.9vw,2.8rem);line-height:1.1}
+.sec-head p:not(.eyebrow){margin-top:1rem;font-size:1.1rem;color:var(--ink-2);max-width:40rem;text-wrap:pretty}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;padding-block:clamp(2.5rem,5vw,5rem) clamp(3.5rem,6vw,6rem)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 1px 1px,rgba(21,23,26,.11) 1px,transparent 0);background-size:1.5rem 1.5rem;-webkit-mask-image:linear-gradient(to bottom,#000 25%,transparent 92%);mask-image:linear-gradient(to bottom,#000 25%,transparent 92%)}
+.hero-grid{display:grid;gap:2.75rem;align-items:center}
+.hero-grid>*{min-width:0}
+@media (min-width:64rem){.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(2.5rem,5vw,5rem)}}
+h1{font-size:clamp(2.35rem,1.3rem + 3.3vw,3.75rem);line-height:1.04}
+h1 em{display:block;font-style:italic;font-weight:400;color:var(--ink-3)}
+.lede{margin-top:1.5rem;max-width:34rem;font-size:clamp(1.06rem,1rem + .3vw,1.2rem);line-height:1.55;color:var(--ink-2);text-wrap:pretty}
+.hero-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.5rem;margin-top:2rem}
+.assure{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin-top:2rem;padding-top:1.25rem;border-top:1px solid var(--line);font-size:.875rem;color:var(--ink-2)}
+.assure li{display:inline-flex;align-items:center;gap:.45rem}
+.assure .i{color:var(--green);stroke-width:2.25}
+@media (max-width:30rem){.hero-cta .btn{width:100%}}
+
+/* ---------- Dark instrument panel (shared) ---------- */
+.panel{--focus:var(--p-amber);background:var(--p-bg);color:var(--p-text);border-radius:1rem;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 2.5rem 4rem -2rem rgba(21,23,26,.5),0 .75rem 1.5rem -.75rem rgba(21,23,26,.35)}
+.panel-co{font-weight:500;font-size:.875rem}
+.panel-co i{font-style:normal;font-weight:400;color:var(--p-mute)}
+.dot{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:currentColor;flex:none}
+.live{display:inline-flex;align-items:center;gap:.5rem;font:500 .72rem/1 var(--mono);color:var(--p-mute);white-space:nowrap}
+.live .dot{color:var(--p-green);box-shadow:0 0 0 0 rgba(98,199,148,.55)}
+@media (prefers-reduced-motion:no-preference){.live .dot{animation:pulse 2.4s ease-out infinite}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(98,199,148,.55)}70%,100%{box-shadow:0 0 0 .5rem rgba(98,199,148,0)}}
+.k{font:500 .7rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--p-mute)}
+.pill{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .65rem;border-radius:99px;font:500 .74rem/1.2 var(--sans);white-space:nowrap}
+.pill .dot{width:.4rem;height:.4rem}
+.pill[data-tone=alert]{background:rgba(242,121,74,.16);color:var(--p-rust)}
+.pill[data-tone=warn]{background:rgba(237,181,82,.15);color:var(--p-amber)}
+.pill[data-tone=ok]{background:rgba(98,199,148,.15);color:var(--p-green)}
+
+/* Hero panel */
+.hero-panel{padding:clamp(1rem,2vw,1.5rem)}
+.panel-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding-bottom:1rem;border-bottom:1px solid var(--p-line)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;padding-block:1.25rem 1rem}
+.kpi{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+.kpi+.kpi{padding-left:1rem;border-left:1px solid var(--p-line)}
+.kpi-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4rem;font-size:clamp(1.55rem,1rem + 2.2vw,2.6rem);font-weight:500;line-height:1.1}
+.kpi-v small{font-size:.8rem;font-weight:400;letter-spacing:0;color:var(--p-mute)}
+.kpi-n{font-size:.78rem;color:var(--p-mute)}
+.spark{position:relative;margin-top:.25rem}
+.spark-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem 1rem;margin-bottom:.5rem}
+.spark-leg{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-size:.72rem;color:var(--p-mute)}
+.spark-leg span{display:inline-flex;align-items:center;gap:.4rem}
+.spark-leg i{width:1rem;border-top:2px dashed var(--p-mute)}
+.spark-leg .u i{border-color:var(--p-rust)}
+.spark-plot{position:relative}
+.spark-plot svg{width:100%;height:6.5rem}
+.spark-now{position:absolute;left:30%;top:32.7%;width:.6rem;height:.6rem;border-radius:50%;background:var(--p-text);box-shadow:0 0 0 .25rem rgba(237,234,227,.16);transform:translate(-50%,-50%)}
+.spark-axis{position:relative;height:1.2rem;margin-top:.3rem;font:400 .68rem/1.2 var(--mono);color:var(--p-mute)}
+.spark-axis span{position:absolute;top:0}
+.spark-axis span:nth-child(1){left:0}
+.spark-axis span:nth-child(2){left:30%;transform:translateX(-50%);color:var(--p-text)}
+.spark-axis span:nth-child(3){right:0}
+.alert{display:block;margin-top:1rem;padding:1rem 1.1rem;border-radius:.75rem;background:linear-gradient(180deg,rgba(242,121,74,.13),rgba(242,121,74,.06));box-shadow:inset 0 0 0 1px rgba(242,121,74,.38);text-decoration:none;transition:box-shadow .15s ease,background-color .15s ease}
+.alert:hover{box-shadow:inset 0 0 0 1px rgba(242,121,74,.75)}
+.alert-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .75rem;margin-bottom:.65rem}
+.alert-top time{font:400 .72rem/1 var(--mono);color:var(--p-mute)}
+.alert strong{display:block;font-size:1.15rem;font-weight:600;line-height:1.25}
+.alert strong .num{color:var(--p-rust)}
+.alert p{margin-top:.35rem;font-size:.92rem;line-height:1.5;color:#D0CDC6}
+.alert p .num{color:var(--p-text);letter-spacing:-.01em}
+.alert-go{display:inline-flex;align-items:center;gap:.4rem;margin-top:.7rem;font-size:.84rem;font-weight:500;color:var(--p-rust)}
+.alert:hover .alert-go .i{transform:translateX(3px)}
+.alert-go .i{transition:transform .2s ease}
+.sources{display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--p-line)}
+.sources li{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .55rem;border-radius:.35rem;background:var(--p-bg3);font-size:.74rem;color:#CFCCC5}
+.sources .dot{width:.35rem;height:.35rem;color:var(--p-green)}
+
+/* ---------- Steps ---------- */
+.steps{padding-block:0 clamp(1rem,3vw,2.5rem)}
+.steps ol{display:grid;gap:1.75rem;border-top:1px solid var(--ink);padding-top:1.75rem}
+@media (min-width:52rem){.steps ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem}}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.25rem 1rem;align-items:baseline}
+.steps .n{font:500 .78rem/1 var(--mono);color:var(--rust)}
+.steps h3{font:600 1.05rem/1.3 var(--sans)}
+.steps p{grid-column:2;font-size:.95rem;color:var(--ink-2);text-wrap:pretty}
+
+/* ---------- Simulator ---------- */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;align-items:end}
+.tab{display:flex;flex-direction:column;gap:.15rem;min-height:3.25rem;padding:.75rem .7rem;border:1px solid var(--line-2);border-bottom:0;border-radius:.75rem .75rem 0 0;background:transparent;text-align:left;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.tab:hover{background:var(--paper-2)}
+.tab-t{font-weight:600;font-size:.86rem;line-height:1.2}
+.tab-s{display:none;font-size:.8rem;color:var(--ink-3)}
+.tab[aria-selected=true]{background:var(--p-bg);border-color:var(--p-bg);color:var(--p-text);padding-bottom:1rem}
+.tab[aria-selected=true] .tab-s{color:var(--p-mute)}
+.tab[aria-selected=true] .tab-t::before{content:"";display:inline-block;width:.4rem;height:.4rem;margin-right:.5rem;border-radius:50%;background:var(--p-rust);vertical-align:.12em}
+@media (min-width:44rem){.tabs{gap:.6rem}.tab{padding:1rem 1.25rem}.tab[aria-selected=true]{padding-bottom:1.25rem}.tab-t{font-size:1rem}.tab-s{display:block}}
+.console{border-radius:0 0 1rem 1rem;padding:clamp(1rem,2.4vw,2rem)}
+.con-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding-bottom:1.1rem;border-bottom:1px solid var(--p-line)}
+.con-grid{display:grid;gap:2rem;padding-block:1.5rem}
+.con-grid>*{min-width:0}
+@media (min-width:60rem){.con-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(2rem,4vw,3.5rem)}}
+.con-flag h3{margin-top:.6rem;font:500 clamp(1.4rem,1.1rem + 1vw,1.9rem)/1.15 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.con-flag>p{margin-top:.8rem;color:#D0CDC6;text-wrap:pretty}
+.signals{margin-top:1.4rem;border-top:1px solid var(--p-line)}
+.signals li{display:grid;grid-template-columns:4.1rem minmax(0,1fr);gap:.75rem;align-items:baseline;padding:.75rem 0;border-bottom:1px solid var(--p-line);font-size:.9rem;line-height:1.45;color:#D0CDC6}
+.signals .src{font:500 .68rem/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--p-mute)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:.2rem;border-radius:.6rem;background:var(--p-bg3)}
+.seg label{position:relative;display:block;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:2.5rem;padding:.4rem .6rem;border-radius:.45rem;font-size:.86rem;font-weight:500;line-height:1.2;text-align:center;color:var(--p-mute);transition:background-color .15s ease,color .15s ease}
+.seg input:checked+span{background:var(--p-text);color:var(--p-bg)}
+.seg input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.75rem}
+.metric{display:flex;flex-direction:column;gap:.3rem;min-width:0;padding:.85rem .9rem;border-radius:.6rem;background:var(--p-bg2);box-shadow:inset 0 0 0 1px var(--p-line)}
+.m-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .3rem;font-size:clamp(1.25rem,1rem + 1vw,1.75rem);font-weight:500;line-height:1.15;transition:color .25s ease}
+.m-v small{font-size:.74rem;font-weight:400;letter-spacing:0;color:var(--p-mute)}
+.m-n{font-size:.76rem;line-height:1.35;color:var(--p-mute)}
+.metric[data-tone=bad] .m-v b{color:var(--p-rust)}
+.metric[data-tone=warn] .m-v b{color:var(--p-amber)}
+.metric[data-tone=good] .m-v b{color:var(--p-green)}
+.m-v b{font-weight:500}
+.chart{margin-top:.5rem;padding:.9rem .9rem .6rem;border-radius:.6rem;background:var(--p-bg2);box-shadow:inset 0 0 0 1px var(--p-line)}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;margin:.5rem 0 .6rem;font-size:.78rem;line-height:1.5;color:var(--p-mute)}
+.legend span{display:block;opacity:.7;transition:opacity .2s ease}
+.legend span.on{opacity:1;color:var(--p-text)}
+.legend i{display:inline-block;width:1.1rem;height:0;margin-right:.45rem;vertical-align:.28em;border-top:2px solid var(--p-rust)}
+.legend .fix i{border-color:var(--p-green)}
+.legend b{font:500 .76rem/1 var(--mono);letter-spacing:-.02em;white-space:nowrap;margin-left:.3rem}
+#s-chart svg{width:100%;height:auto;overflow:visible}
+#s-chart .grid{stroke:var(--p-line);stroke-width:1}
+#s-chart .axis{stroke:#4A5057}
+#s-chart .tick{fill:var(--p-mute);font:400 .66rem var(--mono)}
+#s-chart .ln{fill:none;stroke-width:1.5;stroke-dasharray:4 5;stroke-linecap:round;opacity:.6}
+#s-chart .ln.on{stroke-width:2.5;stroke-dasharray:none;opacity:1}
+#s-chart .base{stroke:var(--p-rust)}
+#s-chart .fix{stroke:var(--p-green)}
+#s-chart .wedge{stroke:none;opacity:.14}
+#s-chart .wedge.base{fill:var(--p-rust)}
+#s-chart .wedge.fix{fill:var(--p-green)}
+#s-chart .pt{stroke:var(--p-bg2);stroke-width:2}
+#s-chart .pt.base{fill:var(--p-rust)}
+#s-chart .pt.fix{fill:var(--p-green)}
+.decision{--focus:var(--rust);display:grid;gap:1.25rem;padding:clamp(1.1rem,2vw,1.6rem);border-radius:.75rem;background:var(--paper);color:var(--ink)}
+.decision>*{min-width:0}
+@media (min-width:60rem){.decision{grid-template-columns:minmax(0,1fr) auto;gap:2.5rem;align-items:center}}
+.decision .k{color:var(--green)}
+.decision h4{margin-top:.5rem;font:500 clamp(1.2rem,1rem + .7vw,1.5rem)/1.2 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.decision p{margin-top:.5rem;font-size:.95rem;color:var(--ink-2);max-width:44rem;text-wrap:pretty}
+.decision .owner{font:400 .74rem/1.4 var(--mono);color:var(--ink-3)}
+.dec-side{display:flex;flex-direction:column;gap:.9rem}
+@media (min-width:60rem){.dec-side{min-width:16rem}}
+.impact{display:flex;flex-direction:column;gap:.4rem}
+.impact li{display:flex;align-items:center;gap:.5rem;font-weight:500;font-size:.92rem}
+.impact .i{color:var(--green);stroke-width:2.25}
+.decision[data-applied=true] .btn{background:transparent;color:var(--ink);border-color:var(--line-2)}
+.decision[data-applied=true] .btn:hover{background:var(--paper-2)}
+.sim-note{margin-top:1rem;font-size:.82rem;color:var(--ink-3)}
+
+/* ---------- Comparison ---------- */
+.compare{background:var(--paper-2)}
+.lag{padding:clamp(1.1rem,2.2vw,1.75rem);border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.lag-cap{font:500 .72rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-bottom:1rem}
+.lag-row{display:grid;gap:.4rem;margin-bottom:.75rem}
+@media (min-width:44rem){.lag-row{grid-template-columns:9.5rem minmax(0,1fr);align-items:center;gap:1rem}}
+.lag-name{font-size:.9rem;font-weight:600}
+.lag-track{position:relative;height:2.5rem;border-radius:.4rem;background:var(--paper-2)}
+.lag-seg{position:absolute;top:0;bottom:0;left:10%;width:70%;display:flex;align-items:center;padding-inline:.75rem;font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden}
+.lag-seg.blind{color:#8A2F12;background:repeating-linear-gradient(135deg,var(--rust-soft) 0 .45rem,#EDCDBD .45rem .9rem)}
+.lag-seg.act{color:var(--green);background:var(--green-soft)}
+.lag-pin{position:absolute;top:-.25rem;bottom:-.25rem;width:2px;background:var(--ink)}
+.lag-pin::after{content:"";position:absolute;left:50%;top:50%;width:.7rem;height:.7rem;border-radius:50%;transform:translate(-50%,-50%);background:var(--ink);box-shadow:0 0 0 3px var(--card)}
+.lag-pin.kes{background:var(--green)}
+.lag-pin.kes::after{background:var(--green)}
+.lag-axis{position:relative;height:1.3rem;font:400 .7rem/1.3 var(--mono);color:var(--ink-3)}
+@media (min-width:44rem){.lag-axis{margin-left:10.5rem}}
+.lag-axis span{position:absolute;top:0;white-space:nowrap}
+.lag-axis span:first-child{left:10%}
+.lag-axis span:last-child{left:80%;transform:translateX(-100%)}
+.cmp{width:100%;margin-top:1.5rem;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.cmp caption{text-align:left}
+.cmp th,.cmp td{padding:1.1rem 1.25rem;text-align:left;vertical-align:top;font-weight:400}
+.cmp thead th{padding-block:1.25rem;font:600 1.05rem/1.25 var(--sans);vertical-align:bottom}
+.cmp thead th small{display:block;margin-top:.2rem;font:400 .82rem/1.3 var(--sans);color:var(--ink-3)}
+.cmp thead th:first-child{width:21%}
+.cmp tbody th{font:500 .74rem/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);padding-left:0;padding-top:1.3rem}
+.cmp tbody th,.cmp tbody td{border-top:1px solid var(--line-2)}
+.cmp .cell{display:grid;grid-template-columns:1.25rem minmax(0,1fr);gap:.6rem;align-items:start}
+.cmp .cell .i{width:1.1rem;height:1.1rem;margin-top:.22rem}
+.cmp td.old{color:var(--ink-3)}
+.cmp td.old .i{color:var(--line-2);stroke-width:2.25}
+.cmp .new{background:var(--card);border-inline:1.5px solid var(--ink)}
+.cmp td.new{font-weight:500}
+.cmp td.new .i{color:var(--green);stroke-width:2.25}
+.cmp thead .new{border-top:1.5px solid var(--ink);border-radius:var(--r) var(--r) 0 0}
+.cmp thead .new span{display:inline-flex;align-items:center;gap:.45rem}
+.cmp thead .new svg{width:1.15rem;height:1.15rem;fill:var(--rust)}
+.cmp tbody tr:last-child .new{border-bottom:1.5px solid var(--ink);border-radius:0 0 var(--r) var(--r)}
+@media (max-width:47.99rem){
+  .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto}
+  .cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%)}
+  .cmp tbody tr{margin-top:1.25rem}
+  .cmp tbody th{border:0;padding:0 0 .6rem}
+  .cmp tbody td{border:1px solid var(--line-2);padding:.85rem 1rem}
+  .cmp tbody td::before{content:attr(data-label);display:block;margin-bottom:.35rem;font:500 .68rem/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+  .cmp td.old{border-bottom:0;border-radius:.6rem .6rem 0 0}
+  .cmp td.new,.cmp tbody tr:last-child .new{border:1.5px solid var(--ink);border-radius:0 0 .6rem .6rem}
+}
+
+/* ---------- Pricing ---------- */
+.price-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.5rem 3rem;margin-bottom:clamp(2rem,4vw,3.25rem)}
+.price-head .sec-head{margin-bottom:0}
+.bill{display:inline-grid;grid-template-columns:repeat(2,auto);padding:.25rem;border-radius:.7rem;background:var(--paper-2);border:1px solid var(--line)}
+.bill label{position:relative;display:block;cursor:pointer}
+.bill input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.bill span{display:flex;align-items:center;gap:.5rem;min-height:2.6rem;padding:.4rem 1rem;border-radius:.5rem;font-size:.92rem;font-weight:500;color:var(--ink-2);transition:background-color .15s ease,color .15s ease}
+.bill em{font:500 .7rem/1 var(--mono);font-style:normal;padding:.25rem .4rem;border-radius:.3rem;background:var(--green-soft);color:var(--green)}
+.bill input:checked+span{background:var(--ink);color:var(--paper)}
+.bill input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.plans{display:grid;gap:1.25rem}
+@media (min-width:60rem){.plans{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}}
+.plan{position:relative;display:flex;flex-direction:column;min-width:0;padding:clamp(1.5rem,2.4vw,2rem);border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.plan h3{font:500 1.5rem/1.2 var(--serif);letter-spacing:-.015em}
+.plan-for{margin-top:.25rem;font:500 .74rem/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.plan-desc{margin-top:.9rem;font-size:.95rem;color:var(--ink-2);min-height:2.9em;text-wrap:pretty}
+.price{display:flex;align-items:baseline;gap:.35rem;margin-top:1.25rem}
+.price .num{font-size:clamp(2.4rem,2rem + 1.2vw,3rem);font-weight:500;line-height:1;letter-spacing:-.04em}
+.price .per{font-size:.95rem;color:var(--ink-3)}
+.bill-note{margin-top:.5rem;min-height:2.7em;font-size:.84rem;line-height:1.35;color:var(--ink-3)}
+.plan ul{display:flex;flex-direction:column;gap:.65rem;margin:1.25rem 0 1.75rem;padding-top:1.25rem;border-top:1px solid var(--line);font-size:.95rem}
+.plan li{display:grid;grid-template-columns:1.1rem minmax(0,1fr);gap:.6rem;align-items:start}
+.plan li .i{margin-top:.28rem;color:var(--green);stroke-width:2.25}
+.plan li.inc{color:var(--ink-3)}
+.plan .btn{margin-top:auto;width:100%}
+.plan.rec{--focus:var(--p-amber);background:var(--ink);color:var(--p-text);border-color:var(--ink);box-shadow:0 2rem 3rem -1.75rem rgba(21,23,26,.55)}
+@media (min-width:60rem){.plan.rec{margin-block:-.75rem;padding-block:calc(clamp(1.5rem,2.4vw,2rem) + .75rem)}}
+.plan.rec .plan-for,.plan.rec .per,.plan.rec .bill-note,.plan.rec li.inc{color:var(--p-mute)}
+.plan.rec .plan-desc{color:#D0CDC6}
+.plan.rec ul{border-color:var(--p-line)}
+.plan.rec li .i{color:var(--p-green)}
+.tag{position:absolute;top:1.25rem;right:1.25rem;padding:.3rem .55rem;border-radius:.3rem;background:var(--p-rust);color:#1B0C05;font:600 .68rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.price-foot{margin-top:1.75rem;font-size:.84rem;color:var(--ink-3)}
+
+/* ---------- Booking ---------- */
+.book{background:var(--paper-2);border-top:1px solid var(--line)}
+.book-grid{display:grid;gap:2.5rem;align-items:start}
+.book-grid>*{min-width:0}
+@media (min-width:60rem){.book-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(3rem,6vw,6rem)}}
+.book-copy p:not(.eyebrow){margin-top:1rem;font-size:1.1rem;color:var(--ink-2);text-wrap:pretty}
+.agenda{margin-top:2rem;border-top:1px solid var(--line-2)}
+.agenda li{display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:.5rem;padding:1rem 0;border-bottom:1px solid var(--line-2)}
+.agenda .n{font:500 .78rem/1.9 var(--mono);color:var(--rust)}
+.agenda strong{display:block;font-weight:600}
+.agenda span{font-size:.93rem;color:var(--ink-2)}
+.form-card{padding:clamp(1.25rem,3vw,2.25rem);border-radius:1rem;background:var(--card);border:1px solid var(--line);box-shadow:0 1.5rem 3rem -2rem rgba(21,23,26,.3)}
+.form-card h3{font:500 1.5rem/1.2 var(--serif);letter-spacing:-.015em}
+#form-view>p{margin-top:.35rem;font-size:.92rem;color:var(--ink-3)}
+form{display:grid;gap:1.25rem;margin-top:1.5rem}
+.row{display:grid;gap:1.25rem}
+@media (min-width:36rem){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.field label,.field legend{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;width:100%;margin-bottom:.45rem;font-size:.9rem;font-weight:500}
+.field .opt{font:400 .72rem/1 var(--mono);color:var(--ink-3)}
+.field input[type=text],.field input[type=email],.field textarea{display:block;width:100%;min-height:3rem;padding:.7rem .85rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--white);font-size:1rem;line-height:1.4;transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+.field textarea{min-height:6rem;resize:vertical}
+.field ::placeholder{color:#8D9096;opacity:1}
+.field input:hover,.field textarea:hover{border-color:var(--ink-3)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(21,23,26,.14)}
+.field.bad input[type=text],.field.bad input[type=email]{border-color:var(--rust);background:#FFF9F6}
+.field.bad input:focus{box-shadow:0 0 0 3px rgba(180,65,28,.2)}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+@media (min-width:36rem){.chips{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.chips label{position:relative;display:block;margin:0;cursor:pointer}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.chips span{display:flex;align-items:center;justify-content:center;min-height:3rem;padding:.4rem;border:1px solid var(--line-2);border-radius:.5rem;background:var(--white);font:500 .86rem/1.2 var(--mono);letter-spacing:-.02em;white-space:nowrap;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.chips label:hover span{border-color:var(--ink-3)}
+.chips input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chips input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.field.bad .chips span{border-color:var(--rust)}
+.err{display:flex;gap:.45rem;align-items:flex-start;margin-top:.45rem;font-size:.86rem;line-height:1.4;color:#9A3413}
+.err:empty{display:none}
+.err::before{content:"!";flex:none;display:grid;place-items:center;width:1.05rem;height:1.05rem;margin-top:.08rem;border-radius:50%;background:var(--rust);color:#fff;font:600 .7rem/1 var(--mono)}
+.form-foot{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem}
+.form-foot small{flex:1 1 14rem;font-size:.82rem;color:var(--ink-3)}
+@media (max-width:30rem){.form-foot .btn{width:100%}}
+.confirm{outline:none}
+.confirm-ic{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:var(--green-soft);color:var(--green);font-size:1.4rem}
+.confirm-ic .i{stroke-width:2.25}
+.confirm h3{margin-top:1.1rem;font-size:1.75rem}
+.confirm>p{margin-top:.6rem;font-size:1rem;color:var(--ink-2);overflow-wrap:anywhere}
+.confirm dl{margin-top:1.5rem;border-top:1px solid var(--line)}
+.confirm dl div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.confirm dt{font:500 .72rem/1.8 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.confirm dd{overflow-wrap:anywhere}
+.confirm .btn{margin-top:1.5rem}
+[hidden]{display:none!important}
+
+/* ---------- Footer ---------- */
+.site-foot{padding-block:2.5rem;background:var(--ink);color:var(--p-mute);font-size:.86rem;--focus:var(--p-amber)}
+.foot-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem}
+.site-foot .brand{color:var(--p-text);font-size:1.2rem}
+.site-foot .brand svg{fill:var(--p-rust)}
+.foot-links{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+.foot-links a{text-decoration:none;padding:.4rem 0}
+.foot-links a:hover{color:var(--p-text)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3 8.5 3.2 3.2L13 4.8"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-bird" viewBox="0 0 24 24"><path d="M12 13.5 2.5 6.8l7.1 1.5L12 4.5l2.4 3.8 7.1-1.5z"/><path d="m12 13.5-2.1 6h4.2z"/></symbol>
+</svg>
+
+<header class="site-head" id="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#" aria-label="Kestrel — back to top">
+      <svg aria-hidden="true"><use href="#i-bird"/></svg><span>Kestrel</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#scenarios">Scenarios</a>
+      <a href="#compare">Why not a spreadsheet</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <a class="btn btn-sm" href="#book" data-book>Book a walkthrough</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Live cashflow, runway &amp; unit economics</p>
+      <h1>Your runway moved this morning. <em>The spreadsheet finds out in three weeks.</em></h1>
+      <p class="lede">Kestrel connects Stripe, your bank accounts, payroll and ad platforms in 8 minutes, then surfaces the exact anomalies that need a decision today — before month-end close.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#book" data-book>Book a 15-min walkthrough <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="link" href="#scenarios">Explore live scenario</a>
+      </div>
+      <ul class="assure">
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Read-only connections</li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Live in 8 minutes</li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Built for €2M–€30M ARR</li>
+      </ul>
+    </div>
+
+    <figure class="panel hero-panel" aria-label="Sample Kestrel cash position view">
+      <div class="panel-top">
+        <span class="panel-co">Halden Software <i>· Cash position</i></span>
+        <span class="live"><span class="dot"></span>Live · synced 2 min ago</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <span class="k">Runway</span>
+          <span class="kpi-v num">14.2<small>months</small></span>
+          <span class="kpi-n">€971,280 across 3 accounts</span>
+        </div>
+        <div class="kpi">
+          <span class="k">Net burn</span>
+          <span class="kpi-v num">€68,400<small>/mo</small></span>
+          <span class="kpi-n">Trailing 30 days</span>
+        </div>
+      </div>
+
+      <div class="spark">
+        <div class="spark-head">
+          <span class="k">Cash balance</span>
+          <span class="spark-leg">
+            <span><i></i>At today's burn</span>
+            <span class="u"><i></i>If CAC stays uncorrected</span>
+          </span>
+        </div>
+        <div class="spark-plot">
+          <svg viewBox="0 0 400 110" preserveAspectRatio="none" role="img" aria-label="Cash balance has fallen from €1.36M six months ago to €971,280 today. At today's burn it reaches zero in 14.2 months; if the CAC spike stays uncorrected, in 12.8 months.">
+            <defs>
+              <linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#EDEAE3" stop-opacity=".2"/>
+                <stop offset="1" stop-color="#EDEAE3" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <path d="M0 9 20 12 40 15 60 21 80 24 100 30 120 36V104H0Z" fill="url(#sparkfill)"/>
+            <path d="M120 36 372 104H400Z" fill="#F2794A" opacity=".16"/>
+            <path d="M0 104H400" stroke="#4A5057" stroke-width="1" vector-effect="non-scaling-stroke"/>
+            <path d="M120 0V104" stroke="#4A5057" stroke-width="1" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>
+            <path d="M120 36 400 104" fill="none" stroke="#A0A4AA" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>
+            <path d="M120 36 372 104" fill="none" stroke="#F2794A" stroke-width="2" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>
+            <path d="M0 9 20 12 40 15 60 21 80 24 100 30 120 36" fill="none" stroke="#EDEAE3" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span class="spark-now" aria-hidden="true"></span>
+        </div>
+        <div class="spark-axis" aria-hidden="true"><span>−6 mo</span><span>Today</span><span>+14.2 mo</span></div>
+      </div>
+
+      <a class="alert" href="#scenarios">
+        <span class="alert-top">
+          <span class="pill" data-tone="alert"><span class="dot"></span>Decision needed today</span>
+          <time>Flagged 07:42</time>
+        </span>
+        <strong>Paid CAC jumped <span class="num">+34%</span></strong>
+        <p><span class="num">€1,840</span> vs <span class="num">€1,370</span> target — drains <span class="num">1.4</span> months of runway if uncorrected.</p>
+        <span class="alert-go">See the driver and the fix <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+      </a>
+
+      <ul class="sources" aria-label="Connected sources">
+        <li><span class="dot"></span>Stripe</li>
+        <li><span class="dot"></span>3 bank accounts</li>
+        <li><span class="dot"></span>Payroll</li>
+        <li><span class="dot"></span>Google, Meta &amp; LinkedIn Ads</li>
+      </ul>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= STEPS ================= -->
+<section class="steps" aria-label="How Kestrel works">
+  <div class="wrap">
+    <ol>
+      <li>
+        <span class="n">01</span><h3>Connect in 8 minutes</h3>
+        <p>Stripe, bank accounts, payroll and ad platforms. Read-only access, no CSV exports, no implementation project.</p>
+      </li>
+      <li>
+        <span class="n">02</span><h3>One model, kept current</h3>
+        <p>Every transaction reconciles into a single cash, acquisition and payroll model that refreshes through the day.</p>
+      </li>
+      <li>
+        <span class="n">03</span><h3>Decide the same day</h3>
+        <p>You see only what moves runway, ranked by the cost of waiting, each with a recommended decision.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= SIMULATOR ================= -->
+<section class="sec sim" id="scenarios">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Decision simulator</p>
+      <h2>Three mornings. Three decisions that could not wait for close.</h2>
+      <p>Pick a scenario to see what Kestrel flagged, what waiting costs, and the decision it puts in front of you. Then apply it to the forecast.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Executive scenarios">
+      <button class="tab" role="tab" id="tab-cac" data-s="cac" aria-controls="console" aria-selected="true">
+        <span class="tab-t">CAC spike</span><span class="tab-s">Paid acquisition overspend</span>
+      </button>
+      <button class="tab" role="tab" id="tab-churn" data-s="churn" aria-controls="console" aria-selected="false" tabindex="-1">
+        <span class="tab-t">Enterprise churn risk</span><span class="tab-s">Renewal exposure</span>
+      </button>
+      <button class="tab" role="tab" id="tab-payroll" data-s="payroll" aria-controls="console" aria-selected="false" tabindex="-1">
+        <span class="tab-t">Payroll expansion</span><span class="tab-s">Hiring plan stress test</span>
+      </button>
+    </div>
+
+    <div class="panel console" id="console" role="tabpanel" aria-labelledby="tab-cac">
+      <div class="con-top">
+        <span class="panel-co">Halden Software <i>· €8.4M ARR · €971,280 cash</i></span>
+        <span class="pill" id="s-status" data-tone="alert"><span class="dot"></span><span id="s-status-t"></span></span>
+      </div>
+
+      <div class="con-grid">
+        <div class="con-flag">
+          <p class="k" id="s-when"></p>
+          <h3 id="s-title"></h3>
+          <p id="s-body"></p>
+          <ul class="signals" id="s-signals" aria-label="Evidence"></ul>
+        </div>
+
+        <div class="con-data">
+          <fieldset>
+            <legend class="sr">Forecast path</legend>
+            <div class="seg">
+              <label><input type="radio" name="path" value="base" checked><span>If nothing changes</span></label>
+              <label><input type="radio" name="path" value="fix"><span>With the decision</span></label>
+            </div>
+          </fieldset>
+          <div class="metrics" id="s-metrics"></div>
+          <div class="chart">
+            <span class="k">Projected cash balance</span>
+            <div class="legend">
+              <span class="base" id="lg-base"><i></i>If nothing changes <b></b></span>
+              <span class="fix" id="lg-fix"><i></i>With the decision <b></b></span>
+            </div>
+            <div id="s-chart"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision" id="s-decision" data-applied="false">
+        <div>
+          <p class="k">Recommended decision</p>
+          <h4 id="s-dec"></h4>
+          <p id="s-dec-d"></p>
+          <p class="owner" id="s-owner"></p>
+        </div>
+        <div class="dec-side">
+          <ul class="impact" id="s-impact"></ul>
+          <button type="button" class="btn" id="s-apply">Apply to forecast</button>
+        </div>
+      </div>
+      <p class="sr" id="s-live" role="status" aria-live="polite"></p>
+    </div>
+    <p class="sim-note">Sample company and figures. On your own data, Kestrel runs the same model against live Stripe, bank, payroll and ad feeds.</p>
+  </div>
+</section>
+
+<!-- ================= COMPARISON ================= -->
+<section class="sec compare" id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Spreadsheet vs. telemetry</p>
+      <h2>Month-end tells you what happened. Kestrel tells you while you can still act.</h2>
+    </div>
+
+    <div class="lag" role="img" aria-label="Timeline of one anomaly. With a month-end spreadsheet it goes undetected for 21 days, until close. With Kestrel the alert arrives the same day, leaving 21 days to act.">
+      <p class="lag-cap">The same anomaly, two timelines</p>
+      <div class="lag-row">
+        <span class="lag-name">Month-end spreadsheet</span>
+        <div class="lag-track">
+          <span class="lag-seg blind">21 days undetected</span>
+          <span class="lag-pin" style="left:10%"></span>
+          <span class="lag-pin" style="left:80%"></span>
+        </div>
+      </div>
+      <div class="lag-row">
+        <span class="lag-name">Kestrel</span>
+        <div class="lag-track">
+          <span class="lag-seg act">Alert same day · 21 days to act</span>
+          <span class="lag-pin kes" style="left:10%"></span>
+        </div>
+      </div>
+      <div class="lag-axis"><span>Anomaly starts</span><span>Month-end close</span></div>
+    </div>
+
+    <table class="cmp">
+      <caption class="sr">Traditional month-end spreadsheets compared with Kestrel live telemetry</caption>
+      <thead>
+        <tr>
+          <th scope="col"><span class="sr">Dimension</span></th>
+          <th scope="col">Month-end spreadsheets<small>What most finance teams run today</small></th>
+          <th scope="col" class="new"><span><svg aria-hidden="true"><use href="#i-bird"/></svg>Kestrel live telemetry</span><small>What you open each morning</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">When you find out</th>
+          <td class="old" data-label="Month-end spreadsheets"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>Three weeks late, once the books close.</span></div></td>
+          <td class="new" data-label="Kestrel live telemetry"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>The same day, as an anomaly alert.</span></div></td>
+        </tr>
+        <tr>
+          <th scope="row">Where the numbers live</th>
+          <td class="old" data-label="Month-end spreadsheets"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>Fragmented tabs, exports and versions that disagree.</span></div></td>
+          <td class="new" data-label="Kestrel live telemetry"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>One unified model of cash, ad spend and payroll.</span></div></td>
+        </tr>
+        <tr>
+          <th scope="row">Unit economics</th>
+          <td class="old" data-label="Month-end spreadsheets"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>Drift hides inside blended monthly averages.</span></div></td>
+          <td class="new" data-label="Kestrel live telemetry"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>CAC, payback and margin tracked by channel, daily.</span></div></td>
+        </tr>
+        <tr>
+          <th scope="row">What you open</th>
+          <td class="old" data-label="Month-end spreadsheets"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>A report on what already happened.</span></div></td>
+          <td class="new" data-label="Kestrel live telemetry"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>A decision-first view, ranked by runway impact.</span></div></td>
+        </tr>
+        <tr>
+          <th scope="row">Cost to keep current</th>
+          <td class="old" data-label="Month-end spreadsheets"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg><span>Days of analyst time, every single close.</span></div></td>
+          <td class="new" data-label="Kestrel live telemetry"><div class="cell"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Connected once, in 8 minutes.</span></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="sec" id="pricing">
+  <div class="wrap">
+    <div class="price-head">
+      <div class="sec-head">
+        <p class="eyebrow">Pricing</p>
+        <h2>Priced by ARR. Published in full.</h2>
+      </div>
+      <fieldset>
+        <legend class="sr">Billing period</legend>
+        <div class="bill">
+          <label><input type="radio" name="billing" value="m" checked><span>Monthly</span></label>
+          <label><input type="radio" name="billing" value="a"><span>Annual <em>Save 20%</em></span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="plans">
+      <article class="plan" data-m="290" data-a="232">
+        <h3>Seed</h3>
+        <p class="plan-for">Up to €3M ARR</p>
+        <p class="plan-desc">For the founder who is also the finance team.</p>
+        <p class="price"><span class="num" data-price>€290</span><span class="per">/mo</span></p>
+        <p class="bill-note" data-note>Billed monthly. Switch or cancel any time.</p>
+        <ul>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>4 integrations</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Live runway and net burn</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Anomalies surfaced in your dashboard</li>
+        </ul>
+        <a class="btn btn-ghost" href="#book" data-book>Book a walkthrough</a>
+      </article>
+
+      <article class="plan rec" data-m="690" data-a="552">
+        <span class="tag">Recommended</span>
+        <h3>Growth</h3>
+        <p class="plan-for">Up to €15M ARR</p>
+        <p class="plan-desc">For the CFO who wants the alert before the board asks.</p>
+        <p class="price"><span class="num" data-price>€690</span><span class="per">/mo</span></p>
+        <p class="bill-note" data-note>Billed monthly. Switch or cancel any time.</p>
+        <ul>
+          <li class="inc"><span></span>Everything in Seed, plus</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Unlimited integrations</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Slack and email anomaly alerts</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Board pack export</li>
+        </ul>
+        <a class="btn btn-paper" href="#book" data-book>Book a walkthrough <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </article>
+
+      <article class="plan" data-m="1490" data-a="1192">
+        <h3>Scale</h3>
+        <p class="plan-for">Multi-entity groups</p>
+        <p class="plan-desc">For finance teams consolidating across several entities.</p>
+        <p class="price"><span class="num" data-price>€1,490</span><span class="per">/mo</span></p>
+        <p class="bill-note" data-note>Billed monthly. Switch or cancel any time.</p>
+        <ul>
+          <li class="inc"><span></span>Everything in Growth, plus</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Multi-entity consolidation</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Custom ERP sync</li>
+          <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Dedicated financial engineer</li>
+        </ul>
+        <a class="btn btn-ghost" href="#book" data-book>Book a walkthrough</a>
+      </article>
+    </div>
+    <p class="price-foot">Prices in euros, excluding VAT. Annual plans are billed once a year at 20% below the monthly rate.</p>
+    <p class="sr" id="bill-live" role="status" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- ================= BOOKING ================= -->
+<section class="sec book" id="book">
+  <div class="wrap book-grid">
+    <div class="book-copy">
+      <p class="eyebrow">Executive walkthrough</p>
+      <h2>Fifteen minutes. A live model. No slides.</h2>
+      <p>Tell us your ARR bracket and we will open a Kestrel workspace at your scale, so you can judge it against the close process you run today.</p>
+      <ol class="agenda">
+        <li><span class="n">01</span><div><strong>A live model at your scale</strong><span>Runway, net burn and unit economics as a company in your bracket would see them.</span></div></li>
+        <li><span class="n">02</span><div><strong>Three anomalies, three decisions</strong><span>How a CAC spike, a renewal risk and a hiring plan surface, and what each costs to ignore.</span></div></li>
+        <li><span class="n">03</span><div><strong>The 8-minute connection</strong><span>Exactly which read-only access Kestrel needs from Stripe, your bank, payroll and ad platforms.</span></div></li>
+      </ol>
+    </div>
+
+    <div class="form-card">
+      <div id="form-view">
+        <h3 id="form-title">Book a 15-min walkthrough</h3>
+        <p>Four fields. We reply within one business day.</p>
+        <form id="demo-form" novalidate aria-labelledby="form-title">
+          <div class="row">
+            <div class="field" id="fld-name">
+              <label for="f-name">Full name</label>
+              <input type="text" id="f-name" name="name" autocomplete="name" required aria-required="true" aria-describedby="e-name">
+              <p class="err" id="e-name" aria-live="polite"></p>
+            </div>
+            <div class="field" id="fld-email">
+              <label for="f-email">Work email</label>
+              <input type="email" id="f-email" name="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="name@company.com" required aria-required="true" aria-describedby="e-email">
+              <p class="err" id="e-email" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <fieldset class="field" id="fld-arr" aria-describedby="e-arr">
+            <legend>Current ARR bracket</legend>
+            <div class="chips">
+              <label><input type="radio" name="arr" value="€1M–€3M" required><span>€1M–€3M</span></label>
+              <label><input type="radio" name="arr" value="€3M–€10M"><span>€3M–€10M</span></label>
+              <label><input type="radio" name="arr" value="€10M–€30M"><span>€10M–€30M</span></label>
+              <label><input type="radio" name="arr" value="€30M+"><span>€30M+</span></label>
+            </div>
+            <p class="err" id="e-arr" aria-live="polite"></p>
+          </fieldset>
+
+          <div class="field" id="fld-blind">
+            <label for="f-blind">Biggest blind spot <span class="opt">Optional</span></label>
+            <textarea id="f-blind" name="blind" rows="3" maxlength="600" placeholder="For example: we only see blended CAC at month-end."></textarea>
+          </div>
+
+          <div class="form-foot">
+            <button type="submit" class="btn">Request my walkthrough <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <small>One email with three time slots. No follow-up sequence.</small>
+          </div>
+        </form>
+      </div>
+
+      <div class="confirm" id="confirm" tabindex="-1" role="status" hidden>
+        <span class="confirm-ic"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>
+        <h3>Walkthrough requested.</h3>
+        <p id="c-msg"></p>
+        <dl>
+          <div><dt>ARR bracket</dt><dd id="c-arr"></dd></div>
+          <div id="c-blind-row"><dt>We'll start with</dt><dd id="c-blind"></dd></div>
+        </dl>
+        <button type="button" class="btn btn-ghost" id="c-edit">Edit my details</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="#" aria-label="Kestrel — back to top"><svg aria-hidden="true"><use href="#i-bird"/></svg><span>Kestrel</span></a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#scenarios">Scenarios</a>
+      <a href="#compare">Compare</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#book" data-book>Book a walkthrough</a>
+    </nav>
+    <span>© 2026 Kestrel. Live cashflow and margin telemetry.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  /* ---------- Formatting + number tween ---------- */
+  const eur = v => '€' + Math.round(v).toLocaleString('en-US');
+  const FMT = {
+    mo: v => v.toFixed(1),
+    eur: eur,
+    pct0: v => Math.round(v) + '%',
+    pct1: v => v.toFixed(1) + '%',
+    x: v => v.toFixed(1) + '×'
+  };
+
+  function tween(el, to, fmt) {
+    const from = typeof el._cur === 'number' ? el._cur : to;
+    if (el._raf) cancelAnimationFrame(el._raf);
+    if (reduceMotion.matches || from === to) {
+      el._cur = to;
+      el.textContent = fmt(to);
+      return;
+    }
+    const t0 = performance.now(), dur = 420;
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      el._cur = from + (to - from) * e;
+      el.textContent = fmt(p === 1 ? to : el._cur);
+      if (p < 1) el._raf = requestAnimationFrame(step); else el._cur = to;
+    };
+    el._raf = requestAnimationFrame(step);
+  }
+
+  /* ---------- Header border on scroll ---------- */
+  const head = $('#site-head');
+  const onScroll = () => head.classList.toggle('is-stuck', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Booking CTAs: smooth scroll + focus the form ---------- */
+  const bookSection = $('#book');
+  const formView = $('#form-view');
+  const confirmView = $('#confirm');
+  const nameInput = $('#f-name');
+
+  $$('[data-book]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = confirmView.hidden ? nameInput : confirmView;
+      try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+      bookSection.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      if (history.replaceState) history.replaceState(null, '', '#book');
+    });
+  });
+
+  /* ---------- Decision simulator ---------- */
+  const CASH = 971280;
+  const now = new Date();
+  const monthLabel = offset => {
+    const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    return d.toLocaleString('en-GB', { month: 'short' }) + ' ’' + String(d.getFullYear()).slice(2);
+  };
+  const cashOut = months => {
+    const d = new Date(now.getTime() + months * 30.4375 * 864e5);
+    return d.toLocaleString('en-GB', { month: 'short', year: 'numeric' });
+  };
+
+  const SCENARIOS = {
+    cac: {
+      name: 'CAC spike',
+      when: 'Flagged today, 07:42',
+      status: { base: ['alert', 'Decision needed today'], fix: ['ok', 'Back within plan'] },
+      title: 'Paid CAC jumped +34% in nine days',
+      body: 'Blended paid CAC is €1,840 against a €1,370 target. Left alone, it drains 1.4 months of runway.',
+      signals: [
+        ['Ads', 'LinkedIn cost per lead up 58% since the audience expansion on the 13th.'],
+        ['Stripe', 'Trial-to-paid conversion flat at 21%. The leads cost more; they are not better.'],
+        ['Bank', 'Ad spend cleared at €61,200 this month, €14,800 over plan.']
+      ],
+      metrics: [
+        { label: 'Projected runway', fmt: 'mo', unit: 'months',
+          base: { v: 12.8, note: '−1.4 months vs. 14.2 today', tone: 'bad' },
+          fix: { v: 14.2, note: 'Holds at today’s 14.2', tone: 'good' } },
+        { label: 'Net burn', fmt: 'eur', unit: '/mo',
+          base: { v: 75900, note: '+€7,500 vs. today', tone: 'bad' },
+          fix: { v: 68400, note: 'Flat vs. today', tone: 'good' } },
+        { label: 'Paid CAC', fmt: 'eur', unit: '',
+          base: { v: 1840, note: 'Target €1,370 · +34%', tone: 'bad' },
+          fix: { v: 1410, note: 'Target €1,370 · +3%', tone: 'good' } },
+        { label: 'CAC payback', fmt: 'mo', unit: 'months',
+          base: { v: 14.8, note: 'Target 11.0 months', tone: 'bad' },
+          fix: { v: 11.3, note: 'Target 11.0 months', tone: 'good' } }
+      ],
+      decision: 'Pause two LinkedIn campaigns. Move €18,000 a month to paid search.',
+      detail: 'Paid search CAC is holding at €1,290 with room left in impression share. The reallocation lands in this week’s spend.',
+      owner: 'Owner: Head of Growth · Effort: one day',
+      impact: ['Recovers 1.4 months of runway', 'CAC near €1,410 within 3 weeks']
+    },
+    churn: {
+      name: 'Enterprise churn risk',
+      when: 'Flagged today, 08:05',
+      status: { base: ['warn', 'Decide this week'], fix: ['ok', 'Exposure contained'] },
+      title: 'Two enterprise renewals worth €158,400 ARR are at risk',
+      body: 'Both renew within 47 days. If they lapse, net burn rises €13,200 a month and runway falls to 11.9 months.',
+      signals: [
+        ['Stripe', 'Nordhaven Logistics: Q4 invoice 24 days overdue (€29,700); seats cut from 60 to 41.'],
+        ['Stripe', 'Brightwell Systems moved from annual to monthly billing ahead of renewal.'],
+        ['Bank', 'Enterprise collections down 18% quarter on quarter.']
+      ],
+      metrics: [
+        { label: 'Projected runway', fmt: 'mo', unit: 'months',
+          base: { v: 11.9, note: '−2.3 months vs. 14.2 today', tone: 'bad' },
+          fix: { v: 13.5, note: '−0.7 months vs. 14.2 today', tone: 'good' } },
+        { label: 'Net burn', fmt: 'eur', unit: '/mo',
+          base: { v: 81600, note: '+€13,200 vs. today', tone: 'bad' },
+          fix: { v: 71700, note: '+€3,300 vs. today', tone: 'good' } },
+        { label: 'ARR at risk', fmt: 'eur', unit: '',
+          base: { v: 158400, note: '2 accounts · renew in 47 days', tone: 'bad' },
+          fix: { v: 39600, note: '1 account · renews in 47 days', tone: 'warn' } },
+        { label: 'Net revenue retention', fmt: 'pct0', unit: '',
+          base: { v: 101, note: 'Plan 108%', tone: 'warn' },
+          fix: { v: 106, note: 'Plan 108%', tone: 'good' } }
+      ],
+      decision: 'Put an executive sponsor on Nordhaven this week. Offer 24 months at flat pricing.',
+      detail: 'Nordhaven is 75% of the exposure. A flat two-year renewal costs less than replacing that ARR at current CAC. Hold the two open sales hires until it is signed.',
+      owner: 'Owner: CEO and VP Customer Success · Effort: one call this week',
+      impact: ['Protects €118,800 ARR', 'Recovers 1.6 months of runway']
+    },
+    payroll: {
+      name: 'Payroll expansion',
+      when: 'Flagged on plan upload, 09:10',
+      status: { base: ['warn', 'Review before approval'], fix: ['ok', 'Above runway floor'] },
+      title: 'Six January hires cut runway to 8.7 months',
+      body: 'The plan adds €43,800 a month in fully loaded payroll. That takes runway below your 10-month floor before the new sales hires reach quota.',
+      signals: [
+        ['Payroll', 'Six offers pending: four engineers and two account executives, starting in January.'],
+        ['Payroll', 'Fully loaded cost of €7,300 per hire per month, employer contributions included.'],
+        ['Stripe', 'Net new ARR averages €62,000 a month; new AEs take five months to reach quota.']
+      ],
+      metrics: [
+        { label: 'Projected runway', fmt: 'mo', unit: 'months',
+          base: { v: 8.7, note: 'Below your 10-month floor', tone: 'bad' },
+          fix: { v: 10.8, note: 'Above your 10-month floor', tone: 'good' } },
+        { label: 'Net burn', fmt: 'eur', unit: '/mo',
+          base: { v: 112200, note: '+€43,800 vs. today', tone: 'bad' },
+          fix: { v: 90300, note: '+€21,900 vs. today', tone: 'warn' } },
+        { label: 'Payroll / revenue', fmt: 'pct1', unit: '',
+          base: { v: 70.3, note: 'Today 64.0%', tone: 'warn' },
+          fix: { v: 67.1, note: 'Today 64.0%', tone: 'good' } },
+        { label: 'Burn multiple', fmt: 'x', unit: '',
+          base: { v: 1.8, note: 'Target 1.5× or lower', tone: 'bad' },
+          fix: { v: 1.5, note: 'Target 1.5× or lower', tone: 'good' } }
+      ],
+      decision: 'Stagger the plan: three hires in January, three in April.',
+      detail: 'Start two engineers and one account executive now. Release the second tranche when Q1 net new ARR passes €200,000. Kestrel flags the day it does.',
+      owner: 'Owner: CFO and VP Engineering · Effort: move three start dates',
+      impact: ['Runway stays above the 10-month floor', '€21,900 a month less burn than plan']
+    }
+  };
+
+  const state = { s: 'cac', path: 'base' };
+  const el = {
+    tabs: $$('.tab'),
+    console: $('#console'),
+    status: $('#s-status'), statusT: $('#s-status-t'),
+    when: $('#s-when'), title: $('#s-title'), body: $('#s-body'),
+    signals: $('#s-signals'), metrics: $('#s-metrics'),
+    lgBase: $('#lg-base'), lgFix: $('#lg-fix'), chart: $('#s-chart'),
+    decision: $('#s-decision'), dec: $('#s-dec'), decD: $('#s-dec-d'), owner: $('#s-owner'),
+    impact: $('#s-impact'), apply: $('#s-apply'), live: $('#s-live'),
+    paths: $$('input[name="path"]')
+  };
+
+  // Build the four metric tiles once; values are updated in place.
+  const tiles = [0, 1, 2, 3].map(() => {
+    const tile = document.createElement('div');
+    tile.className = 'metric';
+    tile.innerHTML = '<span class="k"></span><span class="m-v num"><b></b><small></small></span><span class="m-n"></span>';
+    el.metrics.appendChild(tile);
+    return { tile, label: $('.k', tile), value: $('b', tile), unit: $('small', tile), note: $('.m-n', tile) };
+  });
+
+  function renderScenario() {
+    const s = SCENARIOS[state.s];
+    el.tabs.forEach(t => {
+      const on = t.dataset.s === state.s;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      if (on) el.console.setAttribute('aria-labelledby', t.id);
+    });
+    el.when.textContent = s.when;
+    el.title.textContent = s.title;
+    el.body.textContent = s.body;
+    el.signals.textContent = '';
+    s.signals.forEach(([src, text]) => {
+      const li = document.createElement('li');
+      const a = document.createElement('span'); a.className = 'src'; a.textContent = src;
+      const b = document.createElement('span'); b.textContent = text;
+      li.append(a, b);
+      el.signals.appendChild(li);
+    });
+    s.metrics.forEach((m, i) => {
+      tiles[i].label.textContent = m.label;
+      tiles[i].unit.textContent = m.unit;
+      tiles[i].value._cur = undefined; // new scenario: snap, then tween between paths
+    });
+    el.dec.textContent = s.decision;
+    el.decD.textContent = s.detail;
+    el.owner.textContent = s.owner;
+    el.impact.textContent = '';
+    s.impact.forEach(text => {
+      const li = document.createElement('li');
+      li.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-check"/></svg>';
+      li.appendChild(document.createTextNode(text));
+      el.impact.appendChild(li);
+    });
+    const rb = s.metrics[0].base.v, rf = s.metrics[0].fix.v;
+    $('b', el.lgBase).textContent = rb.toFixed(1) + ' mo, out ' + cashOut(rb);
+    $('b', el.lgFix).textContent = rf.toFixed(1) + ' mo, out ' + cashOut(rf);
+    renderPath(false);
+  }
+
+  function renderPath(announce) {
+    const s = SCENARIOS[state.s];
+    const p = state.path;
+    const [tone, text] = s.status[p];
+    el.status.dataset.tone = tone;
+    el.statusT.textContent = text;
+    s.metrics.forEach((m, i) => {
+      const d = m[p];
+      tiles[i].tile.dataset.tone = d.tone;
+      tiles[i].note.textContent = d.note;
+      tween(tiles[i].value, d.v, FMT[m.fmt]);
+    });
+    el.paths.forEach(r => { r.checked = r.value === p; });
+    el.lgBase.classList.toggle('on', p === 'base');
+    el.lgFix.classList.toggle('on', p === 'fix');
+    const applied = p === 'fix';
+    el.decision.dataset.applied = String(applied);
+    el.apply.textContent = applied ? 'Applied — undo' : 'Apply to forecast';
+    el.apply.setAttribute('aria-pressed', String(applied));
+    drawChart();
+    if (announce !== false) {
+      el.live.textContent = s.name + ', ' + (applied ? 'with the recommended decision' : 'if nothing changes') +
+        ': projected runway ' + s.metrics[0][p].v.toFixed(1) + ' months. ' + text + '.';
+    }
+  }
+
+  function drawChart() {
+    const s = SCENARIOS[state.s];
+    const w = Math.floor(el.chart.clientWidth);
+    if (!w) return;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const h = Math.round(w < 26 * rem ? 11 * rem : 13.5 * rem);
+    const m = { l: 3 * rem, r: 0.4 * rem, t: 0.5 * rem, b: 1.6 * rem };
+    const pw = w - m.l - m.r, ph = h - m.t - m.b, SPAN = 18, TOP = 1e6;
+    const X = t => (m.l + pw * t / SPAN).toFixed(1);
+    const Y = c => (m.t + ph * (1 - c / TOP)).toFixed(1);
+    const rb = s.metrics[0].base.v, rf = s.metrics[0].fix.v, p = state.path;
+    let g = '';
+    [0, 250000, 500000, 750000, 1000000].forEach(c => {
+      g += '<line class="grid' + (c === 0 ? ' axis' : '') + '" x1="' + m.l + '" x2="' + (w - m.r) + '" y1="' + Y(c) + '" y2="' + Y(c) + '"/>';
+    });
+    [[0, '€0'], [500000, '€500k'], [1000000, '€1M']].forEach(([c, t]) => {
+      g += '<text class="tick" x="' + (m.l - 0.5 * rem) + '" y="' + Y(c) + '" dy=".32em" text-anchor="end">' + t + '</text>';
+    });
+    const stepT = w < 26 * rem ? 6 : 3;
+    for (let t = 0; t <= SPAN; t += stepT) {
+      const anchor = t === 0 ? 'start' : (t === SPAN ? 'end' : 'middle');
+      g += '<text class="tick" x="' + X(t) + '" y="' + (h - 0.25 * rem) + '" text-anchor="' + anchor + '">' + (t === 0 ? 'Today' : monthLabel(t)) + '</text>';
+    }
+    g += '<polygon class="wedge ' + p + '" points="' + X(0) + ',' + Y(CASH) + ' ' + X(rb) + ',' + Y(0) + ' ' + X(rf) + ',' + Y(0) + '"/>';
+    const line = (key, r) => '<line class="ln ' + key + (p === key ? ' on' : '') + '" x1="' + X(0) + '" y1="' + Y(CASH) + '" x2="' + X(r) + '" y2="' + Y(0) + '"/>';
+    const dot = (key, r) => '<circle class="pt ' + key + '" cx="' + X(r) + '" cy="' + Y(0) + '" r="' + (p === key ? 0.38 * rem : 0.25 * rem).toFixed(1) + '"/>';
+    const order = p === 'base' ? [['fix', rf], ['base', rb]] : [['base', rb], ['fix', rf]];
+    order.forEach(([key, r]) => { g += line(key, r); });
+    g += '<circle class="pt" cx="' + X(0) + '" cy="' + Y(CASH) + '" r="' + (0.25 * rem).toFixed(1) + '" fill="#EDEAE3"/>';
+    order.forEach(([key, r]) => { g += dot(key, r); });
+    const label = 'Projected cash balance from €971,280 today. If nothing changes, cash runs out in ' + rb.toFixed(1) +
+      ' months. With the recommended decision, in ' + rf.toFixed(1) + ' months.';
+    el.chart.innerHTML = '<svg viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + label + '">' + g + '</svg>';
+  }
+
+  function setScenario(key, focusTab) {
+    if (!SCENARIOS[key]) return;
+    state.s = key;
+    state.path = 'base';
+    renderScenario();
+    const s = SCENARIOS[key];
+    el.live.textContent = 'Scenario: ' + s.name + '. ' + s.title + '. ' + s.status.base[1] + '.';
+    if (focusTab) { const t = el.tabs.find(x => x.dataset.s === key); if (t) t.focus(); }
+  }
+
+  el.tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => setScenario(tab.dataset.s, false));
+    tab.addEventListener('keydown', e => {
+      let j = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % el.tabs.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + el.tabs.length) % el.tabs.length;
+      else if (e.key === 'Home') j = 0;
+      else if (e.key === 'End') j = el.tabs.length - 1;
+      if (j > -1) { e.preventDefault(); setScenario(el.tabs[j].dataset.s, true); }
+    });
+  });
+  el.paths.forEach(r => r.addEventListener('change', () => { if (r.checked) { state.path = r.value; renderPath(); } }));
+  el.apply.addEventListener('click', () => { state.path = state.path === 'fix' ? 'base' : 'fix'; renderPath(); });
+
+  renderScenario();
+  if ('ResizeObserver' in window) {
+    let lastW = 0;
+    new ResizeObserver(() => {
+      const w = Math.floor(el.chart.clientWidth);
+      if (w !== lastW) { lastW = w; drawChart(); }
+    }).observe(el.chart);
+  } else {
+    window.addEventListener('resize', drawChart);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawChart).catch(() => {});
+
+  /* ---------- Pricing toggle ---------- */
+  const plans = $$('.plan');
+  const billLive = $('#bill-live');
+  function renderBilling(mode, announce) {
+    plans.forEach(plan => {
+      const mth = Number(plan.dataset.m), ann = Number(plan.dataset.a);
+      tween($('[data-price]', plan), mode === 'a' ? ann : mth, eur);
+      $('[data-note]', plan).textContent = mode === 'a'
+        ? eur(ann * 12) + ' billed yearly. You save ' + eur((mth - ann) * 12) + ' a year.'
+        : 'Billed monthly. Switch or cancel any time.';
+    });
+    if (announce) {
+      billLive.textContent = mode === 'a'
+        ? 'Annual billing: Seed €232, Growth €552, Scale €1,192 per month.'
+        : 'Monthly billing: Seed €290, Growth €690, Scale €1,490 per month.';
+    }
+  }
+  $$('input[name="billing"]').forEach(r => {
+    r.addEventListener('change', () => { if (r.checked) renderBilling(r.value, true); });
+    if (r.checked) renderBilling(r.value, false); // respects a restored form state on reload
+  });
+
+  /* ---------- Demo request form ---------- */
+  const form = $('#demo-form');
+  const emailInput = $('#f-email');
+  const blindInput = $('#f-blind');
+  const arrInputs = $$('input[name="arr"]', form);
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  const fields = {
+    name: {
+      wrap: $('#fld-name'), err: $('#e-name'), input: nameInput, dirty: false,
+      check: () => {
+        const v = nameInput.value.trim();
+        if (!v) return 'Enter your full name.';
+        if (v.length < 2) return 'That looks too short. Enter your full name.';
+        return '';
+      }
+    },
+    email: {
+      wrap: $('#fld-email'), err: $('#e-email'), input: emailInput, dirty: false,
+      check: () => {
+        const v = emailInput.value.trim();
+        if (!v) return 'Enter your work email.';
+        if (!EMAIL_RE.test(v)) return 'That email looks incomplete. Use the format name@company.com.';
+        return '';
+      }
+    },
+    arr: {
+      wrap: $('#fld-arr'), err: $('#e-arr'), input: null, dirty: false,
+      check: () => arrInputs.some(r => r.checked) ? '' : 'Select your current ARR bracket.'
+    }
+  };
+
+  function validate(key) {
+    const f = fields[key];
+    const msg = f.check();
+    f.err.textContent = msg;
+    f.wrap.classList.toggle('bad', !!msg);
+    if (f.input) {
+      if (msg) f.input.setAttribute('aria-invalid', 'true'); else f.input.removeAttribute('aria-invalid');
+    }
+    return !msg;
+  }
+
+  // Gentle timing: nothing while typing a first attempt; check on blur once the
+  // field has been touched; after an error is showing, clear it as soon as it is fixed.
+  ['name', 'email'].forEach(key => {
+    const f = fields[key];
+    f.input.addEventListener('input', () => {
+      f.dirty = true;
+      if (f.wrap.classList.contains('bad')) validate(key);
+    });
+    f.input.addEventListener('blur', () => { if (f.dirty) validate(key); });
+  });
+  arrInputs.forEach(r => r.addEventListener('change', () => { fields.arr.dirty = true; validate('arr'); }));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = Object.keys(fields).filter(key => !validate(key));
+    if (bad.length) {
+      const first = fields[bad[0]];
+      (first.input || arrInputs[0]).focus();
+      return;
+    }
+    const fullName = nameInput.value.trim().replace(/\s+/g, ' ');
+    const first = fullName.split(' ')[0];
+    const arr = arrInputs.find(r => r.checked).value;
+    const blind = blindInput.value.trim();
+    $('#c-msg').textContent = 'Thanks, ' + first + '. We will email three 15-minute slots to ' +
+      emailInput.value.trim() + ' within one business day.';
+    $('#c-arr').textContent = arr + ' — your walkthrough model will be set to this scale.';
+    $('#c-blind-row').hidden = !blind;
+    $('#c-blind').textContent = blind ? '“' + blind + '”' : '';
+    formView.hidden = true;
+    confirmView.hidden = false;
+    confirmView.focus();
+  });
+
+  $('#c-edit').addEventListener('click', () => {
+    confirmView.hidden = true;
+    formView.hidden = false;
+    nameInput.focus();
+  });
+})();
+</script>
+</body>
+</html>

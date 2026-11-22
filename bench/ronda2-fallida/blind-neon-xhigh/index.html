@@ -1,0 +1,4617 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DashboardM · Negocio — Panel ejecutivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       Design System — DashboardM «Negocio»
+       Editorial financial clarity · Strict >= 12px legibility floor
+       ========================================================================== */
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+      --fs-xs: 12px;
+      --fs-sm: 13px;
+      --fs-base: 14px;
+      --fs-md: 15px;
+      --fs-lg: 17px;
+      --fs-kpi: 26px;
+      --fs-hero: clamp(22px, 2.2vw, 28px);
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+
+      --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      --transition-med: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Dark theme: «Grafito Refinado» (Default) */
+    [data-theme="dark"] {
+      --bg-canvas: #101114;
+      --bg-surface: #17191E;
+      --bg-surface-2: #1E2128;
+      --bg-hover: #252932;
+      --bg-topbar: rgba(16, 17, 20, 0.90);
+
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.17);
+      --border-subtle: rgba(255, 255, 255, 0.055);
+
+      --text-primary: #F3F2EE;
+      --text-secondary: #B1B6C2;
+      --text-tertiary: #878E9E;
+
+      --red: #E5534B;
+      --red-text: #F78179;
+      --red-bg: rgba(229, 83, 75, 0.12);
+      --red-border: rgba(229, 83, 75, 0.34);
+
+      --amber: #D99B26;
+      --amber-text: #F2BE54;
+      --amber-bg: rgba(217, 155, 38, 0.12);
+      --amber-border: rgba(217, 155, 38, 0.34);
+
+      --green: #34A876;
+      --green-text: #5ED19F;
+      --green-bg: rgba(52, 168, 118, 0.12);
+      --green-border: rgba(52, 168, 118, 0.32);
+
+      --neutral-bg: rgba(140, 148, 164, 0.12);
+      --neutral-border: rgba(140, 148, 164, 0.42);
+      --neutral-text: #AEB5C4;
+
+      --series-primary: #ECE7DC;
+      --series-primary-fill: rgba(236, 231, 220, 0.09);
+      --series-compare: #788194;
+      --series-perfil: #E6DFD1;
+      --series-vsl: #7399CC;
+      --series-other: #687082;
+
+      --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.55);
+      --shadow-toast: 0 10px 30px rgba(0, 0, 0, 0.5);
+      --focus-ring: #E8DFC8;
+    }
+
+    /* Light theme: «Papel Editorial» */
+    [data-theme="light"] {
+      --bg-canvas: #F4F1EA;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #F0EDE5;
+      --bg-hover: #E7E3D8;
+      --bg-topbar: rgba(244, 241, 234, 0.92);
+
+      --border: rgba(24, 25, 28, 0.11);
+      --border-strong: rgba(24, 25, 28, 0.22);
+      --border-subtle: rgba(24, 25, 28, 0.065);
+
+      --text-primary: #18191C;
+      --text-secondary: #4D5360;
+      --text-tertiary: #656C7B;
+
+      --red: #C4312B;
+      --red-text: #A8231D;
+      --red-bg: #FCECEB;
+      --red-border: #E5ABA8;
+
+      --amber: #B3770C;
+      --amber-text: #8A5804;
+      --amber-bg: #FCF4E3;
+      --amber-border: #E2C482;
+
+      --green: #1B7D56;
+      --green-text: #136342;
+      --green-bg: #EAF6F0;
+      --green-border: #9FD3BC;
+
+      --neutral-bg: #ECEAE4;
+      --neutral-border: #A8AEBA;
+      --neutral-text: #4F5663;
+
+      --series-primary: #1A1C21;
+      --series-primary-fill: rgba(26, 28, 33, 0.07);
+      --series-compare: #7F8694;
+      --series-perfil: #23262E;
+      --series-vsl: #3B6AA8;
+      --series-other: #8A919F;
+
+      --shadow-drawer: -12px 0 36px rgba(24, 25, 28, 0.16);
+      --shadow-toast: 0 8px 24px rgba(24, 25, 28, 0.15);
+      --focus-ring: #18191C;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-base);
+      line-height: 1.48;
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      overflow-x: clip;
+      transition: background-color var(--transition-med), color var(--transition-med);
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       Layout Container
+       ========================================================================== */
+    .shell {
+      width: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding-inline: clamp(16px, 2.4vw, 32px);
+    }
+
+    /* ==========================================================================
+       Sticky Topbar
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-topbar);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 60px;
+      padding-block: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-app {
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .brand-sep {
+      color: var(--text-tertiary);
+      font-size: var(--fs-sm);
+    }
+
+    .brand-screen {
+      font-size: var(--fs-md);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+      max-width: 100%;
+    }
+
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+      white-space: nowrap;
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    }
+
+    .meta-tz {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+      white-space: nowrap;
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: var(--fs-xs);
+      font-weight: 500;
+      transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    /* ==========================================================================
+       Main Workspace Rhythm
+       ========================================================================== */
+    main {
+      padding-top: 22px;
+      padding-bottom: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* ==========================================================================
+       Band 1: Executive Synthesis (Headline + Pace + Health)
+       ========================================================================== */
+    .exec-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .exec-heading-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .exec-context {
+      font-size: var(--fs-sm);
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .exec-headline {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: var(--fs-hero);
+      font-weight: 500;
+      line-height: 1.24;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      max-width: 980px;
+    }
+
+    .synthesis-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      min-width: 0;
+    }
+
+    .card-tight {
+      padding: 16px 18px;
+    }
+
+    /* Pace Bullet Card */
+    .pace-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .pace-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .pace-figure-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+
+    .pace-main-num {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .pace-target-text {
+      font-size: var(--fs-sm);
+      color: var(--text-secondary);
+    }
+
+    .pace-track-wrap {
+      position: relative;
+      padding-top: 22px;
+      padding-bottom: 6px;
+    }
+
+    .pace-expected-label {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .pace-track {
+      position: relative;
+      height: 12px;
+      background: var(--bg-surface-2);
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      overflow: visible;
+    }
+
+    .pace-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width var(--transition-med);
+    }
+
+    .pace-fill.status-amber { background: var(--amber); }
+    .pace-fill.status-red { background: var(--red); }
+    .pace-fill.status-green { background: var(--green); }
+
+    .pace-marker {
+      position: absolute;
+      top: -5px;
+      bottom: -5px;
+      width: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transform: translateX(-50%);
+    }
+
+    .pace-foot {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+    }
+
+    /* Plan Health Card */
+    .health-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .health-score {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .health-score strong {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .health-score span {
+      font-size: var(--fs-sm);
+      color: var(--text-secondary);
+    }
+
+    .health-bar {
+      display: flex;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      gap: 2px;
+      background: var(--bg-surface-2);
+      margin-bottom: 12px;
+    }
+
+    .health-seg-green { background: var(--green); }
+    .health-seg-amber { background: var(--amber); }
+    .health-seg-red { background: var(--red); }
+    .health-seg-neutral {
+      background: transparent;
+      border: 1.5px dashed var(--neutral-border);
+      border-radius: var(--radius-pill);
+    }
+
+    .health-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+    }
+
+    .health-counts {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dot-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.red { background: var(--red); }
+    .dot.amber { background: var(--amber); }
+    .dot.green { background: var(--green); }
+    .dot.neutral {
+      background: transparent;
+      border: 1.5px dashed var(--neutral-border);
+    }
+
+    /* ==========================================================================
+       Status Pills & Buttons
+       ========================================================================== */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      line-height: 1.5;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill-red {
+      color: var(--red-text);
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .pill-amber {
+      color: var(--amber-text);
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .pill-green {
+      color: var(--green-text);
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .pill-neutral {
+      color: var(--neutral-text);
+      background: var(--neutral-bg);
+      border: 1px dashed var(--neutral-border);
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      transition: filter var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .pill-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--text-tertiary);
+    }
+
+    .btn-sm {
+      padding: 5px 11px;
+      font-size: var(--fs-xs);
+    }
+
+    .btn-primary {
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+      padding: 5px 9px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-surface-2);
+      border-color: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-danger-subtle {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .btn-danger-subtle:hover {
+      background: var(--red-bg);
+      filter: brightness(1.12);
+    }
+
+    /* ==========================================================================
+       Collapsible 16 Controls Matrix
+       ========================================================================== */
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      animation: fadeIn 180ms ease-out;
+    }
+
+    .controls-panel[hidden] {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .controls-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: var(--fs-xs);
+      font-weight: 500;
+      transition: all var(--transition-fast);
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-sm);
+    }
+
+    .data-table th {
+      text-align: left;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--text-tertiary);
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .data-table th.align-right,
+    .data-table td.align-right {
+      text-align: right;
+    }
+
+    .sort-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sort-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .data-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+      background: var(--bg-surface-2);
+    }
+
+    .muted-cell {
+      color: var(--text-secondary);
+    }
+
+    .missing-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--neutral-text);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       Section Headings
+       ========================================================================== */
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .section-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: var(--fs-lg);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: var(--fs-sm);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Band 2: Priority Decisions (Question 1)
+       ========================================================================== */
+    .decisions-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .decision-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .decision-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      border-left: 3px solid transparent;
+      transition: background-color var(--transition-fast);
+    }
+
+    .decision-row:last-child {
+      border-bottom: none;
+    }
+
+    .decision-row:hover {
+      background: var(--bg-surface-2);
+    }
+
+    .decision-row.sev-red { border-left-color: var(--red); }
+    .decision-row.sev-amber { border-left-color: var(--amber); }
+    .decision-row.sev-green { border-left-color: var(--green); }
+    .decision-row.sev-resolved { border-left-color: var(--green); opacity: 0.85; }
+
+    .decision-body {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .decision-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .decision-title {
+      font-size: var(--fs-md);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .decision-metric {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .decision-desc {
+      font-size: var(--fs-sm);
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .decision-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .calm-state {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-left: 3px solid var(--green);
+    }
+
+    .calm-state-title {
+      font-size: var(--fs-md);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 3px 0;
+    }
+
+    .decisions-footer {
+      background: var(--bg-surface-2);
+      border-top: 1px solid var(--border);
+      padding: 11px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+    }
+
+    .footer-meta-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inline-link-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: var(--fs-xs);
+      font-weight: 500;
+      padding: 3px 7px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .inline-link-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       Band 3: 9 Core KPIs (Question 2 — Dinero / Anuncios / Actividad)
+       ========================================================================== */
+    .honesty-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+    }
+
+    .kpi-groups-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-group-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px 8px 18px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .kpi-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2px;
+    }
+
+    .kpi-group-title {
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .kpi-group-question {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+    }
+
+    .kpi-item {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kpi-item:last-child {
+      border-bottom: none;
+    }
+
+    .kpi-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-label {
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .kpi-row-mid {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-size: var(--fs-kpi);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+
+    .kpi-delta {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .kpi-delta.pos { color: var(--green-text); }
+    .kpi-delta.neg { color: var(--red-text); }
+    .kpi-delta.warn { color: var(--amber-text); }
+
+    .kpi-meta {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       Band 4: Deep Diagnostics (Question 3 — 2x2 Grid)
+       ========================================================================== */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .diag-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .diag-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .diag-title {
+      margin: 0;
+      font-size: var(--fs-md);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .diag-subtitle {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* Funnels Summary */
+    .funnel-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .funnel-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .funnel-box.has-alert {
+      border-color: var(--red-border);
+    }
+
+    .funnel-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .funnel-name {
+      font-size: var(--fs-md);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .funnel-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .funnel-rev {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .funnel-share-track {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .funnel-share-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+    }
+
+    .funnel-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 10px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .funnel-kv {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .funnel-k {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+    }
+
+    .funnel-v {
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .funnel-v.red { color: var(--red-text); }
+    .funnel-v.green { color: var(--green-text); }
+    .funnel-v.amber { color: var(--amber-text); }
+
+    .funnel-ig-note {
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      line-height: 1.4;
+    }
+
+    .unattributed-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--bg-surface-2);
+      border: 1px dashed var(--neutral-border);
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+    }
+
+    /* Evolution Chart */
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+    }
+
+    .legend-line {
+      display: inline-block;
+      width: 16px;
+      height: 2px;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+
+    .legend-line.solid { background: var(--series-primary); }
+    .legend-line.dashed {
+      border-top: 2px dashed var(--series-compare);
+      background: transparent;
+    }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+      min-height: 256px;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: 256px;
+      overflow: visible;
+    }
+
+    .chart-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+    }
+
+    .chart-events-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+    }
+
+    .event-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .event-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    /* Agendas Origin Bars */
+    .origin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .origin-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .origin-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: var(--fs-sm);
+    }
+
+    .origin-name {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .origin-val {
+      color: var(--text-secondary);
+      font-size: var(--fs-xs);
+    }
+
+    .origin-val strong {
+      color: var(--text-primary);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface-2);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width var(--transition-med);
+    }
+
+    .creator-disclosure {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .disclosure-trigger {
+      border: none;
+      background: transparent;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      text-align: left;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .disclosure-trigger span:last-child {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    .stacked-bar {
+      display: flex;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      gap: 2px;
+      background: var(--bg-surface-2);
+    }
+
+    .creator-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .creator-cell {
+      background: var(--bg-surface-2);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    /* Money Waterfall + Receivables */
+    .waterfall-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .wf-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr) 86px;
+      align-items: center;
+      gap: 10px;
+      font-size: var(--fs-sm);
+    }
+
+    .wf-row.wf-total {
+      padding-top: 9px;
+      margin-top: 2px;
+      border-top: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .wf-label {
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wf-row.wf-total .wf-label {
+      color: var(--text-primary);
+    }
+
+    .wf-track {
+      position: relative;
+      height: 16px;
+      background: var(--bg-surface-2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .wf-bar {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      border-radius: 3px;
+      transition: left var(--transition-med), width var(--transition-med);
+    }
+
+    .wf-bar.rev { background: var(--series-primary); }
+    .wf-bar.cost { background: var(--red); opacity: 0.78; }
+    .wf-bar.result { background: var(--green); }
+    .wf-bar.missing {
+      position: relative;
+      top: 0;
+      bottom: 0;
+      height: 100%;
+      width: 100%;
+      background: transparent;
+      border: 1.5px dashed var(--amber-border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+    }
+
+    .wf-missing-note {
+      font-size: var(--fs-xs);
+      color: var(--amber-text);
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wf-amount {
+      text-align: right;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .wf-amount.cost { color: var(--text-secondary); font-weight: 500; }
+    .wf-amount.missing { color: var(--amber-text); }
+
+    .receivables-block {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .receivables-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .aging-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .aging-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .aging-label {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+    }
+
+    .aging-val {
+      font-size: var(--fs-md);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .client-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .client-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: var(--fs-sm);
+      padding: 6px 10px;
+      background: var(--bg-surface-2);
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       Accessible Slide-Over Drawer
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(8, 9, 12, 0.58);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-med);
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(560px, 100vw);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-drawer);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform var(--transition-med);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .drawer-subtitle {
+      font-size: var(--fs-xs);
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .drawer-close {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .drawer-close:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .drawer-body {
+      padding: 18px 20px 28px 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .detail-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .detail-stat span {
+      font-size: var(--fs-xs);
+      color: var(--text-tertiary);
+    }
+
+    .detail-stat strong {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .queue-item {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .queue-item.done {
+      opacity: 0.72;
+      border-color: var(--green-border);
+    }
+
+    .queue-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .queue-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       Toast Notification
+       ========================================================================== */
+    .toast-region {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: var(--text-primary);
+      color: var(--bg-canvas);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-toast);
+      font-size: var(--fs-sm);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: fadeIn 180ms ease-out;
+    }
+
+    .toast-undo {
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       Responsive Breakpoints (Tablet & 390px Mobile)
+       ========================================================================== */
+    @media (max-width: 1120px) {
+      .synthesis-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-groups-grid {
+        grid-template-columns: 1fr;
+      }
+      .diag-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner {
+        gap: 10px;
+      }
+      .brand {
+        order: 1;
+      }
+      .topbar-right {
+        order: 2;
+      }
+      .topbar-period {
+        order: 3;
+        width: 100%;
+      }
+      .segmented {
+        width: 100%;
+      }
+      .segmented-btn {
+        flex: 1;
+        text-align: center;
+        padding: 7px 6px;
+        font-size: var(--fs-xs);
+      }
+      .meta-tz {
+        display: none;
+      }
+      .card, .diag-card, .controls-panel {
+        padding: 14px 14px;
+      }
+      .decision-row {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 14px;
+      }
+      .decision-actions {
+        justify-content: flex-start;
+      }
+      .decisions-footer {
+        padding: 11px 14px;
+      }
+      .funnel-cards {
+        grid-template-columns: 1fr;
+      }
+      .creator-list {
+        grid-template-columns: 1fr;
+      }
+      .aging-grid {
+        grid-template-columns: 1fr;
+      }
+      .wf-row {
+        grid-template-columns: 92px minmax(0, 1fr) 74px;
+        gap: 8px;
+        font-size: var(--fs-xs);
+      }
+      .detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      /* Stacked responsive table for 16 controls & funnel detail on 390px */
+      .responsive-stack-table thead {
+        display: none;
+      }
+      .responsive-stack-table tbody,
+      .responsive-stack-table tr,
+      .responsive-stack-table td {
+        display: block;
+        width: 100%;
+      }
+      .responsive-stack-table tr {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .responsive-stack-table tr:last-child {
+        border-bottom: none;
+      }
+      .responsive-stack-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 0;
+        border-bottom: none;
+        text-align: right;
+      }
+      .responsive-stack-table td::before {
+        content: attr(data-label);
+        font-size: var(--fs-xs);
+        color: var(--text-tertiary);
+        font-weight: 500;
+        text-align: left;
+      }
+      .toast-region {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Executive Topbar -->
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">M</div>
+        <div class="brand-title">
+          <span class="brand-app">DashboardM</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-screen">Negocio</span>
+        </div>
+      </div>
+
+      <div class="topbar-period">
+        <div class="segmented" role="group" aria-label="Seleccionar periodo">
+          <button type="button" class="segmented-btn" data-period="nov18" aria-pressed="true">1–18 Nov</button>
+          <button type="button" class="segmented-btn" data-period="oct" aria-pressed="false">Oct 2026</button>
+          <button type="button" class="segmented-btn" data-period="last7" aria-pressed="false">Últimos 7 días</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="meta-tz" id="topbar-tz">Europe/Madrid · EUR</span>
+
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Cambiar tema visual" aria-pressed="false">
+          <span id="theme-icon" aria-hidden="true">☀</span>
+          <span id="theme-label">Papel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- BAND 1: Executive Synthesis (Pace + Health + On-demand 16 Controls) -->
+    <section class="exec-hero" aria-labelledby="exec-headline">
+      <div class="exec-heading-row">
+        <div class="exec-context" id="exec-context"></div>
+        <h1 class="exec-headline" id="exec-headline"></h1>
+      </div>
+
+      <div class="synthesis-grid">
+        <!-- Pace vs Plan -->
+        <article class="card card-tight" aria-label="Ritmo frente al plan del mes">
+          <div class="pace-top">
+            <div class="pace-title-group">
+              <span class="eyebrow" id="pace-eyebrow">Ritmo del mes</span>
+              <div class="pace-figure-row">
+                <span class="pace-main-num num" id="pace-actual"></span>
+                <span class="pace-target-text num" id="pace-target"></span>
+              </div>
+            </div>
+            <span class="pill num" id="pace-status-pill"></span>
+          </div>
+
+          <div class="pace-track-wrap">
+            <div class="pace-expected-label num" id="pace-expected-label"></div>
+            <div class="pace-track" role="img" id="pace-track-aria">
+              <div class="pace-fill" id="pace-fill"></div>
+              <div class="pace-marker" id="pace-marker"></div>
+            </div>
+          </div>
+
+          <div class="pace-foot">
+            <span id="pace-foot-left" class="num"></span>
+            <span id="pace-foot-right" class="num"></span>
+          </div>
+        </article>
+
+        <!-- Plan Health (16 Controls Summary) -->
+        <article class="card card-tight" aria-label="Salud frente al plan">
+          <div class="health-top">
+            <div>
+              <div class="eyebrow">Salud frente al plan</div>
+              <div class="health-score num" id="health-score"></div>
+            </div>
+            <button type="button" class="btn btn-sm" id="toggle-controls-btn" aria-expanded="false" aria-controls="plan-controls-panel">
+              Ver los 16 controles ▾
+            </button>
+          </div>
+
+          <div class="health-bar" id="health-bar" role="img" aria-label="Distribución de controles frente al plan"></div>
+
+          <div class="health-legend">
+            <div class="health-counts num" id="health-counts"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Collapsible 16-Controls Table -->
+      <div class="controls-panel" id="plan-controls-panel" hidden>
+        <div class="controls-header">
+          <div>
+            <strong style="font-size: 15px;">Frente al plan · 16 controles operativos</strong>
+            <div style="font-size: 12px; color: var(--text-tertiary); margin-top: 2px;">Ordená por cualquier columna o filtrá por estado para auditar desvíos.</div>
+          </div>
+          <div class="filter-chips" id="controls-filter-chips" role="group" aria-label="Filtrar controles por estado"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table responsive-stack-table" id="controls-table">
+            <thead>
+              <tr>
+                <th><button type="button" class="sort-btn" data-sort="name">Número <span class="sort-ind"></span></button></th>
+                <th><button type="button" class="sort-btn" data-sort="group">Grupo <span class="sort-ind"></span></button></th>
+                <th class="align-right"><button type="button" class="sort-btn" data-sort="realSort">Real <span class="sort-ind"></span></button></th>
+                <th class="align-right">Meta</th>
+                <th class="align-right">Rojo si</th>
+                <th class="align-right"><button type="button" class="sort-btn" data-sort="statusOrder">Estado <span class="sort-ind"></span></button></th>
+              </tr>
+            </thead>
+            <tbody id="controls-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 2: Question 1 — What needs a decision today -->
+    <section aria-labelledby="decisions-heading">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title" id="decisions-heading">Qué requiere una decisión hoy</h2>
+          <div class="section-sub" id="decisions-sub">Ordenado por impacto financiero y urgencia operativa.</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="open-all-deviations-btn"></button>
+      </div>
+
+      <div class="decisions-card">
+        <div class="decision-list" id="decision-list"></div>
+        <div class="decisions-footer" id="decisions-footer"></div>
+      </div>
+    </section>
+
+    <!-- BAND 3: Question 2 — 9 Core Metrics in 3 Groups -->
+    <section aria-labelledby="kpis-heading">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title" id="kpis-heading">Las 9 cifras del periodo</h2>
+          <div class="section-sub" id="kpis-sub"></div>
+        </div>
+        <div class="honesty-legend" aria-label="Leyenda de calidad del dato">
+          <span class="dot-item"><span class="dot neutral"></span> — Sin dato (no es 0)</span>
+          <span class="dot-item"><span class="dot amber"></span> Dato parcial (carga pendiente)</span>
+          <span class="dot-item"><span class="dot green"></span> Dato completo</span>
+        </div>
+      </div>
+
+      <div class="kpi-groups-grid" id="kpi-groups-grid"></div>
+    </section>
+
+    <!-- BAND 4: Question 3 — Where is it happening? -->
+    <section aria-labelledby="details-heading">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title" id="details-heading">Dónde está pasando exactamente</h2>
+          <div class="section-sub">Embudos, tendencia diaria, procedencia de agendas y cascada de caja.</div>
+        </div>
+      </div>
+
+      <div class="diag-grid">
+        <!-- 3A: Embudos -->
+        <article class="diag-card" aria-labelledby="funnels-heading">
+          <div class="diag-head">
+            <div>
+              <h3 class="diag-title" id="funnels-heading">Embudos · Perfil frente a VSL</h3>
+              <div class="diag-subtitle" id="funnels-subtitle"></div>
+            </div>
+            <div class="segmented" role="group" aria-label="Modo de vista de embudos">
+              <button type="button" class="segmented-btn" data-funnel-view="summary" aria-pressed="true">Resumen</button>
+              <button type="button" class="segmented-btn" data-funnel-view="table" aria-pressed="false">Tabla detalle</button>
+            </div>
+          </div>
+          <div id="funnels-content"></div>
+        </article>
+
+        <!-- 3B: Evolución diaria -->
+        <article class="diag-card" aria-labelledby="evolution-heading">
+          <div class="diag-head">
+            <div>
+              <h3 class="diag-title" id="evolution-heading">Evolución diaria</h3>
+              <div class="diag-subtitle" id="evolution-subtitle"></div>
+            </div>
+            <div class="segmented" role="group" aria-label="Métrica de evolución diaria">
+              <button type="button" class="segmented-btn" data-series="facturacion" aria-pressed="true">Facturación</button>
+              <button type="button" class="segmented-btn" data-series="inversion" aria-pressed="false">Inversión</button>
+              <button type="button" class="segmented-btn" data-series="ventas" aria-pressed="false">Ventas</button>
+              <button type="button" class="segmented-btn" data-series="agendas" aria-pressed="false">Agendas</button>
+            </div>
+          </div>
+
+          <div class="chart-controls">
+            <div class="chart-legend" id="chart-legend"></div>
+            <div class="num" style="font-size: 12px; color: var(--text-secondary);" id="chart-series-total"></div>
+          </div>
+
+          <div class="chart-stage" id="chart-stage">
+            <svg class="chart-svg" id="evolution-svg" role="img" aria-label="Gráfico de evolución diaria"></svg>
+          </div>
+
+          <div class="chart-readout num" id="chart-readout"></div>
+          <div class="chart-events-row" id="chart-events-row"></div>
+        </article>
+
+        <!-- 3C: Agendas por procedencia -->
+        <article class="diag-card" aria-labelledby="agendas-heading">
+          <div class="diag-head">
+            <div>
+              <h3 class="diag-title" id="agendas-heading">Agendas por procedencia</h3>
+              <div class="diag-subtitle" id="agendas-subtitle"></div>
+            </div>
+            <button type="button" class="pill pill-btn" id="agendas-unmarked-btn"></button>
+          </div>
+
+          <div class="origin-list" id="agendas-origin-list"></div>
+
+          <div class="creator-disclosure">
+            <button type="button" class="disclosure-trigger" id="creator-toggle-btn" aria-expanded="false" aria-controls="creator-breakdown-body">
+              <span>Quién creó la cita</span>
+              <span id="creator-toggle-hint">Mostrar desglose ▾</span>
+            </button>
+            <div id="creator-breakdown-body" hidden style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="stacked-bar" id="creator-stacked-bar"></div>
+              <div class="creator-list num" id="creator-list"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3D: Dinero — Cascada y Pendiente de cobro -->
+        <article class="diag-card" aria-labelledby="money-heading">
+          <div class="diag-head">
+            <div>
+              <h3 class="diag-title" id="money-heading">Dinero · Facturación a resultado</h3>
+              <div class="diag-subtitle" id="money-subtitle"></div>
+            </div>
+            <span class="pill" id="money-status-pill"></span>
+          </div>
+
+          <div class="waterfall-list num" id="waterfall-list"></div>
+
+          <div class="receivables-block">
+            <div class="receivables-head">
+              <div>
+                <div style="font-size: 14px; font-weight: 600;">Pendiente de cobro · <span class="num" id="pending-total-val"></span></div>
+                <div style="font-size: 12px; color: var(--text-tertiary);" id="pending-sub"></div>
+              </div>
+              <button type="button" class="btn btn-sm" id="money-open-cobros-btn"></button>
+            </div>
+            <div class="aging-grid num" id="aging-grid"></div>
+            <div class="client-list num" id="pending-clients-list"></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-over Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" tabindex="-1">
+    <div class="drawer-header">
+      <div>
+        <h2 class="drawer-title" id="drawer-title"></h2>
+        <div class="drawer-subtitle" id="drawer-subtitle"></div>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="Cerrar panel">×</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Live Toast Region -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         Formatting Helpers (European EUR & tabular numbers — always group >= 1.000)
+         ======================================================================== */
+      const fmtInt = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0, useGrouping: 'always' });
+      const fmtDec1 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: 'always' });
+      const fmtDec2 = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' });
+
+      function eur(n) {
+        if (n === null || n === undefined) return '—';
+        const sign = n < 0 ? '−' : '';
+        return sign + '€' + fmtInt.format(Math.round(Math.abs(n)));
+      }
+
+      function usd(n) {
+        return '$' + fmtInt.format(Math.round(n)) + ' USD';
+      }
+
+      function pct(n, decimals = 1) {
+        const f = decimals === 0 ? fmtInt : fmtDec1;
+        return f.format(n) + ' %';
+      }
+
+      function mult(n) {
+        return fmtDec2.format(n) + '×';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ========================================================================
+         Consistent Multi-Period Executive Dataset
+         ======================================================================== */
+      function buildCitasNov() {
+        const perfilNames = [
+          ['Elena Navarro', '18 nov · 11:30', 'Laura M.'],
+          ['Javier Ortiz', '18 nov · 10:00', 'Diego S.'],
+          ['Beatriz Molina', '17 nov · 18:00', 'Laura M.'],
+          ['Raúl Serrano', '17 nov · 16:30', 'Sofía R.'],
+          ['Carmen Delgado', '17 nov · 12:00', 'Laura M.'],
+          ['Pablo Iglesias', '16 nov · 17:30', 'Diego S.'],
+          ['Nuria Campos', '16 nov · 15:00', 'Sofía R.'],
+          ['Adrián Prieto', '16 nov · 11:00', 'Laura M.'],
+          ['Marta Rubio', '15 nov · 18:30', 'Diego S.'],
+          ['Sergio Castro', '15 nov · 16:00', 'Sofía R.'],
+          ['Patricia Sanz', '14 nov · 17:00', 'Laura M.'],
+          ['Álvaro León', '14 nov · 12:30', 'Diego S.'],
+          ['Inés Herrera', '13 nov · 18:00', 'Laura M.'],
+          ['Rubén Vega', '13 nov · 10:30', 'Sofía R.']
+        ];
+        const vslNames = [
+          ['Guillermo Mora', '18 nov · 12:00', 'Diego S.'],
+          ['Teresa Blanco', '17 nov · 19:00', 'Sofía R.'],
+          ['Hugo Morales', '17 nov · 15:30', 'Diego S.'],
+          ['Cristina Ramos', '16 nov · 18:00', 'Laura M.'],
+          ['Óscar Fuentes', '16 nov · 13:00', 'Diego S.'],
+          ['Verónica Gil', '15 nov · 17:30', 'Sofía R.'],
+          ['Daniel Cortés', '15 nov · 11:30', 'Diego S.'],
+          ['Rocío Lozano', '14 nov · 16:30', 'Sofía R.'],
+          ['Iván Méndez', '13 nov · 17:00', 'Laura M.']
+        ];
+        const items = [];
+        perfilNames.forEach((p, idx) => {
+          items.push({ id: 'c-nov-p-' + idx, lead: p[0], funnel: 'Perfil', date: p[1], closer: p[2], status: null });
+        });
+        vslNames.forEach((v, idx) => {
+          items.push({ id: 'c-nov-v-' + idx, lead: v[0], funnel: 'VSL', date: v[1], closer: v[2], status: null });
+        });
+        return items;
+      }
+
+      function buildCitas7d() {
+        return [
+          { id: 'c-7d-0', lead: 'Elena Navarro', funnel: 'Perfil', date: '18 nov · 11:30', closer: 'Laura M.', status: null },
+          { id: 'c-7d-1', lead: 'Javier Ortiz', funnel: 'Perfil', date: '18 nov · 10:00', closer: 'Diego S.', status: null },
+          { id: 'c-7d-2', lead: 'Beatriz Molina', funnel: 'Perfil', date: '17 nov · 18:00', closer: 'Laura M.', status: null },
+          { id: 'c-7d-3', lead: 'Raúl Serrano', funnel: 'Perfil', date: '17 nov · 16:30', closer: 'Sofía R.', status: null },
+          { id: 'c-7d-4', lead: 'Pablo Iglesias', funnel: 'Perfil', date: '16 nov · 17:30', closer: 'Diego S.', status: null },
+          { id: 'c-7d-5', lead: 'Nuria Campos', funnel: 'Perfil', date: '16 nov · 15:00', closer: 'Sofía R.', status: null },
+          { id: 'c-7d-6', lead: 'Guillermo Mora', funnel: 'VSL', date: '18 nov · 12:00', closer: 'Diego S.', status: null },
+          { id: 'c-7d-7', lead: 'Teresa Blanco', funnel: 'VSL', date: '17 nov · 19:00', closer: 'Sofía R.', status: null },
+          { id: 'c-7d-8', lead: 'Hugo Morales', funnel: 'VSL', date: '17 nov · 15:30', closer: 'Diego S.', status: null },
+          { id: 'c-7d-9', lead: 'Cristina Ramos', funnel: 'VSL', date: '16 nov · 18:00', closer: 'Laura M.', status: null },
+          { id: 'c-7d-10', lead: 'Óscar Fuentes', funnel: 'VSL', date: '16 nov · 13:00', closer: 'Diego S.', status: null }
+        ];
+      }
+
+      /* Verify October 31-day daily arrays sum to exact totals:
+         Facturación = 142.800, Inversión = 34.900, Ventas = 65, Agendas = 264 */
+      const octDaysLabels = Array.from({ length: 31 }, (_, i) => (i + 1) + ' oct');
+      const octFact = [4300, 4600, 4100, 4900, 4400, 4700, 4100, 4500, 4800, 5200, 4400, 4600, 4400, 4300, 4500, 4300, 4300, 4300, 4700, 4900, 5400, 4800, 4600, 4400, 4800, 4700, 4500, 4800, 4900, 4700, 4900];
+      // Check: sum = 142800 exact
+      const octFactPrev = [4100, 4200, 3900, 4400, 4100, 4300, 3900, 4200, 4400, 4500, 4200, 4300, 4100, 4000, 4200, 4100, 4200, 4100, 4300, 4400, 4600, 4400, 4300, 4200, 4400, 4300, 4200, 4400, 4500, 4300, 4200];
+      const octInv = [1050, 1080, 1040, 1100, 1090, 1110, 1070, 1120, 1100, 1090, 1080, 1110, 1100, 1120, 1110, 1100, 1110, 1120, 1140, 1160, 1210, 1180, 1150, 1140, 1170, 1190, 1160, 1180, 1190, 1170, 1160];
+      // Check: 19700 (days 1-18) + 15200 (days 19-31) = 34900 exact
+      const octInvPrev = [1040, 1060, 1020, 1070, 1060, 1080, 1050, 1080, 1090, 1070, 1060, 1080, 1070, 1080, 1090, 1070, 1080, 1080, 1100, 1100, 1120, 1110, 1090, 1080, 1110, 1120, 1090, 1110, 1100, 1090, 1090];
+      const octVentas = [2, 2, 1, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 3];
+      // Check: 35 (1-18) + 30 (19-31) = 65 exact
+      const octVentasPrev = [2, 2, 1, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2];
+      const octAgendas = [9, 9, 8, 9, 9, 9, 8, 9, 9, 9, 8, 9, 9, 8, 9, 8, 9, 8, 8, 9, 9, 8, 8, 8, 9, 8, 8, 9, 8, 8, 8];
+      // Check: 156 (1-18) + 108 (19-31) = 264 exact
+      const octAgendasPrev = [8, 9, 8, 8, 9, 8, 8, 8, 9, 8, 8, 9, 8, 8, 8, 8, 8, 8, 8, 8, 9, 8, 8, 8, 8, 8, 8, 9, 8, 8, 8];
+
+      const DATA = {
+        nov18: {
+          id: 'nov18',
+          label: '1–18 Nov 2026',
+          compareLabel: '1–18 Oct 2026',
+          contextLine: '1–18 nov 2026 · frente a 1–18 oct · día 18 de 30',
+          pace: {
+            eyebrow: 'Ritmo frente al plan del mes',
+            actual: 84600,
+            goal: 150000,
+            actualPct: 56.4,
+            expectedPct: 60.0,
+            expectedEur: 90000,
+            gapEur: -5400,
+            gapPts: -3.6,
+            status: 'amber',
+            statusLabel: 'Atención · −€5.400',
+            footLeft: '56,4 % conseguido de €150.000',
+            footRight: 'Tocaría ir al 60,0 % (€90.000) · −3,6 pts'
+          },
+          kpis: {
+            facturacion: 84600,
+            factDelta: '+6,2 % vs 1–18 oct',
+            factMeta: 'Meta al día 18: €90.000',
+            factStatus: 'amber',
+            cobradoBase: 60100,
+            resultadoBase: 34820,
+            techCost: null, // Sin cargar!
+            inversion: 22480,
+            inversionUsd: 24278,
+            inversionDelta: '+14,1 % vs oct',
+            roas: 3.76,
+            roasMeta: 'Meta ≥ 4,20× · rojo < 3,20×',
+            roasStatus: 'amber',
+            cpa: 624,
+            cpaDelta: '+21,0 % vs oct',
+            cpaMeta: 'Meta ≤ €540 · rojo > €600',
+            cpaStatus: 'red',
+            ventas: 36,
+            ventasDelta: '+2 vs 1–18 oct',
+            ventasMeta: 'Meta al día 18: 38 ventas',
+            ventasStatus: 'amber',
+            ticket: 2350,
+            ticketDelta: '+4,4 % vs oct',
+            ticketMeta: 'Meta ≥ €2.250 · en objetivo',
+            ticketStatus: 'green',
+            agendas: 148,
+            agendasDelta: '−5,1 % vs oct'
+          },
+          deviations: [
+            {
+              id: 'dev-cpa-vsl',
+              priority: 1,
+              severity: 'red',
+              badge: 'Línea roja',
+              title: 'CPA de VSL',
+              metric: '€742',
+              summary: '+38 % vs media 14/30d · quema ~€3.550 sobre plan esta semana (gasto €11.870 para 16 ventas).',
+              actionLabel: 'Ver detalle',
+              actionType: 'deviation',
+              mutedUntil: null,
+              detail: {
+                real: '€742',
+                meta: '≤ €520',
+                redline: '> €650',
+                impact: '~€3.550 sobre presupuesto esta semana',
+                cause: 'Dos anuncios nuevos de retargeting lanzados el 12 nov duplicaron el coste por agenda en VSL sin mejorar la cualificación del lead.',
+                recommendation: 'Pausar ambos conjuntos de retargeting hoy, redirigir €350/día a Perfil (ROAS 4,82×) y auditar el creativo VSL-04.',
+                funnel: 'VSL · €11.870 invertidos · 16 ventas'
+              }
+            },
+            {
+              id: 'dev-citas',
+              priority: 2,
+              severity: 'amber',
+              badge: 'Cola operativa',
+              title: 'Citas pasadas sin marcar',
+              metric: '23 citas',
+              summary: '14 en Perfil y 9 en VSL sin asistencia ni cierre registrados. Distorsiona la tasa real de conversión.',
+              actionLabel: 'Marcar citas',
+              actionType: 'queue-citas',
+              mutedUntil: null
+            },
+            {
+              id: 'dev-cobros',
+              priority: 3,
+              severity: 'amber',
+              badge: 'Dato incompleto',
+              title: 'Cobros sin cargar',
+              metric: '7 ventas (€24.500)',
+              summary: 'Ventas cerradas sin registro de cobro. Mantiene Cobrado y ROAS sobre cobrado como datos parciales.',
+              actionLabel: 'Registrar cobros',
+              actionType: 'queue-cobros',
+              mutedUntil: null
+            },
+            {
+              id: 'dev-ticket-perfil',
+              priority: 4,
+              severity: 'green',
+              badge: 'A favor · Escalar',
+              title: 'Ticket medio en Perfil',
+              metric: '€3.650',
+              summary: '+19 % vs media 30d en 14 ventas recientes. El nuevo plan de 2 cuotas eleva el ingreso inicial.',
+              actionLabel: 'Ver oportunidad',
+              actionType: 'deviation',
+              mutedUntil: null,
+              detail: {
+                real: '€3.650',
+                meta: '≥ €3.000',
+                redline: '< €2.500',
+                impact: '+€8.120 de facturación incremental estimada frente a ticket previo',
+                cause: 'Desde el 12 nov el nuevo plan en 2 cuotas está captando mayor proporción de paquetes completos sin reducir la tasa de cierre en Perfil.',
+                recommendation: 'Mantener oferta de 2 cuotas como estándar en Perfil y reasignar parte del presupuesto recortado de VSL a campañas de Perfil.',
+                funnel: 'Perfil · ROAS 4,82× · CPA €530'
+              }
+            },
+            {
+              id: 'dev-asist-vsl',
+              priority: 5,
+              severity: 'amber',
+              badge: 'Atención menor',
+              secondary: true,
+              title: 'Tasa de asistencia VSL',
+              metric: '61 %',
+              summary: '−6 pts frente a meta de 67 % (línea roja < 55 %). Parte del dato puede corregirse al marcar las 9 citas pendientes.',
+              actionLabel: 'Ver detalle',
+              actionType: 'deviation',
+              mutedUntil: null,
+              detail: {
+                real: '61 %',
+                meta: '≥ 67 %',
+                redline: '< 55 %',
+                impact: '~3 a 4 llamadas cualificadas perdidas en la última semana',
+                cause: 'Menor tasa de confirmación 24 h antes en citas provenientes de retargeting frío y 9 citas pasadas todavía sin marcar en CRM.',
+                recommendation: 'Cerrar primero la cola de 9 citas VSL sin marcar y reforzar recordatorio por WhatsApp 2 h antes.',
+                funnel: 'VSL · 54 agendas en el periodo'
+              }
+            },
+            {
+              id: 'dev-cpl-perfil',
+              priority: 6,
+              severity: 'amber',
+              badge: 'Silenciada',
+              title: 'CPL Perfil',
+              metric: '€18,40',
+              summary: 'Desvío temporal asumido durante fase de testeo de nuevos anuncios de captación en Instagram.',
+              actionLabel: 'Ver detalle',
+              actionType: 'deviation',
+              mutedUntil: '25 nov',
+              detail: {
+                real: '€18,40',
+                meta: '≤ €15,50',
+                redline: '> €22,00',
+                impact: 'Sin impacto negativo en ROAS gracias a la subida de ticket medio (€3.650)',
+                cause: 'Test creativo de captación abierto el 10 nov; evaluación acordada para el 25 nov.',
+                recommendation: 'Mantener silenciada hasta el 25 nov salvo que supere €22,00.',
+                funnel: 'Perfil · Ads Instagram'
+              }
+            },
+            {
+              id: 'dev-agendas-dom',
+              priority: 7,
+              severity: 'amber',
+              badge: 'Silenciada',
+              title: 'Agendas de domingo',
+              metric: '4 citas/dom',
+              summary: 'Caída esperada por ajuste de disponibilidad del equipo comercial los fines de semana.',
+              actionLabel: 'Ver detalle',
+              actionType: 'deviation',
+              mutedUntil: '30 nov',
+              detail: {
+                real: '4 citas/dom',
+                meta: '≥ 7 citas/dom',
+                redline: '< 3 citas/dom',
+                impact: 'Desplazadas a lunes por la mañana sin pérdida neta semanal',
+                cause: 'Se redujo el horario abierto en calendario los domingos durante noviembre.',
+                recommendation: 'Revisar al cierre de mes (30 nov).',
+                funnel: 'Global · Calendario comercial'
+              }
+            }
+          ],
+          unevaluated: [
+            {
+              id: 'uneval-roas-cobrado',
+              title: 'ROAS sobre cobrado',
+              reason: 'Faltan 7 ventas por cargar cobro (€24.500 pendientes). Evaluarlo ahora infravaloraría artificialmente el retorno real (2,67× aparente).'
+            }
+          ],
+          controls: [
+            { id: 'ctrl-1', name: 'CPA de VSL', group: 'Embudos', real: '€742', realSort: 742, meta: '≤ €520', redline: '> €650', status: 'red' },
+            { id: 'ctrl-2', name: 'CPA global', group: 'Anuncios', real: '€624', realSort: 624, meta: '≤ €540', redline: '> €600', status: 'red' },
+            { id: 'ctrl-3', name: 'Facturación acumulada', group: 'Dinero', real: '€84.600', realSort: 84600, meta: '€90.000', redline: '< €76.500', status: 'amber' },
+            { id: 'ctrl-4', name: 'ROAS sobre facturación', group: 'Anuncios', real: '3,76×', realSort: 3.76, meta: '≥ 4,20×', redline: '< 3,20×', status: 'amber' },
+            { id: 'ctrl-5', name: 'Tasa de asistencia VSL', group: 'Embudos', real: '61 %', realSort: 61, meta: '≥ 67 %', redline: '< 55 %', status: 'amber' },
+            { id: 'ctrl-6', name: 'Citas pasadas sin marcar', group: 'Operación', real: '23 citas', realSort: 23, meta: '≤ 5 citas', redline: '> 30 citas', status: 'amber', dynamicCitas: true },
+            { id: 'ctrl-7', name: 'ROAS sobre cobrado', group: 'Dinero', real: '—', realSort: -1, meta: '≥ 3,50×', redline: '< 2,80×', status: 'uneval', dynamicRoasCobrado: true, note: 'Faltan 7 cobros' },
+            { id: 'ctrl-8', name: 'Ticket medio global', group: 'Actividad', real: '€2.350', realSort: 2350, meta: '≥ €2.250', redline: '< €1.950', status: 'green' },
+            { id: 'ctrl-9', name: 'Ticket medio Perfil', group: 'Embudos', real: '€3.650', realSort: 3650, meta: '≥ €3.000', redline: '< €2.500', status: 'green' },
+            { id: 'ctrl-10', name: 'ROAS embudo Perfil', group: 'Embudos', real: '4,82×', realSort: 4.82, meta: '≥ 4,00×', redline: '< 3,00×', status: 'green' },
+            { id: 'ctrl-11', name: 'CPA embudo Perfil', group: 'Embudos', real: '€530', realSort: 530, meta: '≤ €560', redline: '> €650', status: 'green' },
+            { id: 'ctrl-12', name: 'Coste por agenda Perfil', group: 'Embudos', real: '€123', realSort: 123, meta: '≤ €140', redline: '> €175', status: 'green' },
+            { id: 'ctrl-13', name: 'Tasa de asistencia Perfil', group: 'Embudos', real: '74 %', realSort: 74, meta: '≥ 70 %', redline: '< 60 %', status: 'green' },
+            { id: 'ctrl-14', name: 'Tasa de cierre asistidas', group: 'Actividad', real: '28,8 %', realSort: 28.8, meta: '≥ 26,0 %', redline: '< 20,0 %', status: 'green' },
+            { id: 'ctrl-15', name: 'Crecimiento neto IG', group: 'Embudos', real: '+1.420', realSort: 1420, meta: '≥ +1.200', redline: '< +800', status: 'green' },
+            { id: 'ctrl-16', name: 'Ritmo diario de inversión', group: 'Anuncios', real: '€1.249/d', realSort: 1249, meta: '€1.100–1.400', redline: '> €1.600', status: 'green' }
+          ],
+          funnels: {
+            subtitle: 'Perfil aporta el 60,4 % de la facturación con ROAS 4,82×; VSL arrastra el CPA global.',
+            perfil: {
+              facturacion: 51100, share: 60.4, inversion: 10610, resultado: 36890,
+              cpa: 530, cpaStatus: 'green', roas: 4.82, roasStatus: 'green',
+              ventas: 20, agendas: 86,
+              igNote: 'Seguidores IG: +1.420 netos (980 desde Ads · 440 diferencia estimada)'
+            },
+            vsl: {
+              facturacion: 29900, share: 35.3, inversion: 11870, resultado: 15630,
+              cpa: 742, cpaStatus: 'red', roas: 2.52, roasStatus: 'red',
+              ventas: 16, agendas: 54,
+              note: 'CPA €742 en línea roja (> €650) desde el 12 nov.'
+            },
+            unattributed: {
+              facturacion: 3600, share: 4.3, ventas: 2, agendas: 8,
+              note: '€3.600 (4,3 %) · 2 ventas sin embudo asignado · 8 agendas sin rastro'
+            }
+          },
+          evolution: {
+            subtitle: '1–18 nov frente a 1–18 oct · pasá el cursor para inspeccionar cada día.',
+            labels: Array.from({ length: 18 }, (_, i) => (i + 1) + ' nov'),
+            compareLabels: Array.from({ length: 18 }, (_, i) => (i + 1) + ' oct'),
+            events: [
+              { idx: 7, short: '8 nov', label: '8 nov: Creativo VSL-04' },
+              { idx: 11, short: '12 nov', label: '12 nov: Subida ticket Perfil' }
+            ],
+            series: {
+              facturacion: {
+                name: 'Facturación', unit: 'eur',
+                current: [4800, 5200, 3900, 6100, 4700, 5400, 4200, 5900, 6300, 4900, 4300, 5100, 4600, 3800, 4200, 3900, 3600, 3700],
+                compare: [4300, 4600, 4100, 4900, 4400, 4700, 4100, 4500, 4800, 4400, 4200, 4600, 4400, 4300, 4500, 4260, 4300, 4300]
+              },
+              inversion: {
+                name: 'Inversión', unit: 'eur',
+                current: [1120, 1150, 1080, 1180, 1160, 1140, 1100, 1220, 1250, 1210, 1230, 1340, 1380, 1410, 1390, 1370, 1360, 1390],
+                compare: [1050, 1080, 1040, 1100, 1090, 1110, 1070, 1120, 1100, 1090, 1080, 1110, 1100, 1120, 1110, 1100, 1110, 1120]
+              },
+              ventas: {
+                name: 'Ventas', unit: 'int',
+                current: [2, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 1, 2, 2, 1, 2],
+                compare: [2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2]
+              },
+              agendas: {
+                name: 'Agendas', unit: 'int',
+                current: [8, 9, 7, 10, 9, 8, 7, 10, 11, 9, 9, 8, 8, 7, 7, 7, 7, 7],
+                compare: [9, 9, 8, 9, 9, 9, 8, 9, 9, 9, 8, 9, 9, 8, 9, 8, 9, 8]
+              }
+            }
+          },
+          agendas: {
+            total: 148,
+            origins: [
+              { name: 'Ads Perfil', count: 52, color: 'var(--series-perfil)' },
+              { name: 'Ads VSL', count: 44, color: 'var(--series-vsl)' },
+              { name: 'Autosetter', count: 26, color: 'var(--green)' },
+              { name: 'Directo / sin identificar', count: 18, color: 'var(--amber)' },
+              { name: 'Sin rastro', count: 8, color: 'var(--series-other)' }
+            ],
+            creators: [
+              { name: 'Reservó sola web', count: 94, color: 'var(--series-primary)' },
+              { name: 'La agendó el equipo', count: 46, color: 'var(--series-vsl)' },
+              { name: 'No se sabe', count: 8, color: 'var(--series-other)' }
+            ]
+          },
+          money: {
+            facturacion: 84600,
+            ads: 22480,
+            payroll: 24100,
+            puntuales: 3200,
+            tech: null, // Explicitly missing — NEVER 0!
+            techNote: 'Tech sin cargar · no es 0 €',
+            pendingNote: '7 ventas cerradas pendientes de registrar cobro'
+          },
+          queues: {
+            citas: buildCitasNov(),
+            cobros: [
+              { id: 'cb-nov-1', client: 'Estudio Nexo', concept: 'Plan Anual (cuota 1)', funnel: 'Perfil', date: '15 nov', bucket: '0-30', amount: 6200, paid: false },
+              { id: 'cb-nov-2', client: 'Estudio Nexo', concept: 'Ampliación equipo', funnel: 'Perfil', date: '18 oct', bucket: '30-60', amount: 3000, paid: false },
+              { id: 'cb-nov-3', client: 'Marcos R.', concept: 'Mentoría 1:1 (cuota 1)', funnel: 'Perfil', date: '14 nov', bucket: '0-30', amount: 4000, paid: false },
+              { id: 'cb-nov-4', client: 'Marcos R.', concept: 'Mentoría 1:1 (saldo previo)', funnel: 'VSL', date: '12 oct', bucket: '30-60', amount: 2800, paid: false },
+              { id: 'cb-nov-5', client: 'Agencia Veloz', concept: 'Programa Aceleración', funnel: 'VSL', date: '11 nov', bucket: '0-30', amount: 4500, paid: false },
+              { id: 'cb-nov-6', client: 'Lucía Vidal', concept: 'Reserva programa Perfil', funnel: 'Perfil', date: '16 nov', bucket: '0-30', amount: 1500, paid: false },
+              { id: 'cb-nov-7', client: 'Óscar Peña', concept: 'Saldo vencido renovación', funnel: 'VSL', date: '10 sep', bucket: '60+', amount: 2500, paid: false }
+            ]
+          }
+        },
+
+        /* ==================== OCTUBRE 2026 (MES CERRADO) ==================== */
+        oct: {
+          id: 'oct',
+          label: 'Oct 2026',
+          compareLabel: 'Sep 2026',
+          contextLine: '1–31 oct 2026 · mes cerrado frente a sep 2026 · día 31 de 31',
+          pace: {
+            eyebrow: 'Cierre frente al plan de octubre',
+            actual: 142800,
+            goal: 145000,
+            actualPct: 98.5,
+            expectedPct: 100.0,
+            expectedEur: 145000,
+            gapEur: -2200,
+            gapPts: -1.5,
+            status: 'green',
+            statusLabel: 'Casi cumplido · 98,5 %',
+            footLeft: '98,5 % conseguido de €145.000',
+            footRight: 'Cierre completo (−€2.200 · −1,5 pts) · todos los costes cargados'
+          },
+          kpis: {
+            facturacion: 142800,
+            factDelta: '+8,4 % vs sep',
+            factMeta: 'Meta mes: €145.000 (98,5 %)',
+            factStatus: 'green',
+            cobradoBase: 139200,
+            resultadoBase: 68400,
+            techCost: 4100,
+            inversion: 34900,
+            inversionUsd: 37692,
+            inversionDelta: '+4,2 % vs sep',
+            roas: 4.09,
+            roasMeta: 'Meta ≥ 4,20× · cerca del objetivo',
+            roasStatus: 'amber',
+            cpa: 537,
+            cpaDelta: '−3,1 % vs sep',
+            cpaMeta: 'Meta ≤ €540 · en objetivo',
+            cpaStatus: 'green',
+            ventas: 65,
+            ventasDelta: '+6 vs sep',
+            ventasMeta: 'Meta mes: 66 ventas',
+            ventasStatus: 'green',
+            ticket: 2197,
+            ticketDelta: '+1,8 % vs sep',
+            ticketMeta: 'Meta ≥ €2.150 · en objetivo',
+            ticketStatus: 'green',
+            agendas: 264,
+            agendasDelta: '+3,8 % vs sep'
+          },
+          deviations: [
+            {
+              id: 'dev-oct-perfil',
+              priority: 1,
+              severity: 'green',
+              badge: 'A favor · Mes cerrado',
+              title: 'ROAS de Perfil en máximos',
+              metric: '5,02×',
+              summary: '36 ventas con CPA €473 y cobro conciliado al 100 %. Dejó base sólida para subir ticket en noviembre.',
+              actionLabel: 'Ver detalle',
+              actionType: 'deviation',
+              mutedUntil: null,
+              detail: {
+                real: '5,02×',
+                meta: '≥ 4,00×',
+                redline: '< 3,00×',
+                impact: '€62.190 de resultado directo de embudo en octubre',
+                cause: 'Estabilidad de creativos orgánicos + anuncios de perfil con alta tasa de asistencia (75 %).',
+                recommendation: 'Mantener estructura de campañas ganadoras y replicar guion de cualificación en VSL.',
+                funnel: 'Perfil · €85.400 facturación · 36 ventas'
+              }
+            },
+            {
+              id: 'dev-oct-vsl-cpa',
+              priority: 2,
+              severity: 'amber',
+              badge: 'Atención menor',
+              secondary: true,
+              title: 'CPA de VSL en octubre',
+              metric: '€617',
+              summary: 'Cerró por encima de la meta (≤ €520) sin cruzar línea roja (> €650).',
+              actionLabel: 'Ver detalle',
+              actionType: 'deviation',
+              mutedUntil: null,
+              detail: {
+                real: '€617',
+                meta: '≤ €520',
+                redline: '> €650',
+                impact: 'Margen ajustado en VSL compensado por el alto rendimiento de Perfil',
+                cause: 'Encarecimiento moderado del CPM en la segunda quincena de octubre.',
+                recommendation: 'Renovar creativos de entrada antes de escalar presupuesto en noviembre.',
+                funnel: 'VSL · €17.890 invertidos · 29 ventas'
+              }
+            }
+          ],
+          unevaluated: [],
+          controls: [
+            { id: 'o-1', name: 'Facturación mensual', group: 'Dinero', real: '€142.800', realSort: 142800, meta: '€145.000', redline: '< €125.000', status: 'amber' },
+            { id: 'o-2', name: 'ROAS sobre facturación', group: 'Anuncios', real: '4,09×', realSort: 4.09, meta: '≥ 4,20×', redline: '< 3,20×', status: 'amber' },
+            { id: 'o-3', name: 'CPA de VSL', group: 'Embudos', real: '€617', realSort: 617, meta: '≤ €520', redline: '> €650', status: 'amber' },
+            { id: 'o-4', name: 'CPA global', group: 'Anuncios', real: '€537', realSort: 537, meta: '≤ €540', redline: '> €600', status: 'green' },
+            { id: 'o-5', name: 'Cobrado sobre facturado', group: 'Dinero', real: '97,5 %', realSort: 97.5, meta: '≥ 92,0 %', redline: '< 85,0 %', status: 'green' },
+            { id: 'o-6', name: 'ROAS sobre cobrado', group: 'Dinero', real: '3,99×', realSort: 3.99, meta: '≥ 3,50×', redline: '< 2,80×', status: 'green' },
+            { id: 'o-7', name: 'Margen neto operativo', group: 'Dinero', real: '47,9 %', realSort: 47.9, meta: '≥ 42,0 %', redline: '< 32,0 %', status: 'green' },
+            { id: 'o-8', name: 'Ticket medio global', group: 'Actividad', real: '€2.197', realSort: 2197, meta: '≥ €2.150', redline: '< €1.900', status: 'green' },
+            { id: 'o-9', name: 'ROAS embudo Perfil', group: 'Embudos', real: '5,02×', realSort: 5.02, meta: '≥ 4,00×', redline: '< 3,00×', status: 'green' },
+            { id: 'o-10', name: 'CPA embudo Perfil', group: 'Embudos', real: '€473', realSort: 473, meta: '≤ €560', redline: '> €650', status: 'green' },
+            { id: 'o-11', name: 'Tasa de asistencia Perfil', group: 'Embudos', real: '75 %', realSort: 75, meta: '≥ 70 %', redline: '< 60 %', status: 'green' },
+            { id: 'o-12', name: 'Tasa de asistencia VSL', group: 'Embudos', real: '68 %', realSort: 68, meta: '≥ 67 %', redline: '< 55 %', status: 'green' },
+            { id: 'o-13', name: 'Citas pasadas sin marcar', group: 'Operación', real: '0 citas', realSort: 0, meta: '≤ 5 citas', redline: '> 30 citas', status: 'green' },
+            { id: 'o-14', name: 'Cobros sin cargar', group: 'Operación', real: '0 ventas', realSort: 0, meta: '0 ventas', redline: '> 5 ventas', status: 'green' },
+            { id: 'o-15', name: 'Crecimiento neto IG', group: 'Embudos', real: '+2.380', realSort: 2380, meta: '≥ +2.000', redline: '< +1.200', status: 'green' },
+            { id: 'o-16', name: 'Coste Tech cargado', group: 'Dinero', real: '€4.100', realSort: 4100, meta: '≤ €4.500', redline: '> €5.500', status: 'green' }
+          ],
+          funnels: {
+            subtitle: 'Mes equilibrado: Perfil rindió a 5,02× y VSL mantuvo volumen con CPA bajo línea roja.',
+            perfil: {
+              facturacion: 85400, share: 59.8, inversion: 17010, resultado: 62190,
+              cpa: 473, cpaStatus: 'green', roas: 5.02, roasStatus: 'green',
+              ventas: 36, agendas: 154,
+              igNote: 'Seguidores IG: +2.380 netos (1.640 desde Ads · 740 diferencia estimada)'
+            },
+            vsl: {
+              facturacion: 52200, share: 36.6, inversion: 17890, resultado: 28910,
+              cpa: 617, cpaStatus: 'amber', roas: 2.92, roasStatus: 'amber',
+              ventas: 29, agendas: 98,
+              note: 'CPA €617 en vigilancia, sin llegar a línea roja.'
+            },
+            unattributed: {
+              facturacion: 5200, share: 3.6, ventas: 2, agendas: 12,
+              note: '€5.200 (3,6 %) · 2 ventas sin embudo asignado · 12 agendas sin rastro'
+            }
+          },
+          evolution: {
+            subtitle: '1–31 oct frente a septiembre · mes completo conciliado.',
+            labels: octDaysLabels,
+            compareLabels: Array.from({ length: 31 }, (_, i) => (i + 1) + ' sep'),
+            events: [
+              { idx: 9, short: '10 oct', label: '10 oct: Nuevo guion cierre' },
+              { idx: 20, short: '21 oct', label: '21 oct: Ajuste pujas VSL' }
+            ],
+            series: {
+              facturacion: { name: 'Facturación', unit: 'eur', current: octFact, compare: octFactPrev },
+              inversion: { name: 'Inversión', unit: 'eur', current: octInv, compare: octInvPrev },
+              ventas: { name: 'Ventas', unit: 'int', current: octVentas, compare: octVentasPrev },
+              agendas: { name: 'Agendas', unit: 'int', current: octAgendas, compare: octAgendasPrev }
+            }
+          },
+          agendas: {
+            total: 264,
+            origins: [
+              { name: 'Ads Perfil', count: 96, color: 'var(--series-perfil)' },
+              { name: 'Ads VSL', count: 78, color: 'var(--series-vsl)' },
+              { name: 'Autosetter', count: 46, color: 'var(--green)' },
+              { name: 'Directo / sin identificar', count: 32, color: 'var(--amber)' },
+              { name: 'Sin rastro', count: 12, color: 'var(--series-other)' }
+            ],
+            creators: [
+              { name: 'Reservó sola web', count: 170, color: 'var(--series-primary)' },
+              { name: 'La agendó el equipo', count: 82, color: 'var(--series-vsl)' },
+              { name: 'No se sabe', count: 12, color: 'var(--series-other)' }
+            ]
+          },
+          money: {
+            facturacion: 142800,
+            ads: 34900,
+            payroll: 31800,
+            puntuales: 3600,
+            tech: 4100, // Fully loaded in October
+            techNote: null,
+            pendingNote: 'Cuotas diferidas programadas · 0 cobros sin cargar',
+            deferredReceivables: {
+              total: 3600,
+              buckets: { '0-30': 3600, '30-60': 0, '60+': 0 },
+              clients: [
+                { name: 'Estudio Nexo (cuota programada)', amount: 2100 },
+                { name: 'Vértice Digital (cuota programada)', amount: 1500 }
+              ]
+            }
+          },
+          queues: {
+            citas: [],
+            cobros: []
+          }
+        },
+
+        /* ==================== ÚLTIMOS 7 DÍAS (12–18 NOV) ==================== */
+        last7: {
+          id: 'last7',
+          label: 'Últimos 7 días',
+          compareLabel: '5–11 Nov 2026',
+          contextLine: '12–18 nov 2026 · frente a 5–11 nov · ventana semanal',
+          pace: {
+            eyebrow: 'Ritmo semanal frente al plan',
+            actual: 28900,
+            goal: 35000,
+            actualPct: 82.6,
+            expectedPct: 100.0,
+            expectedEur: 35000,
+            gapEur: -6100,
+            gapPts: -17.4,
+            status: 'red',
+            statusLabel: 'Crítico · −€6.100',
+            footLeft: '82,6 % conseguido de €35.000 semanales',
+            footRight: 'Caída concentrada desde el 12 nov · 2 líneas rojas activas'
+          },
+          kpis: {
+            facturacion: 28900,
+            factDelta: '−19,0 % vs 5–11 nov',
+            factMeta: 'Meta semanal: €35.000',
+            factStatus: 'red',
+            cobradoBase: 19400,
+            resultadoBase: 9760,
+            techCost: null,
+            inversion: 9640,
+            inversionUsd: 10411,
+            inversionDelta: '+16,0 % vs sem. previa',
+            roas: 3.00,
+            roasMeta: 'Meta ≥ 4,20× · rojo < 3,20×',
+            roasStatus: 'red',
+            cpa: 803,
+            cpaDelta: '+45,0 % vs sem. previa',
+            cpaMeta: 'Meta ≤ €540 · rojo > €600',
+            cpaStatus: 'red',
+            ventas: 12,
+            ventasDelta: '−3 vs 5–11 nov',
+            ventasMeta: 'Meta semanal: 15 ventas',
+            ventasStatus: 'amber',
+            ticket: 2408,
+            ticketDelta: '+1,2 % vs sem. previa',
+            ticketMeta: 'Meta ≥ €2.250 · en objetivo',
+            ticketStatus: 'green',
+            agendas: 51,
+            agendasDelta: '−19,0 % vs sem. previa'
+          },
+          deviations: [
+            {
+              id: 'dev7-cpa-vsl',
+              priority: 1,
+              severity: 'red',
+              badge: 'Línea roja',
+              title: 'CPA de VSL semanal',
+              metric: '€860',
+              summary: 'Subió a €860 (+65 % sobre meta ≤ €520). €5.160 invertidos para 6 ventas en los últimos 7 días.',
+              actionLabel: 'Ver detalle',
+              actionType: 'deviation',
+              mutedUntil: null,
+              detail: {
+                real: '€860',
+                meta: '≤ €520',
+                redline: '> €650',
+                impact: '€2.040 quemados por encima de meta solo en VSL esta semana',
+                cause: 'Los 2 anuncios de retargeting lanzados el 12 nov acapararon el 48 % del gasto diario de VSL con ROAS 1,96×.',
+                recommendation: 'Cortar retargeting VSL de inmediato y revisar frecuencia creativa antes de reabrir puja.',
+                funnel: 'VSL · €5.160 invertidos · 6 ventas'
+              }
+            },
+            {
+              id: 'dev7-roas',
+              priority: 2,
+              severity: 'red',
+              badge: 'Línea roja',
+              title: 'ROAS y CPA globales',
+              metric: '3,00× · €803',
+              summary: 'Ambos cruzan línea roja semanal (ROAS < 3,20× y CPA > €600) al combinar subida de gasto (+16 %) con menos cierres.',
+              actionLabel: 'Ver detalle',
+              actionType: 'deviation',
+              mutedUntil: null,
+              detail: {
+                real: '3,00× / €803',
+                meta: '≥ 4,20× / ≤ €540',
+                redline: '< 3,20× / > €600',
+                impact: 'Margen operativo semanal cae al 33,8 % parcial (aún falta Tech)',
+                cause: 'Incremento de gasto a €1.377/día mientras las agendas bajaron de 63 a 51.',
+                recommendation: 'Bajar inversión diaria a €1.100 hasta estabilizar CPA por debajo de €560.',
+                funnel: 'Global · €9.640 invertidos · 12 ventas'
+              }
+            },
+            {
+              id: 'dev7-citas',
+              priority: 3,
+              severity: 'amber',
+              badge: 'Cola operativa',
+              title: 'Citas pasadas sin marcar',
+              metric: '11 citas',
+              summary: '6 en Perfil y 5 en VSL de esta semana siguen abiertas sin resultado.',
+              actionLabel: 'Marcar citas',
+              actionType: 'queue-citas',
+              mutedUntil: null
+            },
+            {
+              id: 'dev7-cobros',
+              priority: 4,
+              severity: 'amber',
+              badge: 'Dato incompleto',
+              title: 'Cobros sin cargar',
+              metric: '4 ventas (€9.500)',
+              summary: 'Cuatro ventas de los últimos 7 días aún sin cobro cargado (cobertura actual 67,1 %).',
+              actionLabel: 'Registrar cobros',
+              actionType: 'queue-cobros',
+              mutedUntil: null
+            }
+          ],
+          unevaluated: [
+            {
+              id: 'uneval7-roas-cobrado',
+              title: 'ROAS sobre cobrado',
+              reason: 'Faltan 4 ventas por cargar cobro (€9.500). Se evaluará al completar el registro.'
+            }
+          ],
+          controls: [
+            { id: 'c7-1', name: 'CPA de VSL', group: 'Embudos', real: '€860', realSort: 860, meta: '≤ €520', redline: '> €650', status: 'red' },
+            { id: 'c7-2', name: 'CPA global', group: 'Anuncios', real: '€803', realSort: 803, meta: '≤ €540', redline: '> €600', status: 'red' },
+            { id: 'c7-3', name: 'ROAS sobre facturación', group: 'Anuncios', real: '3,00×', realSort: 3.00, meta: '≥ 4,20×', redline: '< 3,20×', status: 'red' },
+            { id: 'c7-4', name: 'CPA embudo Perfil', group: 'Embudos', real: '€747', realSort: 747, meta: '≤ €560', redline: '> €650', status: 'red' },
+            { id: 'c7-5', name: 'Facturación semanal', group: 'Dinero', real: '€28.900', realSort: 28900, meta: '€35.000', redline: '< €26.000', status: 'amber' },
+            { id: 'c7-6', name: 'Ventas semanales', group: 'Actividad', real: '12 ventas', realSort: 12, meta: '≥ 15 ventas', redline: '< 10 ventas', status: 'amber' },
+            { id: 'c7-7', name: 'ROAS embudo Perfil', group: 'Embudos', real: '3,93×', realSort: 3.93, meta: '≥ 4,00×', redline: '< 3,00×', status: 'amber' },
+            { id: 'c7-8', name: 'Tasa de asistencia VSL', group: 'Embudos', real: '58 %', realSort: 58, meta: '≥ 67 %', redline: '< 55 %', status: 'amber' },
+            { id: 'c7-9', name: 'Citas pasadas sin marcar', group: 'Operación', real: '11 citas', realSort: 11, meta: '≤ 5 citas', redline: '> 20 citas', status: 'amber', dynamicCitas: true },
+            { id: 'c7-10', name: 'ROAS sobre cobrado', group: 'Dinero', real: '—', realSort: -1, meta: '≥ 3,50×', redline: '< 2,80×', status: 'uneval', dynamicRoasCobrado: true, note: 'Faltan 4 cobros' },
+            { id: 'c7-11', name: 'Ticket medio global', group: 'Actividad', real: '€2.408', realSort: 2408, meta: '≥ €2.250', redline: '< €1.950', status: 'green' },
+            { id: 'c7-12', name: 'Ticket medio Perfil', group: 'Embudos', real: '€3.680', realSort: 3680, meta: '≥ €3.000', redline: '< €2.500', status: 'green' },
+            { id: 'c7-13', name: 'Tasa de asistencia Perfil', group: 'Embudos', real: '73 %', realSort: 73, meta: '≥ 70 %', redline: '< 60 %', status: 'green' },
+            { id: 'c7-14', name: 'Tasa de cierre asistidas', group: 'Actividad', real: '26,7 %', realSort: 26.7, meta: '≥ 26,0 %', redline: '< 20,0 %', status: 'green' },
+            { id: 'c7-15', name: 'Crecimiento neto IG', group: 'Embudos', real: '+510', realSort: 510, meta: '≥ +450', redline: '< +300', status: 'green' },
+            { id: 'c7-16', name: 'Ritmo diario de inversión', group: 'Anuncios', real: '€1.377/d', realSort: 1377, meta: '€1.100–1.400', redline: '> €1.600', status: 'green' }
+          ],
+          funnels: {
+            subtitle: 'Semana tensa: VSL cae a 1,96× de ROAS y CPA €860; Perfil resiste en 3,93×.',
+            perfil: {
+              facturacion: 17600, share: 60.9, inversion: 4480, resultado: 11820,
+              cpa: 747, cpaStatus: 'red', roas: 3.93, roasStatus: 'amber',
+              ventas: 6, agendas: 29,
+              igNote: 'Seguidores IG: +510 netos (350 desde Ads · 160 diferencia estimada)'
+            },
+            vsl: {
+              facturacion: 10100, share: 34.9, inversion: 5160, resultado: 3840,
+              cpa: 860, cpaStatus: 'red', roas: 1.96, roasStatus: 'red',
+              ventas: 6, agendas: 19,
+              note: 'CPA €860 (+65 % sobre meta). Prioridad inmediata de recorte.'
+            },
+            unattributed: {
+              facturacion: 1200, share: 4.2, ventas: 0, agendas: 3,
+              note: '€1.200 (4,2 %) ajuste sin embudo · 3 agendas sin rastro'
+            }
+          },
+          evolution: {
+            subtitle: '12–18 nov frente a 5–11 nov · el gasto sube mientras caen agendas y facturación.',
+            labels: ['12 nov', '13 nov', '14 nov', '15 nov', '16 nov', '17 nov', '18 nov'],
+            compareLabels: ['5 nov', '6 nov', '7 nov', '8 nov', '9 nov', '10 nov', '11 nov'],
+            events: [
+              { idx: 0, short: '12 nov', label: '12 nov: Subida ticket Perfil + retargeting VSL' }
+            ],
+            series: {
+              facturacion: {
+                name: 'Facturación', unit: 'eur',
+                current: [5100, 4600, 3800, 4200, 3900, 3600, 3700],
+                compare: [4700, 5400, 4200, 5900, 6300, 4900, 4300]
+              },
+              inversion: {
+                name: 'Inversión', unit: 'eur',
+                current: [1340, 1380, 1410, 1390, 1370, 1360, 1390],
+                compare: [1160, 1140, 1100, 1220, 1250, 1210, 1230]
+              },
+              ventas: {
+                name: 'Ventas', unit: 'int',
+                current: [2, 2, 1, 2, 2, 1, 2],
+                compare: [2, 2, 2, 3, 2, 2, 2]
+              },
+              agendas: {
+                name: 'Agendas', unit: 'int',
+                current: [8, 8, 7, 7, 7, 7, 7],
+                compare: [9, 8, 7, 10, 11, 9, 9]
+              }
+            }
+          },
+          agendas: {
+            total: 51,
+            origins: [
+              { name: 'Ads Perfil', count: 18, color: 'var(--series-perfil)' },
+              { name: 'Ads VSL', count: 15, color: 'var(--series-vsl)' },
+              { name: 'Autosetter', count: 9, color: 'var(--green)' },
+              { name: 'Directo / sin identificar', count: 6, color: 'var(--amber)' },
+              { name: 'Sin rastro', count: 3, color: 'var(--series-other)' }
+            ],
+            creators: [
+              { name: 'Reservó sola web', count: 32, color: 'var(--series-primary)' },
+              { name: 'La agendó el equipo', count: 16, color: 'var(--series-vsl)' },
+              { name: 'No se sabe', count: 3, color: 'var(--series-other)' }
+            ]
+          },
+          money: {
+            facturacion: 28900,
+            ads: 9640,
+            payroll: 8400,
+            puntuales: 1100,
+            tech: null,
+            techNote: 'Tech sin cargar · no es 0 €',
+            pendingNote: '4 ventas de los últimos 7 días sin cobro cargado'
+          },
+          queues: {
+            citas: buildCitas7d(),
+            cobros: [
+              { id: 'cb-7d-1', client: 'Estudio Nexo', concept: 'Plan Anual (cuota 1)', funnel: 'Perfil', date: '15 nov', bucket: '0-30', amount: 3600, paid: false },
+              { id: 'cb-7d-2', client: 'Marcos R.', concept: 'Mentoría 1:1 (cuota 1)', funnel: 'Perfil', date: '14 nov', bucket: '0-30', amount: 2600, paid: false },
+              { id: 'cb-7d-3', client: 'Agencia Veloz', concept: 'Reserva Aceleración', funnel: 'VSL', date: '13 nov', bucket: '0-30', amount: 1800, paid: false },
+              { id: 'cb-7d-4', client: 'Lucía Vidal', concept: 'Reserva programa Perfil', funnel: 'Perfil', date: '16 nov', bucket: '0-30', amount: 1500, paid: false }
+            ]
+          }
+        }
+      };
+
+      /* ========================================================================
+         Application State
+         ======================================================================== */
+      const state = {
+        period: 'nov18',
+        theme: 'dark',
+        controlsOpen: false,
+        controlsFilter: 'all',
+        controlsSort: { key: 'statusOrder', dir: 'asc' },
+        funnelView: 'summary',
+        series: 'facturacion',
+        hoveredDayIdx: null,
+        creatorOpen: false,
+        drawer: {
+          open: false,
+          type: null, // 'deviation' | 'deviations-all' | 'queue-citas' | 'queue-cobros'
+          deviationId: null,
+          deviationsTab: 'active', // 'active' | 'muted' | 'uneval'
+          citasFilter: 'all',
+          triggerEl: null,
+          triggerSelector: null
+        }
+      };
+
+      // Load saved theme safely
+      try {
+        const saved = localStorage.getItem('dashboardm-theme');
+        if (saved === 'light' || saved === 'dark') {
+          state.theme = saved;
+        }
+      } catch (_) {}
+
+      /* ========================================================================
+         Derived Live Metrics (Reacts to Citas & Cobros Queue Actions)
+         ======================================================================== */
+      function getPeriodData() {
+        return DATA[state.period];
+      }
+
+      function computeLiveStats(p) {
+        const unmarkedCitas = p.queues.citas.filter(c => !c.status);
+        const unmarkedPerfil = unmarkedCitas.filter(c => c.funnel === 'Perfil').length;
+        const unmarkedVsl = unmarkedCitas.filter(c => c.funnel === 'VSL').length;
+
+        const unpaidCobros = p.queues.cobros.filter(c => !c.paid);
+        const paidInSession = p.queues.cobros.filter(c => c.paid).reduce((acc, c) => acc + c.amount, 0);
+        const unpaidTotal = unpaidCobros.reduce((acc, c) => acc + c.amount, 0);
+
+        const cobrado = p.kpis.cobradoBase + paidInSession;
+        const cobradoPct = (cobrado / p.kpis.facturacion) * 100;
+        const isCobradoComplete = unpaidCobros.length === 0;
+
+        // Pending aging buckets & client balances
+        let pendingTotal = unpaidTotal;
+        const buckets = { '0-30': 0, '30-60': 0, '60+': 0 };
+        let clientsList = [];
+
+        if (p.money.deferredReceivables) {
+          pendingTotal = p.money.deferredReceivables.total;
+          Object.assign(buckets, p.money.deferredReceivables.buckets);
+          clientsList = p.money.deferredReceivables.clients;
+        } else {
+          const clientMap = new Map();
+          unpaidCobros.forEach(item => {
+            buckets[item.bucket] += item.amount;
+            clientMap.set(item.client, (clientMap.get(item.client) || 0) + item.amount);
+          });
+          clientsList = Array.from(clientMap.entries())
+            .map(([name, amount]) => ({ name, amount }))
+            .sort((a, b) => b.amount - a.amount)
+            .slice(0, 3);
+        }
+
+        // Dynamic 16 controls evaluation
+        const liveControls = p.controls.map(ctrl => {
+          const copy = Object.assign({}, ctrl);
+          if (copy.dynamicCitas) {
+            const count = unmarkedCitas.length;
+            copy.real = count + (count === 1 ? ' cita' : ' citas');
+            copy.realSort = count;
+            copy.status = count <= 5 ? 'green' : count > 30 ? 'red' : 'amber';
+          }
+          if (copy.dynamicRoasCobrado) {
+            if (isCobradoComplete) {
+              const r = cobrado / p.kpis.inversion;
+              copy.real = mult(r);
+              copy.realSort = r;
+              copy.status = r >= 3.5 ? 'green' : r < 2.8 ? 'red' : 'amber';
+              copy.note = 'Completo';
+            } else {
+              copy.real = '—';
+              copy.realSort = -1;
+              copy.status = 'uneval';
+              copy.note = 'Faltan ' + unpaidCobros.length + ' cobros';
+            }
+          }
+          return copy;
+        });
+
+        const healthCounts = { green: 0, amber: 0, red: 0, uneval: 0 };
+        liveControls.forEach(c => { healthCounts[c.status]++; });
+
+        // Dynamic unevaluated KPIs
+        const liveUnevaluated = p.unevaluated.filter(u => {
+          if (u.id.includes('roas-cobrado') && isCobradoComplete) return false;
+          return true;
+        }).map(u => {
+          if (u.id.includes('roas-cobrado')) {
+            return {
+              id: u.id,
+              title: u.title,
+              reason: 'Faltan ' + unpaidCobros.length + ' ventas por cargar cobro (' + eur(unpaidTotal) + ' pendientes). Evaluarlo ahora infravaloraría artificialmente el retorno real (' + mult(cobrado / p.kpis.inversion) + ' aparente).'
+            };
+          }
+          return u;
+        });
+
+        return {
+          unmarkedCitasCount: unmarkedCitas.length,
+          unmarkedPerfil,
+          unmarkedVsl,
+          unpaidCobrosCount: unpaidCobros.length,
+          unpaidTotal,
+          cobrado,
+          cobradoPct,
+          isCobradoComplete,
+          pendingTotal,
+          buckets,
+          clientsList,
+          liveControls,
+          healthCounts,
+          liveUnevaluated
+        };
+      }
+
+      /* ========================================================================
+         Theme Application
+         ======================================================================== */
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const btn = document.getElementById('theme-toggle');
+        const icon = document.getElementById('theme-icon');
+        const label = document.getElementById('theme-label');
+        const isLight = state.theme === 'light';
+        btn.setAttribute('aria-pressed', String(isLight));
+        icon.textContent = isLight ? '☾' : '☀';
+        label.textContent = isLight ? 'Grafito' : 'Papel';
+        try { localStorage.setItem('dashboardm-theme', state.theme); } catch (_) {}
+      }
+
+      /* ========================================================================
+         Render Functions
+         ======================================================================== */
+      function buildExecutiveHeadline(p, stats) {
+        if (p.id === 'oct') {
+          return 'Octubre cerró al 98,5 % del plan sin líneas rojas ni datos pendientes.';
+        }
+        if (p.id === 'last7') {
+          const activeRed = p.deviations.filter(d => d.severity === 'red' && !d.mutedUntil).length;
+          if (activeRed > 0) {
+            return 'La última semana cayó €6.100 bajo plan con CPA de VSL en €860 y ROAS en 3,00×.';
+          }
+          return 'La última semana acumuló €28.900 (−€6.100 vs plan) con alertas silenciadas.';
+        }
+        // nov18
+        const vslDev = p.deviations.find(d => d.id === 'dev-cpa-vsl');
+        const vslActive = vslDev && !vslDev.mutedUntil;
+        if (vslActive && stats.unpaidCobrosCount > 0) {
+          return 'Noviembre va €5.400 por detrás del plan y el CPA de VSL rompió la línea roja.';
+        }
+        if (vslActive && stats.unpaidCobrosCount === 0) {
+          return 'Cobros conciliados al 100 %; queda corregir el CPA de VSL (€742) y recuperar €5.400 al plan.';
+        }
+        return 'Noviembre va €5.400 bajo el plan esperado al día 18, con 9 de 16 controles en objetivo.';
+      }
+
+      function renderSynthesis(p, stats) {
+        document.getElementById('exec-context').textContent = p.contextLine;
+        document.getElementById('exec-headline').textContent = buildExecutiveHeadline(p, stats);
+
+        // Pace card
+        document.getElementById('pace-eyebrow').textContent = p.pace.eyebrow;
+        document.getElementById('pace-actual').textContent = eur(p.pace.actual);
+        document.getElementById('pace-target').textContent = 'de ' + eur(p.pace.goal);
+
+        const pacePill = document.getElementById('pace-status-pill');
+        pacePill.className = 'pill num pill-' + p.pace.status;
+        pacePill.textContent = p.pace.statusLabel;
+
+        const fill = document.getElementById('pace-fill');
+        fill.className = 'pace-fill status-' + p.pace.status;
+        fill.style.width = Math.min(100, p.pace.actualPct) + '%';
+
+        const marker = document.getElementById('pace-marker');
+        const markerPos = Math.min(99, p.pace.expectedPct);
+        marker.style.left = markerPos + '%';
+
+        const expLabel = document.getElementById('pace-expected-label');
+        expLabel.textContent = 'Esperado hoy: ' + pct(p.pace.expectedPct) + ' (' + eur(p.pace.expectedEur) + ')';
+        expLabel.style.left = Math.min(78, Math.max(22, markerPos)) + '%';
+
+        document.getElementById('pace-track-aria').setAttribute(
+          'aria-label',
+          'Conseguido ' + pct(p.pace.actualPct) + ' frente a ' + pct(p.pace.expectedPct) + ' esperado'
+        );
+        document.getElementById('pace-foot-left').textContent = p.pace.footLeft;
+        document.getElementById('pace-foot-right').textContent = p.pace.footRight;
+
+        // Health card
+        const hc = stats.healthCounts;
+        document.getElementById('health-score').innerHTML =
+          '<strong>' + hc.green + '</strong><span>de 16 números en objetivo</span>';
+
+        const healthBar = document.getElementById('health-bar');
+        healthBar.innerHTML = [
+          hc.green ? '<div class="health-seg-green" style="flex:' + hc.green + '" title="' + hc.green + ' en objetivo"></div>' : '',
+          hc.amber ? '<div class="health-seg-amber" style="flex:' + hc.amber + '" title="' + hc.amber + ' en atención"></div>' : '',
+          hc.red ? '<div class="health-seg-red" style="flex:' + hc.red + '" title="' + hc.red + ' en línea roja"></div>' : '',
+          hc.uneval ? '<div class="health-seg-neutral" style="flex:' + hc.uneval + '" title="' + hc.uneval + ' sin evaluar"></div>' : ''
+        ].join('');
+
+        document.getElementById('health-counts').innerHTML =
+          '<span class="dot-item"><span class="dot red"></span>' + hc.red + (hc.red === 1 ? ' línea roja' : ' líneas rojas') + '</span>' +
+          '<span class="dot-item"><span class="dot amber"></span>' + hc.amber + ' atención</span>' +
+          '<span class="dot-item"><span class="dot green"></span>' + hc.green + ' en objetivo</span>' +
+          '<span class="dot-item"><span class="dot neutral"></span>' + hc.uneval + ' sin evaluar</span>';
+
+        const toggleBtn = document.getElementById('toggle-controls-btn');
+        toggleBtn.setAttribute('aria-expanded', String(state.controlsOpen));
+        toggleBtn.textContent = state.controlsOpen ? 'Ocultar 16 controles ▴' : 'Ver los 16 controles ▾';
+        document.getElementById('plan-controls-panel').hidden = !state.controlsOpen;
+
+        if (state.controlsOpen) {
+          renderControlsTable(stats);
+        }
+      }
+
+      const STATUS_META = {
+        red: { label: 'Línea roja', cls: 'pill-red', order: 1 },
+        amber: { label: 'Atención', cls: 'pill-amber', order: 2 },
+        uneval: { label: 'Sin evaluar', cls: 'pill-neutral', order: 3 },
+        green: { label: 'En objetivo', cls: 'pill-green', order: 4 }
+      };
+
+      function renderControlsTable(stats) {
+        const hc = stats.healthCounts;
+        const filters = [
+          { key: 'all', label: 'Todos (' + stats.liveControls.length + ')' },
+          { key: 'red', label: 'Línea roja (' + hc.red + ')' },
+          { key: 'amber', label: 'Atención (' + hc.amber + ')' },
+          { key: 'green', label: 'En objetivo (' + hc.green + ')' },
+          { key: 'uneval', label: 'Sin evaluar (' + hc.uneval + ')' }
+        ];
+
+        document.getElementById('controls-filter-chips').innerHTML = filters.map(f =>
+          '<button type="button" class="chip" data-ctrl-filter="' + f.key + '" aria-pressed="' + (state.controlsFilter === f.key) + '">' + f.label + '</button>'
+        ).join('');
+
+        let rows = stats.liveControls.slice();
+        if (state.controlsFilter !== 'all') {
+          rows = rows.filter(r => r.status === state.controlsFilter);
+        }
+
+        const { key, dir } = state.controlsSort;
+        const mul = dir === 'asc' ? 1 : -1;
+        rows.sort((a, b) => {
+          if (key === 'statusOrder') {
+            return (STATUS_META[a.status].order - STATUS_META[b.status].order) * mul;
+          }
+          if (key === 'realSort') {
+            return (a.realSort - b.realSort) * mul;
+          }
+          return String(a[key]).localeCompare(String(b[key]), 'es') * mul;
+        });
+
+        // Update sort indicators
+        document.querySelectorAll('#controls-table .sort-btn').forEach(btn => {
+          const ind = btn.querySelector('.sort-ind');
+          if (btn.dataset.sort === key) {
+            ind.textContent = dir === 'asc' ? '↑' : '↓';
+            btn.closest('th').setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
+          } else {
+            ind.textContent = '';
+            btn.closest('th').removeAttribute('aria-sort');
+          }
+        });
+
+        const tbody = document.getElementById('controls-tbody');
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 18px; color: var(--text-tertiary);">No hay controles en este estado para el periodo seleccionado.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(r => {
+          const sm = STATUS_META[r.status];
+          const realHtml = r.status === 'uneval'
+            ? '<span class="missing-val">— <span style="font-size:12px; color:var(--text-tertiary);">(' + escapeHtml(r.note || 'sin dato') + ')</span></span>'
+            : '<strong class="num">' + escapeHtml(r.real) + '</strong>';
+          return '<tr>' +
+            '<td data-label="Número" style="font-weight:500;">' + escapeHtml(r.name) + '</td>' +
+            '<td data-label="Grupo" class="muted-cell">' + escapeHtml(r.group) + '</td>' +
+            '<td data-label="Real" class="align-right num">' + realHtml + '</td>' +
+            '<td data-label="Meta" class="align-right num muted-cell">' + escapeHtml(r.meta) + '</td>' +
+            '<td data-label="Rojo si" class="align-right num muted-cell">' + escapeHtml(r.redline) + '</td>' +
+            '<td data-label="Estado" class="align-right"><span class="pill ' + sm.cls + '">' + sm.label + '</span></td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      function renderDecisions(p, stats) {
+        const activeAll = p.deviations.filter(d => !d.mutedUntil);
+        const primary = activeAll.filter(d => !d.secondary);
+        const secondary = activeAll.filter(d => d.secondary);
+        const muted = p.deviations.filter(d => !!d.mutedUntil);
+        const totalAll = p.deviations.length + stats.liveUnevaluated.length;
+
+        document.getElementById('open-all-deviations-btn').textContent =
+          'Lista completa de desvíos (' + totalAll + ')';
+
+        const listEl = document.getElementById('decision-list');
+
+        if (p.id === 'oct' && primary.every(d => d.severity === 'green')) {
+          const itemsHtml = primary.map(d => renderDecisionRowHtml(d, stats)).join('');
+          listEl.innerHTML =
+            '<div class="calm-state">' +
+              '<div>' +
+                '<div class="calm-state-title">Sin líneas rojas ni colas pendientes</div>' +
+                '<div style="font-size:13px; color: var(--text-secondary);">Octubre cerró conciliado: 0 citas sin marcar, 0 cobros sin cargar y 13 de 16 controles en objetivo.</div>' +
+              '</div>' +
+              '<span class="pill pill-green">Operación al día</span>' +
+            '</div>' + itemsHtml;
+        } else if (!primary.length) {
+          listEl.innerHTML =
+            '<div class="calm-state">' +
+              '<div>' +
+                '<div class="calm-state-title">Sin desvíos críticos activos en vista principal</div>' +
+                '<div style="font-size:13px; color: var(--text-secondary);">Podés revisar o reactivar desvíos silenciados en la lista completa.</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-sm" data-open-deviations-tab="muted">Ver silenciados (' + muted.length + ')</button>' +
+            '</div>';
+        } else {
+          listEl.innerHTML = primary.map(d => renderDecisionRowHtml(d, stats)).join('');
+        }
+
+        // Footer showing secondary minor item, muted count, and unevaluated KPI
+        const footerParts = [];
+        secondary.forEach(s => {
+          footerParts.push(
+            '<button type="button" class="inline-link-btn" data-open-deviation="' + s.id + '">' +
+              '<span class="dot amber"></span>' +
+              '<span>Atención menor: <strong>' + escapeHtml(s.title) + '</strong> (' + escapeHtml(s.metric) + ')</span>' +
+            '</button>'
+          );
+        });
+        footerParts.push(
+          '<button type="button" class="inline-link-btn" data-open-deviations-tab="muted">' +
+            '<span>Silenciados: <strong class="num">' + muted.length + '</strong></span>' +
+          '</button>'
+        );
+        if (stats.liveUnevaluated.length > 0) {
+          footerParts.push(
+            '<button type="button" class="inline-link-btn" data-open-deviations-tab="uneval">' +
+              '<span class="dot neutral"></span>' +
+              '<span>Sin evaluar hoy: <strong>' + escapeHtml(stats.liveUnevaluated[0].title) + '</strong></span>' +
+            '</button>'
+          );
+        } else {
+          footerParts.push(
+            '<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 7px;">' +
+              '<span class="dot green"></span>Todos los KPIs evaluables hoy' +
+            '</span>'
+          );
+        }
+
+        document.getElementById('decisions-footer').innerHTML =
+          '<div class="footer-meta-links">' + footerParts.join('') + '</div>' +
+          '<button type="button" class="inline-link-btn" data-open-deviations-tab="active">Gestionar desvíos →</button>';
+      }
+
+      function renderDecisionRowHtml(d, stats) {
+        let metric = d.metric;
+        let summary = d.summary;
+        let sevClass = 'sev-' + d.severity;
+        let pillClass = 'pill-' + d.severity;
+        let badge = d.badge;
+        let actionBtn = '';
+
+        if (d.actionType === 'queue-citas') {
+          const count = stats.unmarkedCitasCount;
+          if (count === 0) {
+            metric = '0 citas';
+            summary = 'Todas las citas pasadas fueron marcadas en esta sesión. Conversión actualizada.';
+            sevClass = 'sev-resolved';
+            pillClass = 'pill-green';
+            badge = 'Al día';
+          } else {
+            metric = count + (count === 1 ? ' cita' : ' citas');
+            summary = stats.unmarkedPerfil + ' en Perfil y ' + stats.unmarkedVsl + ' en VSL sin asistencia ni cierre registrados. Distorsiona la tasa real de conversión.';
+          }
+          actionBtn = '<button type="button" class="btn btn-sm" data-open-queue="citas">' + (count === 0 ? 'Revisar cola' : escapeHtml(d.actionLabel)) + '</button>';
+        } else if (d.actionType === 'queue-cobros') {
+          const count = stats.unpaidCobrosCount;
+          if (count === 0) {
+            metric = '0 pendientes';
+            summary = 'Todos los cobros del periodo quedaron cargados. Cobrado y ROAS sobre cobrado están completos.';
+            sevClass = 'sev-resolved';
+            pillClass = 'pill-green';
+            badge = 'Completo';
+          } else {
+            metric = count + (count === 1 ? ' venta (' : ' ventas (') + eur(stats.unpaidTotal) + ')';
+            summary = 'Ventas cerradas sin registro de cobro. Mantiene Cobrado (' + pct(stats.cobradoPct) + ') y ROAS sobre cobrado como datos parciales.';
+          }
+          actionBtn = '<button type="button" class="btn btn-sm" data-open-queue="cobros">' + (count === 0 ? 'Ver cobros' : escapeHtml(d.actionLabel)) + '</button>';
+        } else {
+          const btnClass = d.severity === 'red' ? 'btn btn-sm btn-danger-subtle' : 'btn btn-sm';
+          actionBtn = '<button type="button" class="' + btnClass + '" data-open-deviation="' + d.id + '">' + escapeHtml(d.actionLabel) + '</button>';
+        }
+
+        return '<div class="decision-row ' + sevClass + '">' +
+          '<div class="decision-body">' +
+            '<div class="decision-top">' +
+              '<span class="pill ' + pillClass + '">' + escapeHtml(badge) + '</span>' +
+              '<span class="decision-title">' + escapeHtml(d.title) + '</span>' +
+              '<span class="decision-metric num">' + escapeHtml(metric) + '</span>' +
+            '</div>' +
+            '<div class="decision-desc">' + escapeHtml(summary) + '</div>' +
+          '</div>' +
+          '<div class="decision-actions">' + actionBtn + '</div>' +
+        '</div>';
+      }
+
+      function renderKPIs(p, stats) {
+        const k = p.kpis;
+        document.getElementById('kpis-sub').textContent =
+          'Periodo ' + p.label + ' comparado con ' + p.compareLabel + '.';
+
+        const marginPct = (k.resultadoBase / k.facturacion) * 100;
+        const cobradoPill = stats.isCobradoComplete
+          ? '<span class="pill pill-green">Completo · 0 sin cargar</span>'
+          : '<button type="button" class="pill pill-amber pill-btn" data-open-queue="cobros">Parcial · faltan ' + stats.unpaidCobrosCount + ' ventas</button>';
+
+        const resultadoPill = k.techCost === null
+          ? '<span class="pill pill-neutral">Parcial · falta Tech</span>'
+          : '<span class="pill pill-green">Completo · Tech ' + eur(k.techCost) + '</span>';
+
+        const agendasPill = stats.unmarkedCitasCount > 0
+          ? '<button type="button" class="pill pill-amber pill-btn" data-open-queue="citas">' + stats.unmarkedCitasCount + ' citas sin marcar</button>'
+          : '<span class="pill pill-green">0 citas sin marcar</span>';
+
+        const groups = [
+          {
+            title: 'Dinero',
+            question: '¿Cuánto entra y cuánto queda?',
+            items: [
+              {
+                label: 'Facturación',
+                badge: '<span class="pill pill-' + k.factStatus + '">' + (k.factStatus === 'green' ? 'En objetivo' : k.factStatus === 'red' ? 'Bajo plan' : 'Atención') + '</span>',
+                value: eur(k.facturacion),
+                delta: k.factDelta,
+                deltaCls: k.factDelta.startsWith('+') ? 'pos' : 'neg',
+                metaLeft: k.factMeta,
+                metaRight: ''
+              },
+              {
+                label: 'Cobrado',
+                badge: cobradoPill,
+                value: eur(stats.cobrado),
+                delta: pct(stats.cobradoPct) + ' cobrado',
+                deltaCls: stats.isCobradoComplete ? 'pos' : 'warn',
+                metaLeft: stats.isCobradoComplete ? 'Todos los cobros cargados' : 'Faltan ' + eur(stats.unpaidTotal) + ' por registrar',
+                metaRight: ''
+              },
+              {
+                label: 'Resultado operativo',
+                badge: resultadoPill,
+                value: eur(k.resultadoBase),
+                delta: 'Margen ' + pct(marginPct) + (k.techCost === null ? ' parcial' : ''),
+                deltaCls: k.techCost === null ? 'warn' : 'pos',
+                metaLeft: k.techCost === null ? 'Sin coste Tech cargado (no se asume 0 €)' : 'Incluye Ads, Payroll, Puntuales y Tech',
+                metaRight: ''
+              }
+            ]
+          },
+          {
+            title: 'Anuncios',
+            question: '¿Cuánto cuesta comprar demanda?',
+            items: [
+              {
+                label: 'Inversión',
+                badge: '<span class="pill pill-green">Dato completo</span>',
+                value: eur(k.inversion),
+                delta: k.inversionDelta,
+                deltaCls: 'warn',
+                metaLeft: usd(k.inversionUsd),
+                metaRight: 'Perfil + VSL'
+              },
+              {
+                label: 'ROAS sobre facturación',
+                badge: '<span class="pill pill-' + k.roasStatus + '">' + (k.roasStatus === 'red' ? 'Línea roja' : k.roasStatus === 'amber' ? 'Atención' : 'En objetivo') + '</span>',
+                value: mult(k.roas),
+                delta: stats.isCobradoComplete ? 'Cobrado: ' + mult(stats.cobrado / k.inversion) : 'Cobrado: — (sin evaluar)',
+                deltaCls: stats.isCobradoComplete ? 'pos' : '',
+                metaLeft: k.roasMeta,
+                metaRight: ''
+              },
+              {
+                label: 'CPA global',
+                badge: '<span class="pill pill-' + k.cpaStatus + '">' + (k.cpaStatus === 'red' ? 'Línea roja' : k.cpaStatus === 'amber' ? 'Atención' : 'En objetivo') + '</span>',
+                value: eur(k.cpa),
+                delta: k.cpaDelta,
+                deltaCls: k.cpaStatus === 'green' ? 'pos' : 'neg',
+                metaLeft: k.cpaMeta,
+                metaRight: ''
+              }
+            ]
+          },
+          {
+            title: 'Actividad',
+            question: '¿Cuánto cierra el embudo comercial?',
+            items: [
+              {
+                label: 'Ventas',
+                badge: '<span class="pill pill-' + k.ventasStatus + '">' + (k.ventasStatus === 'green' ? 'En objetivo' : 'Atención') + '</span>',
+                value: String(k.ventas),
+                delta: k.ventasDelta,
+                deltaCls: k.ventasDelta.startsWith('+') ? 'pos' : 'neg',
+                metaLeft: k.ventasMeta,
+                metaRight: ''
+              },
+              {
+                label: 'Ticket medio',
+                badge: '<span class="pill pill-' + k.ticketStatus + '">En objetivo</span>',
+                value: eur(k.ticket),
+                delta: k.ticketDelta,
+                deltaCls: 'pos',
+                metaLeft: k.ticketMeta,
+                metaRight: ''
+              },
+              {
+                label: 'Agendas',
+                badge: agendasPill,
+                value: String(k.agendas),
+                delta: k.agendasDelta,
+                deltaCls: k.agendasDelta.startsWith('+') ? 'pos' : 'neg',
+                metaLeft: 'Todos los canales del periodo',
+                metaRight: ''
+              }
+            ]
+          }
+        ];
+
+        document.getElementById('kpi-groups-grid').innerHTML = groups.map(g =>
+          '<article class="kpi-group-card">' +
+            '<div class="kpi-group-head">' +
+              '<span class="kpi-group-title">' + g.title + '</span>' +
+              '<span class="kpi-group-question">' + g.question + '</span>' +
+            '</div>' +
+            g.items.map(it =>
+              '<div class="kpi-item">' +
+                '<div class="kpi-row-top">' +
+                  '<span class="kpi-label">' + it.label + '</span>' +
+                  it.badge +
+                '</div>' +
+                '<div class="kpi-row-mid">' +
+                  '<span class="kpi-value num">' + it.value + '</span>' +
+                  '<span class="kpi-delta num ' + it.deltaCls + '">' + it.delta + '</span>' +
+                '</div>' +
+                '<div class="kpi-meta num">' +
+                  '<span>' + it.metaLeft + '</span>' +
+                  (it.metaRight ? '<span>' + it.metaRight + '</span>' : '') +
+                '</div>' +
+              '</div>'
+            ).join('') +
+          '</article>'
+        ).join('');
+      }
+
+      function renderFunnels(p) {
+        const f = p.funnels;
+        document.getElementById('funnels-subtitle').textContent = f.subtitle;
+
+        document.querySelectorAll('[data-funnel-view]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.funnelView === state.funnelView));
+        });
+
+        const container = document.getElementById('funnels-content');
+        if (state.funnelView === 'summary') {
+          container.innerHTML =
+            '<div class="funnel-cards">' +
+              '<div class="funnel-box">' +
+                '<div class="funnel-box-head">' +
+                  '<span class="funnel-name"><span class="funnel-swatch" style="background:var(--series-perfil);"></span>Perfil</span>' +
+                  '<span class="pill pill-' + f.perfil.roasStatus + ' num">' + pct(f.perfil.share) + '</span>' +
+                '</div>' +
+                '<div class="funnel-rev num">' + eur(f.perfil.facturacion) + '</div>' +
+                '<div class="funnel-share-track"><div class="funnel-share-fill" style="width:' + f.perfil.share + '%; background:var(--series-perfil);"></div></div>' +
+                '<div class="funnel-kv-grid num">' +
+                  '<div class="funnel-kv"><span class="funnel-k">ROAS</span><span class="funnel-v ' + f.perfil.roasStatus + '">' + mult(f.perfil.roas) + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">CPA</span><span class="funnel-v ' + f.perfil.cpaStatus + '">' + eur(f.perfil.cpa) + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">Inversión</span><span class="funnel-v">' + eur(f.perfil.inversion) + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">Resultado</span><span class="funnel-v">' + eur(f.perfil.resultado) + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">Ventas</span><span class="funnel-v">' + f.perfil.ventas + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">Agendas</span><span class="funnel-v">' + f.perfil.agendas + '</span></div>' +
+                '</div>' +
+                '<div class="funnel-ig-note num">' + escapeHtml(f.perfil.igNote) + '</div>' +
+              '</div>' +
+
+              '<div class="funnel-box' + (f.vsl.cpaStatus === 'red' ? ' has-alert' : '') + '">' +
+                '<div class="funnel-box-head">' +
+                  '<span class="funnel-name"><span class="funnel-swatch" style="background:var(--series-vsl);"></span>VSL</span>' +
+                  '<span class="pill pill-' + f.vsl.cpaStatus + ' num">' + (f.vsl.cpaStatus === 'red' ? 'CPA línea roja' : pct(f.vsl.share)) + '</span>' +
+                '</div>' +
+                '<div class="funnel-rev num">' + eur(f.vsl.facturacion) + '</div>' +
+                '<div class="funnel-share-track"><div class="funnel-share-fill" style="width:' + f.vsl.share + '%; background:var(--series-vsl);"></div></div>' +
+                '<div class="funnel-kv-grid num">' +
+                  '<div class="funnel-kv"><span class="funnel-k">ROAS</span><span class="funnel-v ' + f.vsl.roasStatus + '">' + mult(f.vsl.roas) + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">CPA</span><span class="funnel-v ' + f.vsl.cpaStatus + '">' + eur(f.vsl.cpa) + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">Inversión</span><span class="funnel-v">' + eur(f.vsl.inversion) + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">Resultado</span><span class="funnel-v">' + eur(f.vsl.resultado) + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">Ventas</span><span class="funnel-v">' + f.vsl.ventas + '</span></div>' +
+                  '<div class="funnel-kv"><span class="funnel-k">Agendas</span><span class="funnel-v">' + f.vsl.agendas + '</span></div>' +
+                '</div>' +
+                '<div class="funnel-ig-note num">' + escapeHtml(f.vsl.note) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="unattributed-strip num" style="margin-top:12px;">' +
+              '<span><strong>Sin embudo / sin rastro:</strong> ' + escapeHtml(f.unattributed.note) + '</span>' +
+            '</div>';
+        } else {
+          // Table detail view
+          const rows = [
+            ['Facturación', eur(f.perfil.facturacion) + ' (' + pct(f.perfil.share) + ')', eur(f.vsl.facturacion) + ' (' + pct(f.vsl.share) + ')', eur(f.unattributed.facturacion)],
+            ['Inversión', eur(f.perfil.inversion), eur(f.vsl.inversion), '—'],
+            ['Resultado embudo', eur(f.perfil.resultado), eur(f.vsl.resultado), '—'],
+            ['ROAS', '<strong style="color:var(--' + f.perfil.roasStatus + '-text);">' + mult(f.perfil.roas) + '</strong>', '<strong style="color:var(--' + f.vsl.roasStatus + '-text);">' + mult(f.vsl.roas) + '</strong>', '—'],
+            ['CPA', '<strong style="color:var(--' + f.perfil.cpaStatus + '-text);">' + eur(f.perfil.cpa) + '</strong>', '<strong style="color:var(--' + f.vsl.cpaStatus + '-text);">' + eur(f.vsl.cpa) + '</strong>', '—'],
+            ['Ventas', String(f.perfil.ventas), String(f.vsl.ventas), String(f.unattributed.ventas)],
+            ['Agendas', String(f.perfil.agendas), String(f.vsl.agendas), String(f.unattributed.agendas)]
+          ];
+          container.innerHTML =
+            '<div class="table-wrap">' +
+              '<table class="data-table responsive-stack-table">' +
+                '<thead><tr>' +
+                  '<th>Métrica</th>' +
+                  '<th class="align-right">Perfil</th>' +
+                  '<th class="align-right">VSL</th>' +
+                  '<th class="align-right">Sin embudo</th>' +
+                '</tr></thead>' +
+                '<tbody>' +
+                  rows.map(r =>
+                    '<tr>' +
+                      '<td data-label="Métrica" style="font-weight:500;">' + r[0] + '</td>' +
+                      '<td data-label="Perfil" class="align-right num">' + r[1] + '</td>' +
+                      '<td data-label="VSL" class="align-right num">' + r[2] + '</td>' +
+                      '<td data-label="Sin embudo" class="align-right num muted-cell">' + r[3] + '</td>' +
+                    '</tr>'
+                  ).join('') +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+            '<div class="funnel-ig-note num" style="margin-top:12px;">' + escapeHtml(f.perfil.igNote) + '</div>';
+        }
+      }
+
+      /* ========================================================================
+         Interactive Responsive SVG Evolution Chart (1:1 CSS Pixel Coordinates)
+         ======================================================================== */
+      function renderEvolution(p) {
+        const evo = p.evolution;
+        const s = evo.series[state.series];
+
+        document.getElementById('evolution-subtitle').textContent = evo.subtitle;
+        document.querySelectorAll('[data-series]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.series === state.series));
+        });
+
+        document.getElementById('chart-legend').innerHTML =
+          '<span><span class="legend-line solid"></span>' + escapeHtml(p.label) + '</span>' +
+          '<span><span class="legend-line dashed"></span>' + escapeHtml(p.compareLabel) + '</span>';
+
+        const curSum = s.current.reduce((a, b) => a + b, 0);
+        const cmpSum = s.compare.reduce((a, b) => a + b, 0);
+        const diffPct = cmpSum > 0 ? ((curSum - cmpSum) / cmpSum) * 100 : 0;
+        const fmtSeries = v => s.unit === 'eur' ? eur(v) : fmtInt.format(v);
+
+        document.getElementById('chart-series-total').innerHTML =
+          'Total: <strong style="color:var(--text-primary);">' + fmtSeries(curSum) + '</strong> (' +
+          (diffPct >= 0 ? '+' : '−') + fmtDec1.format(Math.abs(diffPct)) + ' %)';
+
+        // Event pills below chart
+        document.getElementById('chart-events-row').innerHTML = evo.events.map((ev, i) =>
+          '<span class="event-tag"><span class="event-num">' + (i + 1) + '</span>' + escapeHtml(ev.label) + '</span>'
+        ).join('');
+
+        drawEvolutionSvg(p);
+        updateChartReadout(p);
+      }
+
+      function drawEvolutionSvg(p) {
+        const svg = document.getElementById('evolution-svg');
+        const stage = document.getElementById('chart-stage');
+        const evo = p.evolution;
+        const s = evo.series[state.series];
+
+        const width = Math.max(280, Math.round(stage.clientWidth || 560));
+        const height = 256;
+        const isNarrow = width < 420;
+        const padL = s.unit === 'eur' ? (isNarrow ? 54 : 62) : 34;
+        const padR = 14;
+        const padT = 30;
+        const padB = 30;
+        const plotW = Math.max(120, width - padL - padR);
+        const plotH = height - padT - padB;
+
+        const allVals = s.current.concat(s.compare);
+        const maxVal = Math.max(...allVals);
+        const yTicks = 4;
+        let niceMax;
+        if (s.unit === 'eur') {
+          const stepBase = maxVal > 4000 ? 2000 : maxVal > 1600 ? 500 : 400;
+          niceMax = Math.ceil((maxVal * 1.12) / stepBase) * stepBase;
+        } else {
+          const stepBase = maxVal > 12 ? 4 : 1;
+          niceMax = Math.max(4, Math.ceil((maxVal * 1.15) / stepBase) * stepBase);
+        }
+
+        const n = s.current.length;
+        const xFor = i => padL + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+        const yFor = v => padT + plotH - (v / (niceMax || 1)) * plotH;
+
+        const fmtAxisY = v => {
+          if (s.unit === 'eur') {
+            if (v >= 1000) return '€' + (v % 1000 === 0 ? (v / 1000) + 'k' : fmtDec1.format(v / 1000) + 'k');
+            return '€' + Math.round(v);
+          }
+          return String(Math.round(v));
+        };
+
+        let out = '';
+
+        // Horizontal gridlines + Y labels (strict 12px)
+        for (let t = 0; t <= yTicks; t++) {
+          const val = (niceMax / yTicks) * t;
+          const y = yFor(val);
+          out += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (width - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--border-subtle)" stroke-width="1" />';
+          out += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" fill="var(--text-tertiary)" font-size="12" class="num">' + fmtAxisY(val) + '</text>';
+        }
+
+        // Business events vertical guides + numbered markers
+        evo.events.forEach((ev, idx) => {
+          const ex = xFor(ev.idx);
+          out += '<line x1="' + ex.toFixed(1) + '" y1="' + (padT - 5) + '" x2="' + ex.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--amber-border)" stroke-width="1.2" stroke-dasharray="3 3" />';
+          out += '<circle cx="' + ex.toFixed(1) + '" cy="' + (padT - 14) + '" r="10" fill="var(--text-primary)" />';
+          out += '<text x="' + ex.toFixed(1) + '" y="' + (padT - 10) + '" text-anchor="middle" fill="var(--bg-canvas)" font-size="12" font-weight="700">' + (idx + 1) + '</text>';
+        });
+
+        // Comparison dashed polyline
+        const cmpPoints = s.compare.map((v, i) => xFor(i).toFixed(1) + ',' + yFor(v).toFixed(1)).join(' ');
+        out += '<polyline fill="none" stroke="var(--series-compare)" stroke-width="1.75" stroke-dasharray="4 4" points="' + cmpPoints + '" />';
+
+        // Current area fill + solid line
+        const curCoords = s.current.map((v, i) => [xFor(i), yFor(v)]);
+        const curPoints = curCoords.map(c => c[0].toFixed(1) + ',' + c[1].toFixed(1)).join(' ');
+        const areaPath = 'M ' + curCoords[0][0].toFixed(1) + ',' + (padT + plotH).toFixed(1) +
+          ' L ' + curCoords.map(c => c[0].toFixed(1) + ',' + c[1].toFixed(1)).join(' L ') +
+          ' L ' + curCoords[curCoords.length - 1][0].toFixed(1) + ',' + (padT + plotH).toFixed(1) + ' Z';
+
+        out += '<path d="' + areaPath + '" fill="var(--series-primary-fill)" />';
+        out += '<polyline fill="none" stroke="var(--series-primary)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" points="' + curPoints + '" />';
+
+        // X-axis ticks (spaced cleanly so labels never overlap on 390px)
+        const maxTicks = isNarrow ? 4 : (n > 20 ? 7 : 6);
+        const step = Math.max(1, Math.ceil((n - 1) / (maxTicks - 1)));
+        for (let i = 0; i < n; i += step) {
+          const tx = xFor(i);
+          const anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+          out += '<text x="' + tx.toFixed(1) + '" y="' + (height - 8) + '" text-anchor="' + anchor + '" fill="var(--text-tertiary)" font-size="12" class="num">' + escapeHtml(evo.labels[i]) + '</text>';
+        }
+        // Always include last label if far enough from previous tick
+        const lastDrawn = Math.floor((n - 1) / step) * step;
+        if (lastDrawn !== n - 1 && (xFor(n - 1) - xFor(lastDrawn)) > 48) {
+          out += '<text x="' + xFor(n - 1).toFixed(1) + '" y="' + (height - 8) + '" text-anchor="end" fill="var(--text-tertiary)" font-size="12" class="num">' + escapeHtml(evo.labels[n - 1]) + '</text>';
+        }
+
+        // Hovered / focused point indicator
+        const hi = state.hoveredDayIdx !== null && state.hoveredDayIdx < n ? state.hoveredDayIdx : n - 1;
+        const hx = xFor(hi);
+        const hyCur = yFor(s.current[hi]);
+        const hyCmp = yFor(s.compare[hi]);
+
+        out += '<line x1="' + hx.toFixed(1) + '" y1="' + padT + '" x2="' + hx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="var(--border-strong)" stroke-width="1" />';
+        out += '<circle cx="' + hx.toFixed(1) + '" cy="' + hyCmp.toFixed(1) + '" r="3.5" fill="var(--bg-surface)" stroke="var(--series-compare)" stroke-width="2" />';
+        out += '<circle cx="' + hx.toFixed(1) + '" cy="' + hyCur.toFixed(1) + '" r="4.5" fill="var(--series-primary)" stroke="var(--bg-surface)" stroke-width="2" />';
+
+        // Invisible hit zones for smooth scrubbing & click
+        const sliceW = plotW / Math.max(1, n - 1);
+        for (let i = 0; i < n; i++) {
+          const rx = Math.max(padL, xFor(i) - sliceW / 2);
+          const rw = Math.min(width - padR - rx, i === 0 || i === n - 1 ? sliceW / 2 + 6 : sliceW);
+          out += '<rect x="' + rx.toFixed(1) + '" y="' + padT + '" width="' + Math.max(8, rw).toFixed(1) + '" height="' + plotH + '" fill="transparent" data-day-idx="' + i + '" style="cursor:crosshair;" />';
+        }
+
+        svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+        svg.innerHTML = out;
+      }
+
+      function updateChartReadout(p) {
+        const evo = p.evolution;
+        const s = evo.series[state.series];
+        const idx = state.hoveredDayIdx !== null && state.hoveredDayIdx < s.current.length
+          ? state.hoveredDayIdx
+          : s.current.length - 1;
+
+        const fmtSeries = v => s.unit === 'eur' ? eur(v) : fmtInt.format(v);
+        const cur = s.current[idx];
+        const cmp = s.compare[idx];
+        const diff = cur - cmp;
+        const diffStr = s.unit === 'eur'
+          ? (diff >= 0 ? '+' + eur(diff) : eur(diff))
+          : (diff >= 0 ? '+' + diff : '−' + Math.abs(diff));
+
+        const evMatch = evo.events.find(e => e.idx === idx);
+        const evHtml = evMatch
+          ? '<span style="color:var(--amber-text); font-weight:600;">· ' + escapeHtml(evMatch.label) + '</span>'
+          : '';
+
+        document.getElementById('chart-readout').innerHTML =
+          '<span><strong style="color:var(--text-primary);">' + escapeHtml(evo.labels[idx]) + ':</strong> ' +
+            fmtSeries(cur) + ' <span style="color:var(--text-tertiary);">vs ' + escapeHtml(evo.compareLabels[idx]) + ' (' + fmtSeries(cmp) + ')</span> ' + evHtml +
+          '</span>' +
+          '<strong style="color:' + (diff >= 0 ? 'var(--green-text)' : 'var(--red-text)') + ';">' + diffStr + '</strong>';
+      }
+
+      function renderAgendas(p, stats) {
+        const ag = p.agendas;
+        document.getElementById('agendas-subtitle').textContent =
+          ag.total + ' agendas totales en ' + p.label + ' por canal de entrada.';
+
+        const unmarkedBtn = document.getElementById('agendas-unmarked-btn');
+        if (stats.unmarkedCitasCount > 0) {
+          unmarkedBtn.className = 'pill pill-amber pill-btn num';
+          unmarkedBtn.textContent = stats.unmarkedCitasCount + ' citas sin marcar →';
+        } else {
+          unmarkedBtn.className = 'pill pill-green pill-btn num';
+          unmarkedBtn.textContent = '0 citas sin marcar';
+        }
+
+        const maxOrigin = Math.max(...ag.origins.map(o => o.count));
+        document.getElementById('agendas-origin-list').innerHTML = ag.origins.map(o => {
+          const share = (o.count / ag.total) * 100;
+          const barW = (o.count / maxOrigin) * 100;
+          return '<div class="origin-row">' +
+            '<div class="origin-meta">' +
+              '<span class="origin-name">' + escapeHtml(o.name) + '</span>' +
+              '<span class="origin-val num"><strong>' + o.count + '</strong>(' + pct(share) + ')</span>' +
+            '</div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + barW.toFixed(1) + '%; background:' + o.color + ';"></div></div>' +
+          '</div>';
+        }).join('');
+
+        // Creator breakdown disclosure
+        const toggleBtn = document.getElementById('creator-toggle-btn');
+        const body = document.getElementById('creator-breakdown-body');
+        toggleBtn.setAttribute('aria-expanded', String(state.creatorOpen));
+        document.getElementById('creator-toggle-hint').textContent = state.creatorOpen ? 'Ocultar desglose ▴' : 'Mostrar desglose ▾';
+        body.hidden = !state.creatorOpen;
+        body.style.display = state.creatorOpen ? 'flex' : 'none';
+
+        document.getElementById('creator-stacked-bar').innerHTML = ag.creators.map(c =>
+          '<div style="flex:' + c.count + '; background:' + c.color + ';" title="' + escapeHtml(c.name) + ': ' + c.count + '"></div>'
+        ).join('');
+
+        document.getElementById('creator-list').innerHTML = ag.creators.map(c =>
+          '<div class="creator-cell">' +
+            '<span style="font-size:12px; color:var(--text-tertiary);">' + escapeHtml(c.name) + '</span>' +
+            '<strong style="font-size:15px;">' + c.count + ' <span style="font-size:12px; font-weight:500; color:var(--text-secondary);">(' + pct((c.count / ag.total) * 100) + ')</span></strong>' +
+          '</div>'
+        ).join('');
+      }
+
+      function renderMoney(p, stats) {
+        const m = p.money;
+        const isPartialTech = m.tech === null;
+        const resultVal = m.facturacion - m.ads - m.payroll - m.puntuales - (m.tech || 0);
+        const resultMargin = (resultVal / m.facturacion) * 100;
+
+        document.getElementById('money-subtitle').textContent =
+          isPartialTech
+            ? 'Cascada con coste Tech pendiente de carga (marcado como sin dato, nunca €0).'
+            : 'Cascada completa con todos los gastos directos y Tech conciliados.';
+
+        const moneyPill = document.getElementById('money-status-pill');
+        if (isPartialTech) {
+          moneyPill.className = 'pill pill-neutral';
+          moneyPill.textContent = 'Parcial · falta Tech';
+        } else {
+          moneyPill.className = 'pill pill-green';
+          moneyPill.textContent = 'Completo';
+        }
+
+        // True proportional horizontal waterfall positions
+        const base = m.facturacion || 1;
+        let running = base;
+
+        function wfStep(label, amount, kind, note) {
+          if (kind === 'rev') {
+            return '<div class="wf-row">' +
+              '<span class="wf-label" style="color:var(--text-primary); font-weight:600;">' + label + '</span>' +
+              '<div class="wf-track"><div class="wf-bar rev" style="left:0%; width:100%;"></div></div>' +
+              '<span class="wf-amount">' + eur(amount) + '</span>' +
+            '</div>';
+          }
+          if (kind === 'missing') {
+            return '<div class="wf-row" title="' + escapeHtml(note) + '">' +
+              '<span class="wf-label" style="color:var(--amber-text);">− ' + label + '</span>' +
+              '<div class="wf-track" style="background:transparent;">' +
+                '<div class="wf-bar missing"><span class="wf-missing-note">Sin cargar (no es €0)</span></div>' +
+              '</div>' +
+              '<span class="wf-amount missing">—</span>' +
+            '</div>';
+          }
+          if (kind === 'cost') {
+            const nextRunning = Math.max(0, running - amount);
+            const leftPct = (nextRunning / base) * 100;
+            const widthPct = Math.max(1.2, (amount / base) * 100);
+            running = nextRunning;
+            return '<div class="wf-row">' +
+              '<span class="wf-label">− ' + label + '</span>' +
+              '<div class="wf-track"><div class="wf-bar cost" style="left:' + leftPct.toFixed(1) + '%; width:' + widthPct.toFixed(1) + '%;"></div></div>' +
+              '<span class="wf-amount cost">−' + eur(amount) + '</span>' +
+            '</div>';
+          }
+          // result
+          const resW = Math.max(2, (amount / base) * 100);
+          return '<div class="wf-row wf-total">' +
+            '<span class="wf-label">' + label + '</span>' +
+            '<div class="wf-track"><div class="wf-bar result" style="left:0%; width:' + resW.toFixed(1) + '%;"></div></div>' +
+            '<span class="wf-amount">' + eur(amount) + '</span>' +
+          '</div>';
+        }
+
+        const wfHtml = [
+          wfStep('Facturación', m.facturacion, 'rev'),
+          wfStep('Ads', m.ads, 'cost'),
+          wfStep('Payroll', m.payroll, 'cost'),
+          wfStep('Puntuales', m.puntuales, 'cost'),
+          isPartialTech
+            ? wfStep('Tech', null, 'missing', m.techNote)
+            : wfStep('Tech', m.tech, 'cost'),
+          wfStep(isPartialTech ? 'Resultado parcial' : 'Resultado', resultVal, 'result')
+        ].join('') +
+        '<div style="font-size:12px; color:var(--text-tertiary); display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px;">' +
+          '<span>Margen ' + (isPartialTech ? 'parcial (antes de Tech)' : 'operativo neto') + ': <strong style="color:var(--text-primary);">' + pct(resultMargin) + '</strong></span>' +
+          (isPartialTech ? '<span style="color:var(--amber-text);">Tech sin cargar · pendiente factura mensual</span>' : '<span>Todos los costes cargados</span>') +
+        '</div>';
+
+        document.getElementById('waterfall-list').innerHTML = wfHtml;
+
+        // Receivables block
+        document.getElementById('pending-total-val').textContent = eur(stats.pendingTotal);
+        const openCobrosBtn = document.getElementById('money-open-cobros-btn');
+
+        if (m.deferredReceivables) {
+          document.getElementById('pending-sub').textContent = m.pendingNote;
+          openCobrosBtn.textContent = '0 cobros sin cargar';
+          openCobrosBtn.disabled = true;
+          openCobrosBtn.style.opacity = '0.6';
+          openCobrosBtn.style.cursor = 'default';
+        } else {
+          openCobrosBtn.disabled = false;
+          openCobrosBtn.style.opacity = '';
+          openCobrosBtn.style.cursor = '';
+          document.getElementById('pending-sub').textContent =
+            stats.unpaidCobrosCount > 0
+              ? stats.unpaidCobrosCount + (stats.unpaidCobrosCount === 1 ? ' venta sin cobro cargado' : ' ventas sin cobro cargado')
+              : 'Todos los cobros del periodo quedaron registrados';
+          openCobrosBtn.textContent =
+            stats.unpaidCobrosCount > 0
+              ? 'Registrar cobros (' + stats.unpaidCobrosCount + ')'
+              : 'Ver cobros registrados';
+        }
+
+        document.getElementById('aging-grid').innerHTML = [
+          ['0–30 días', stats.buckets['0-30']],
+          ['30–60 días', stats.buckets['30-60']],
+          ['+60 días', stats.buckets['60+']]
+        ].map(b =>
+          '<div class="aging-box">' +
+            '<span class="aging-label">' + b[0] + '</span>' +
+            '<span class="aging-val">' + eur(b[1]) + '</span>' +
+          '</div>'
+        ).join('');
+
+        const clientsEl = document.getElementById('pending-clients-list');
+        if (!stats.clientsList.length) {
+          clientsEl.innerHTML = '<div class="client-row" style="color:var(--green-text);"><span>Sin saldos pendientes por cargar</span><strong>€0</strong></div>';
+        } else {
+          clientsEl.innerHTML = stats.clientsList.map(c =>
+            '<div class="client-row">' +
+              '<span>' + escapeHtml(c.name) + '</span>' +
+              '<strong>' + eur(c.amount) + '</strong>' +
+            '</div>'
+          ).join('');
+        }
+      }
+
+      /* ========================================================================
+         Slide-Over Drawer Rendering & Focus Management
+         ======================================================================== */
+      function selectorForTrigger(el) {
+        if (!el) return null;
+        if (el.id) return '#' + el.id;
+        if (el.dataset && el.dataset.openDeviation) return '[data-open-deviation="' + el.dataset.openDeviation + '"]';
+        if (el.dataset && el.dataset.openQueue) return '[data-open-queue="' + el.dataset.openQueue + '"]';
+        if (el.dataset && el.dataset.openDeviationsTab) return '[data-open-deviations-tab="' + el.dataset.openDeviationsTab + '"]';
+        return null;
+      }
+
+      function openDrawer(type, opts = {}, triggerEl = null) {
+        const wasOpen = state.drawer.open;
+        state.drawer.open = true;
+        state.drawer.type = type;
+        if (opts.deviationId !== undefined) state.drawer.deviationId = opts.deviationId;
+        if (opts.deviationsTab !== undefined) state.drawer.deviationsTab = opts.deviationsTab;
+        if (!wasOpen && triggerEl) {
+          state.drawer.triggerEl = triggerEl;
+          state.drawer.triggerSelector = selectorForTrigger(triggerEl);
+        }
+
+        renderDrawer();
+
+        const backdrop = document.getElementById('drawer-backdrop');
+        const drawer = document.getElementById('drawer');
+        backdrop.classList.add('open');
+        backdrop.setAttribute('aria-hidden', 'false');
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        if (!wasOpen) {
+          setTimeout(() => {
+            document.getElementById('drawer-close-btn').focus();
+          }, 40);
+        }
+      }
+
+      function closeDrawer() {
+        if (!state.drawer.open) return;
+        state.drawer.open = false;
+        const backdrop = document.getElementById('drawer-backdrop');
+        const drawer = document.getElementById('drawer');
+        backdrop.classList.remove('open');
+        backdrop.setAttribute('aria-hidden', 'true');
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+
+        const trig = state.drawer.triggerEl;
+        const sel = state.drawer.triggerSelector;
+        state.drawer.triggerEl = null;
+        state.drawer.triggerSelector = null;
+
+        if (trig && document.body.contains(trig)) {
+          trig.focus();
+        } else if (sel) {
+          const fresh = document.querySelector(sel);
+          if (fresh) {
+            fresh.focus();
+          } else {
+            const fallback = document.getElementById('open-all-deviations-btn');
+            if (fallback) fallback.focus();
+          }
+        }
+      }
+
+      function renderDrawer() {
+        if (!state.drawer.open) return;
+        const p = getPeriodData();
+        const stats = computeLiveStats(p);
+        const titleEl = document.getElementById('drawer-title');
+        const subEl = document.getElementById('drawer-subtitle');
+        const bodyEl = document.getElementById('drawer-body');
+
+        if (state.drawer.type === 'deviation') {
+          const d = p.deviations.find(item => item.id === state.drawer.deviationId);
+          if (!d) {
+            state.drawer.type = 'deviations-all';
+            renderDrawer();
+            return;
+          }
+          titleEl.textContent = d.title + ' · ' + d.metric;
+          subEl.textContent = d.detail ? d.detail.funnel : p.label;
+
+          const pillCls = d.mutedUntil ? 'pill-neutral' : 'pill-' + d.severity;
+          const pillLabel = d.mutedUntil ? 'Silenciado hasta ' + d.mutedUntil : d.badge;
+
+          bodyEl.innerHTML =
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+              '<span class="pill ' + pillCls + '">' + escapeHtml(pillLabel) + '</span>' +
+              '<button type="button" class="btn btn-sm btn-ghost" data-drawer-switch="deviations-all">← Ver todos los desvíos</button>' +
+            '</div>' +
+            (d.detail ? (
+              '<div class="detail-box">' +
+                '<div class="detail-grid num">' +
+                  '<div class="detail-stat"><span>Valor actual</span><strong>' + escapeHtml(d.detail.real) + '</strong></div>' +
+                  '<div class="detail-stat"><span>Meta del plan</span><strong>' + escapeHtml(d.detail.meta) + '</strong></div>' +
+                  '<div class="detail-stat"><span>Línea roja</span><strong style="color:var(--red-text);">' + escapeHtml(d.detail.redline) + '</strong></div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="detail-box">' +
+                '<div class="eyebrow">Qué está pasando</div>' +
+                '<div style="font-size:14px; color:var(--text-primary); line-height:1.5;">' + escapeHtml(d.detail.cause) + '</div>' +
+                '<div style="font-size:13px; color:var(--text-secondary);"><strong>Impacto:</strong> ' + escapeHtml(d.detail.impact) + '</div>' +
+              '</div>' +
+              '<div class="detail-box">' +
+                '<div class="eyebrow">Siguiente paso recomendado</div>' +
+                '<div style="font-size:14px; color:var(--text-primary); line-height:1.5;">' + escapeHtml(d.detail.recommendation) + '</div>' +
+              '</div>'
+            ) : '<div class="detail-box"><p style="margin:0;">' + escapeHtml(d.summary) + '</p></div>') +
+            '<div class="detail-box">' +
+              '<div class="eyebrow">Gestión del aviso</div>' +
+              (d.mutedUntil
+                ? '<div style="font-size:13px; color:var(--text-secondary);">Este desvío está silenciado hasta el <strong>' + escapeHtml(d.mutedUntil) + '</strong>. No aparecerá en la bandeja prioritaria hasta esa fecha salvo que lo reactives.</div>' +
+                  '<div><button type="button" class="btn btn-primary" data-unmute-dev="' + d.id + '">Reactivar aviso ahora</button></div>'
+                : '<div style="font-size:13px; color:var(--text-secondary);">Si ya tomaste acción o el desvío es esperado durante un test, podés silenciarlo temporalmente y reactivarlo cuando quieras.</div>' +
+                  '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+                    '<button type="button" class="btn" data-mute-dev="' + d.id + '" data-mute-days="7">Silenciar 7 días</button>' +
+                    '<button type="button" class="btn" data-mute-dev="' + d.id + '" data-mute-days="30">Silenciar 30 días</button>' +
+                  '</div>'
+              ) +
+            '</div>';
+          return;
+        }
+
+        if (state.drawer.type === 'deviations-all') {
+          const active = p.deviations.filter(d => !d.mutedUntil);
+          const muted = p.deviations.filter(d => !!d.mutedUntil);
+          const uneval = stats.liveUnevaluated;
+
+          titleEl.textContent = 'Lista completa de desvíos';
+          subEl.textContent = p.label + ' · Activos, silenciados y KPIs sin evaluar hoy';
+
+          const tab = state.drawer.deviationsTab;
+          const tabsHtml =
+            '<div class="filter-chips" role="tablist">' +
+              '<button type="button" class="chip" data-dev-tab="active" aria-pressed="' + (tab === 'active') + '">Activos (' + active.length + ')</button>' +
+              '<button type="button" class="chip" data-dev-tab="muted" aria-pressed="' + (tab === 'muted') + '">Silenciados (' + muted.length + ')</button>' +
+              '<button type="button" class="chip" data-dev-tab="uneval" aria-pressed="' + (tab === 'uneval') + '">Sin evaluar (' + uneval.length + ')</button>' +
+            '</div>';
+
+          let contentHtml = '';
+          if (tab === 'active') {
+            if (!active.length) {
+              contentHtml = '<div class="detail-box" style="color:var(--text-secondary);">No quedan desvíos activos en este periodo.</div>';
+            } else {
+              contentHtml = active.map(d =>
+                '<div class="queue-item">' +
+                  '<div class="queue-item-top">' +
+                    '<div>' +
+                      '<span class="pill pill-' + d.severity + '" style="margin-bottom:6px;">' + escapeHtml(d.badge) + '</span>' +
+                      '<div style="font-weight:600; font-size:15px;">' + escapeHtml(d.title) + ' · <span class="num">' + escapeHtml(d.metric) + '</span></div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="font-size:13px; color:var(--text-secondary);">' + escapeHtml(d.summary) + '</div>' +
+                  '<div class="queue-item-actions">' +
+                    (d.actionType === 'queue-citas'
+                      ? '<button type="button" class="btn btn-sm" data-open-queue="citas">Abrir cola de citas</button>'
+                      : d.actionType === 'queue-cobros'
+                        ? '<button type="button" class="btn btn-sm" data-open-queue="cobros">Abrir cola de cobros</button>'
+                        : '<button type="button" class="btn btn-sm" data-open-deviation="' + d.id + '">Ver detalle</button>' +
+                          '<button type="button" class="btn btn-sm btn-ghost" data-mute-dev="' + d.id + '" data-mute-days="7">Silenciar 7 d</button>'
+                    ) +
+                  '</div>' +
+                '</div>'
+              ).join('');
+            }
+          } else if (tab === 'muted') {
+            if (!muted.length) {
+              contentHtml = '<div class="detail-box" style="color:var(--text-secondary);">No hay desvíos silenciados en este periodo.</div>';
+            } else {
+              contentHtml = muted.map(d =>
+                '<div class="queue-item">' +
+                  '<div class="queue-item-top">' +
+                    '<div>' +
+                      '<span class="pill pill-neutral" style="margin-bottom:6px;">Silenciado hasta ' + escapeHtml(d.mutedUntil) + '</span>' +
+                      '<div style="font-weight:600; font-size:15px;">' + escapeHtml(d.title) + ' · <span class="num">' + escapeHtml(d.metric) + '</span></div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="font-size:13px; color:var(--text-secondary);">' + escapeHtml(d.summary) + '</div>' +
+                  '<div class="queue-item-actions">' +
+                    '<button type="button" class="btn btn-sm btn-primary" data-unmute-dev="' + d.id + '">Reactivar</button>' +
+                    '<button type="button" class="btn btn-sm btn-ghost" data-open-deviation="' + d.id + '">Ver detalle</button>' +
+                  '</div>' +
+                '</div>'
+              ).join('');
+            }
+          } else {
+            if (!uneval.length) {
+              contentHtml = '<div class="detail-box" style="color:var(--green-text);">Todos los KPIs tienen cobertura suficiente para evaluarse hoy.</div>';
+            } else {
+              contentHtml = uneval.map(u =>
+                '<div class="queue-item">' +
+                  '<span class="pill pill-neutral" style="width:fit-content;">Sin evaluar hoy</span>' +
+                  '<div style="font-weight:600; font-size:15px;">' + escapeHtml(u.title) + '</div>' +
+                  '<div style="font-size:13px; color:var(--text-secondary);">' + escapeHtml(u.reason) + '</div>' +
+                  '<div><button type="button" class="btn btn-sm" data-open-queue="cobros">Ir a cobros pendientes →</button></div>' +
+                '</div>'
+              ).join('');
+            }
+          }
+
+          bodyEl.innerHTML = tabsHtml + contentHtml;
+          return;
+        }
+
+        if (state.drawer.type === 'queue-citas') {
+          const allCitas = p.queues.citas;
+          const filter = state.drawer.citasFilter;
+          const filtered = filter === 'all' ? allCitas : allCitas.filter(c => c.funnel === filter);
+
+          titleEl.textContent = 'Citas pasadas sin marcar';
+          subEl.textContent = stats.unmarkedCitasCount + ' pendientes (' + stats.unmarkedPerfil + ' Perfil · ' + stats.unmarkedVsl + ' VSL) · actualiza la pantalla en vivo';
+
+          const filtersHtml =
+            '<div class="filter-chips">' +
+              '<button type="button" class="chip" data-citas-filter="all" aria-pressed="' + (filter === 'all') + '">Todas (' + stats.unmarkedCitasCount + ')</button>' +
+              '<button type="button" class="chip" data-citas-filter="Perfil" aria-pressed="' + (filter === 'Perfil') + '">Perfil (' + stats.unmarkedPerfil + ')</button>' +
+              '<button type="button" class="chip" data-citas-filter="VSL" aria-pressed="' + (filter === 'VSL') + '">VSL (' + stats.unmarkedVsl + ')</button>' +
+            '</div>';
+
+          if (!allCitas.length) {
+            bodyEl.innerHTML = '<div class="detail-box" style="color:var(--green-text);">Todas las citas de este periodo ya están conciliadas (0 sin marcar).</div>';
+            return;
+          }
+
+          const itemsHtml = filtered.map(c => {
+            if (c.status) {
+              return '<div class="queue-item done">' +
+                '<div class="queue-item-top">' +
+                  '<div>' +
+                    '<strong>' + escapeHtml(c.lead) + '</strong> · <span style="font-size:12px; color:var(--text-secondary);">' + escapeHtml(c.funnel) + ' · ' + escapeHtml(c.date) + '</span>' +
+                  '</div>' +
+                  '<span class="pill pill-green">Marcada: ' + escapeHtml(c.status) + '</span>' +
+                '</div>' +
+                '<div class="queue-item-actions">' +
+                  '<button type="button" class="btn btn-sm btn-ghost" data-unmark-cita="' + c.id + '">Deshacer</button>' +
+                '</div>' +
+              '</div>';
+            }
+            return '<div class="queue-item">' +
+              '<div class="queue-item-top">' +
+                '<div>' +
+                  '<div style="font-weight:600;">' + escapeHtml(c.lead) + '</div>' +
+                  '<div style="font-size:12px; color:var(--text-secondary);">' + escapeHtml(c.funnel) + ' · ' + escapeHtml(c.date) + ' · Closer: ' + escapeHtml(c.closer) + '</div>' +
+                '</div>' +
+                '<span class="pill pill-amber">Sin marcar</span>' +
+              '</div>' +
+              '<div class="queue-item-actions">' +
+                '<button type="button" class="btn btn-sm" data-mark-cita="' + c.id + '" data-cita-status="Asistió">Asistió</button>' +
+                '<button type="button" class="btn btn-sm" data-mark-cita="' + c.id + '" data-cita-status="No-show">No-show</button>' +
+                '<button type="button" class="btn btn-sm btn-primary" data-mark-cita="' + c.id + '" data-cita-status="Cerrada">Cerrada</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+
+          bodyEl.innerHTML = filtersHtml + itemsHtml;
+          return;
+        }
+
+        if (state.drawer.type === 'queue-cobros') {
+          const allCobros = p.queues.cobros;
+          titleEl.textContent = 'Cobros sin cargar';
+          subEl.textContent = stats.unpaidCobrosCount + ' ventas pendientes (' + eur(stats.unpaidTotal) + ') · recalcula Cobrado y cobertura en vivo';
+
+          const summaryHtml =
+            '<div class="detail-box">' +
+              '<div class="detail-grid num">' +
+                '<div class="detail-stat"><span>Cobrado actual</span><strong>' + eur(stats.cobrado) + '</strong></div>' +
+                '<div class="detail-stat"><span>Cobertura</span><strong style="color:' + (stats.isCobradoComplete ? 'var(--green-text)' : 'var(--amber-text)') + ';">' + pct(stats.cobradoPct) + '</strong></div>' +
+                '<div class="detail-stat"><span>Pendiente</span><strong>' + eur(stats.unpaidTotal) + '</strong></div>' +
+              '</div>' +
+            '</div>';
+
+          if (!allCobros.length) {
+            bodyEl.innerHTML = summaryHtml + '<div class="detail-box" style="color:var(--green-text);">No hay cobros sin cargar en este periodo.</div>';
+            return;
+          }
+
+          const bucketLabels = { '0-30': '0–30 días', '30-60': '30–60 días', '60+': '+60 días' };
+
+          const listHtml = allCobros.map(cb => {
+            if (cb.paid) {
+              return '<div class="queue-item done">' +
+                '<div class="queue-item-top">' +
+                  '<div>' +
+                    '<strong>' + escapeHtml(cb.client) + '</strong> — ' + escapeHtml(cb.concept) +
+                    '<div style="font-size:12px; color:var(--text-secondary);">' + escapeHtml(cb.funnel) + ' · ' + escapeHtml(cb.date) + '</div>' +
+                  '</div>' +
+                  '<strong class="num" style="color:var(--green-text);">' + eur(cb.amount) + '</strong>' +
+                '</div>' +
+                '<div class="queue-item-actions">' +
+                  '<span class="pill pill-green">Cobro registrado</span>' +
+                  '<button type="button" class="btn btn-sm btn-ghost" data-unpay-cobro="' + cb.id + '">Deshacer</button>' +
+                '</div>' +
+              '</div>';
+            }
+            return '<div class="queue-item">' +
+              '<div class="queue-item-top">' +
+                '<div>' +
+                  '<div style="font-weight:600;">' + escapeHtml(cb.client) + '</div>' +
+                  '<div style="font-size:12px; color:var(--text-secondary);">' + escapeHtml(cb.concept) + ' · ' + escapeHtml(cb.funnel) + ' · ' + escapeHtml(cb.date) + ' · ' + bucketLabels[cb.bucket] + '</div>' +
+                '</div>' +
+                '<strong class="num" style="font-size:16px;">' + eur(cb.amount) + '</strong>' +
+              '</div>' +
+              '<div class="queue-item-actions">' +
+                '<button type="button" class="btn btn-sm btn-primary" data-pay-cobro="' + cb.id + '">Registrar cobro</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+
+          bodyEl.innerHTML = summaryHtml + listHtml;
+        }
+      }
+
+      /* ========================================================================
+         Toast Feedback
+         ======================================================================== */
+      let toastTimer = null;
+      function showToast(msg, undoFn) {
+        const region = document.getElementById('toast-region');
+        region.innerHTML = '';
+        const el = document.createElement('div');
+        el.className = 'toast';
+        const span = document.createElement('span');
+        span.textContent = msg;
+        el.appendChild(span);
+
+        if (typeof undoFn === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'toast-undo';
+          btn.textContent = 'Deshacer';
+          btn.addEventListener('click', () => {
+            undoFn();
+            region.innerHTML = '';
+          });
+          el.appendChild(btn);
+        }
+        region.appendChild(el);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { region.innerHTML = ''; }, 4500);
+      }
+
+      /* ========================================================================
+         Full Render Coordinator
+         ======================================================================== */
+      function renderAll() {
+        const p = getPeriodData();
+        const stats = computeLiveStats(p);
+
+        // Period buttons active state
+        document.querySelectorAll('[data-period]').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.period === state.period));
+        });
+
+        renderSynthesis(p, stats);
+        renderDecisions(p, stats);
+        renderKPIs(p, stats);
+        renderFunnels(p);
+        renderEvolution(p);
+        renderAgendas(p, stats);
+        renderMoney(p, stats);
+
+        if (state.drawer.open) {
+          renderDrawer();
+        }
+      }
+
+      /* ========================================================================
+         Event Listeners (Delegated & Accessible)
+         ======================================================================== */
+      document.addEventListener('click', (e) => {
+        // 1. Period switch
+        const periodBtn = e.target.closest('[data-period]');
+        if (periodBtn) {
+          const next = periodBtn.dataset.period;
+          if (DATA[next] && next !== state.period) {
+            state.period = next;
+            state.hoveredDayIdx = null;
+            state.controlsFilter = 'all';
+            if (state.drawer.open) closeDrawer();
+            renderAll();
+          }
+          return;
+        }
+
+        // 2. Theme toggle
+        if (e.target.closest('#theme-toggle')) {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          applyTheme();
+          drawEvolutionSvg(getPeriodData());
+          return;
+        }
+
+        // 3. Toggle 16 Controls inline matrix
+        if (e.target.closest('#toggle-controls-btn')) {
+          state.controlsOpen = !state.controlsOpen;
+          renderSynthesis(getPeriodData(), computeLiveStats(getPeriodData()));
+          return;
+        }
+
+        // 4. Filter 16 Controls
+        const filterChip = e.target.closest('[data-ctrl-filter]');
+        if (filterChip) {
+          state.controlsFilter = filterChip.dataset.ctrlFilter;
+          renderControlsTable(computeLiveStats(getPeriodData()));
+          return;
+        }
+
+        // 5. Sort 16 Controls
+        const sortBtn = e.target.closest('#controls-table .sort-btn');
+        if (sortBtn) {
+          const key = sortBtn.dataset.sort;
+          if (state.controlsSort.key === key) {
+            state.controlsSort.dir = state.controlsSort.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.controlsSort.key = key;
+            state.controlsSort.dir = key === 'realSort' ? 'desc' : 'asc';
+          }
+          renderControlsTable(computeLiveStats(getPeriodData()));
+          return;
+        }
+
+        // 6. Funnel view switch
+        const funnelBtn = e.target.closest('[data-funnel-view]');
+        if (funnelBtn) {
+          state.funnelView = funnelBtn.dataset.funnelView;
+          renderFunnels(getPeriodData());
+          return;
+        }
+
+        // 7. Evolution series switch
+        const seriesBtn = e.target.closest('[data-series]');
+        if (seriesBtn) {
+          state.series = seriesBtn.dataset.series;
+          state.hoveredDayIdx = null;
+          renderEvolution(getPeriodData());
+          return;
+        }
+
+        // 8. Agendas "Quién creó la cita" toggle
+        if (e.target.closest('#creator-toggle-btn')) {
+          state.creatorOpen = !state.creatorOpen;
+          renderAgendas(getPeriodData(), computeLiveStats(getPeriodData()));
+          return;
+        }
+
+        // 9. Open specific deviation detail
+        const openDev = e.target.closest('[data-open-deviation]');
+        if (openDev) {
+          openDrawer('deviation', { deviationId: openDev.dataset.openDeviation }, openDev);
+          return;
+        }
+
+        // 10. Open all deviations drawer (optionally to a tab)
+        const openAllDev = e.target.closest('#open-all-deviations-btn, [data-open-deviations-tab], [data-drawer-switch="deviations-all"]');
+        if (openAllDev) {
+          const tab = openAllDev.dataset.openDeviationsTab || 'active';
+          openDrawer('deviations-all', { deviationsTab: tab }, openAllDev);
+          return;
+        }
+
+        // 11. Switch tabs inside deviations drawer
+        const devTabBtn = e.target.closest('[data-dev-tab]');
+        if (devTabBtn) {
+          state.drawer.deviationsTab = devTabBtn.dataset.devTab;
+          renderDrawer();
+          return;
+        }
+
+        // 12. Mute deviation (7d or 30d)
+        const muteBtn = e.target.closest('[data-mute-dev]');
+        if (muteBtn) {
+          const id = muteBtn.dataset.muteDev;
+          const days = Number(muteBtn.dataset.muteDays || 7);
+          const p = getPeriodData();
+          const dev = p.deviations.find(d => d.id === id);
+          if (dev) {
+            dev.mutedUntil = days === 7 ? '25 nov' : '18 dic';
+            renderAll();
+            showToast(dev.title + ' silenciado por ' + days + ' días (hasta ' + dev.mutedUntil + ').', () => {
+              dev.mutedUntil = null;
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        // 13. Unmute / reactivate deviation
+        const unmuteBtn = e.target.closest('[data-unmute-dev]');
+        if (unmuteBtn) {
+          const id = unmuteBtn.dataset.unmuteDev;
+          const p = getPeriodData();
+          const dev = p.deviations.find(d => d.id === id);
+          if (dev) {
+            const prevUntil = dev.mutedUntil;
+            dev.mutedUntil = null;
+            renderAll();
+            showToast(dev.title + ' reactivado en la vista principal.', () => {
+              dev.mutedUntil = prevUntil;
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        // 14. Open operational queues (citas / cobros)
+        const openQueue = e.target.closest('[data-open-queue], #agendas-unmarked-btn, #money-open-cobros-btn');
+        if (openQueue) {
+          if (openQueue.disabled) return;
+          const qType = openQueue.dataset.openQueue ||
+            (openQueue.id === 'agendas-unmarked-btn' ? 'citas' : 'cobros');
+          state.drawer.citasFilter = 'all';
+          openDrawer(qType === 'citas' ? 'queue-citas' : 'queue-cobros', {}, openQueue);
+          return;
+        }
+
+        // 15. Citas queue filter
+        const citasFilter = e.target.closest('[data-citas-filter]');
+        if (citasFilter) {
+          state.drawer.citasFilter = citasFilter.dataset.citasFilter;
+          renderDrawer();
+          return;
+        }
+
+        // 16. Mark / Unmark Cita
+        const markCita = e.target.closest('[data-mark-cita]');
+        if (markCita) {
+          const id = markCita.dataset.markCita;
+          const status = markCita.dataset.citaStatus;
+          const p = getPeriodData();
+          const item = p.queues.citas.find(c => c.id === id);
+          if (item) {
+            item.status = status;
+            renderAll();
+            showToast('Cita de ' + item.lead + ' marcada como «' + status + '».', () => {
+              item.status = null;
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        const unmarkCita = e.target.closest('[data-unmark-cita]');
+        if (unmarkCita) {
+          const id = unmarkCita.dataset.unmarkCita;
+          const p = getPeriodData();
+          const item = p.queues.citas.find(c => c.id === id);
+          if (item) {
+            item.status = null;
+            renderAll();
+          }
+          return;
+        }
+
+        // 17. Register / Undo Cobro
+        const payCobro = e.target.closest('[data-pay-cobro]');
+        if (payCobro) {
+          const id = payCobro.dataset.payCobro;
+          const p = getPeriodData();
+          const item = p.queues.cobros.find(c => c.id === id);
+          if (item) {
+            item.paid = true;
+            renderAll();
+            showToast('Cobro de ' + item.client + ' (' + eur(item.amount) + ') registrado.', () => {
+              item.paid = false;
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        const unpayCobro = e.target.closest('[data-unpay-cobro]');
+        if (unpayCobro) {
+          const id = unpayCobro.dataset.unpayCobro;
+          const p = getPeriodData();
+          const item = p.queues.cobros.find(c => c.id === id);
+          if (item) {
+            item.paid = false;
+            renderAll();
+          }
+          return;
+        }
+
+        // 18. Close drawer via button or backdrop
+        if (e.target.closest('#drawer-close-btn') || e.target.id === 'drawer-backdrop') {
+          closeDrawer();
+          return;
+        }
+      });
+
+      // Interactive hover / tap scrubbing on SVG chart
+      const svgEl = document.getElementById('evolution-svg');
+      function handleSvgPoint(e) {
+        const hit = e.target.closest('[data-day-idx]');
+        if (!hit) return;
+        const idx = Number(hit.getAttribute('data-day-idx'));
+        if (!Number.isNaN(idx) && idx !== state.hoveredDayIdx) {
+          state.hoveredDayIdx = idx;
+          const p = getPeriodData();
+          drawEvolutionSvg(p);
+          updateChartReadout(p);
+        }
+      }
+      svgEl.addEventListener('pointermove', handleSvgPoint);
+      svgEl.addEventListener('click', handleSvgPoint);
+
+      // Keyboard: Escape closes drawer & returns focus
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.drawer.open) {
+          e.preventDefault();
+          closeDrawer();
+        }
+      });
+
+      // Responsive SVG redraw on resize (keeps SVG text crisp 12px at 390px, 1440px, 2560px)
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          drawEvolutionSvg(getPeriodData());
+        });
+        ro.observe(document.getElementById('chart-stage'));
+      } else {
+        window.addEventListener('resize', () => drawEvolutionSvg(getPeriodData()));
+      }
+
+      // Initialize
+      applyTheme();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
