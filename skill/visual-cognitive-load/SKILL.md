@@ -51,7 +51,7 @@ When the screen does not exist yet, the evidence is the task, the domain, the da
 
 Write two things:
 
-1. **Inventory:** one row per piece the person meets in that area, shell included; for a flow, one block of rows per step — *piece · the question it answers for the person · where (first glance / scroll / on demand) · form · times stated*.
+1. **Inventory:** one row per piece the person meets in that area, shell included; for a flow, one block of rows per step — *piece · the question it answers for the person · where (first glance / scroll / on demand) · form · times the same fact is stated across the area*.
 2. **Findings:** each with its layer, its evidence (a measurement, a place in a capture), and a trap ID from [`references/llm-traps.md`](references/llm-traps.md) when one fits.
 
 Ask each layer its questions. For a request that names its layer, ask that layer and the ones below it, where the cause may sit.
@@ -85,17 +85,17 @@ Then propose the **brief**. A line the request already settles is stated; every 
 3. **What must win:** the one thing that wins when not everything fits.
 4. **Deliverable:** a diagnosis, options to choose from, or the finished change.
 
-Recommend from the diagnosis: open the layers where the findings live, and keep the identity and every piece of information reachable unless the request names them. When findings live in a layer the request keeps closed, say so with the evidence: the owner decides whether to open it.
+Recommend from the diagnosis: open the layers where the findings live; keep the identity, every piece of information reachable, and whatever is shared with other screens (the shell, shared components) as it is, unless the request names them. When findings live in a layer the request keeps closed, say so with the evidence: the owner decides whether to open it.
 
 When the request settles all four lines and the diagnosis agrees, go straight to the work. When the deliverable is a diagnosis, this message is the deliverable, and it ends with the brief you would recommend for the fix.
 
-In an autonomous run with no owner present, your recommended brief stands: record it at the top of your output as assumed.
+In an autonomous run with no owner present, your recommended brief stands, with Where limited to what you saw rendered: record it at the top of your output as assumed.
 
 **Done when** the owner has confirmed the four lines or handed you the choice. "Assumed" is valid only in an autonomous run.
 
 ### 3. Propose
 
-A proposal renders only the open layers, true to scale, so the decision is the one thing on the page. Closed layers appear as they already are in the product, or are left out.
+A proposal renders only the open layers, true to scale, so the decision is the one thing on the page. A closed layer is shown by the product itself (its own components, or crops of its captures) or left out as plain blocks: a hand-drawn approximation of the identity is new visual language, which the brief has not opened.
 
 - **Content open:** the inventory with each piece marked keep, merge, move behind a click or remove, plus what is added.
 - **Structure open:** the real pieces rearranged, or plain blocks sized to their real volume (a twelve-row table reads as twelve rows) with the real labels and figures; current beside proposed, with what moved or merged marked; two or three options when the direction is open.
@@ -128,7 +128,7 @@ Report the before and after captures, the changes by layer, and what was left an
 
 ## Floors
 
-Perceptual and ergonomic minimums, measured on the render. Your own changes always meet them. An identity that already sits below one is a finding for the owner, raised in Ask; when they keep it, record the exception.
+Perceptual and ergonomic minimums, measured on the render. Your own changes always meet them. An identity that already sits below one is the owner's call: raise it as a finding, change it only when they open it, and record the exception when they keep it.
 
 1. **Legibility:** text `>= 12px` (`16px` in touch inputs); APCA `|Lc| >= 75` for body copy and for any text under `14px`, `>= 60` for larger labels and headings, `>= 45` for large headings (`24px` bold or `36px`); container and input boundaries `>= Lc 15` or CIE `dL* >= 12`.
 2. **Signal:** every state carried by color is also carried by text, an icon or a shape.
