@@ -33,7 +33,7 @@ A screen is five layers, deep to shallow.
 
 ### 1. Look
 
-Diagnose from the product before asking anything it already answers.
+Diagnose from the product before asking anything it already answers. Look at the area the request names and at what surrounds it; at the whole screen when it names none.
 
 - **Code:** components, design system and tokens, data, and what this screen shares with others.
 - **Render:** screenshots of the real screen at the sizes that matter (default `390`, `1440`, `2560`), through its whole scroll, and in the states that stress it: empty, overloaded, long text. The render is the evidence; code only explains it. Mark whatever you could read only in code, and ask the owner for those captures in step 2.
@@ -41,13 +41,14 @@ Diagnose from the product before asking anything it already answers.
   ```sh
   node <skill-dir>/scripts/audit.mjs <url-or-file> [--widths 390,1440,2560] [--screenshots <dir>] [--json]
   ```
+  For a page behind a login, inject [`scripts/cognitive-probe.js`](scripts/cognitive-probe.js) into your own signed-in browser session and call `window.__cognitiveProbe()`.
   Read it as a bubble level: it reports facts, and a motivated design choice outranks a warning.
 
 When nothing exists yet, Look covers the surrounding product (its design system, neighbouring screens, data contracts), and the inventory lists the pieces the screen will need.
 
 Write two things:
 
-1. **Inventory:** one row per piece the person meets on this screen, shell included; for a flow, one block of rows per step — *piece · the question it answers for the person · where (first glance / scroll / on demand) · form · times stated*.
+1. **Inventory:** one row per piece the person meets in that area, shell included; for a flow, one block of rows per step — *piece · the question it answers for the person · where (first glance / scroll / on demand) · form · times stated*.
 2. **Findings:** each with its layer, its evidence (a measurement, a place in a capture), and a trap ID from [`references/llm-traps.md`](references/llm-traps.md) when one fits.
 
 Diagnose every layer:
