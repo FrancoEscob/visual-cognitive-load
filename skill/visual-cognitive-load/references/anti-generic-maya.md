@@ -37,7 +37,7 @@ Design structure in grayscale first; add accent color last (~60% dominant surfac
 - **Combine three levers together (never size alone):**
   - *Primary focal / value:* largest scale + semibold/bold (`600–700`) + highest APCA luminance (`Lc 85–95`).
   - *Supporting copy:* base size (`14–16px`) + regular (`400`) + `Lc 75–85`.
-  - *Labels & metadata:* smaller or tracked (`12–13px`) + medium (`500`) + `Lc 60`.
+  - *Labels & metadata:* medium (`500`), either `14px` and up at `Lc 60` or `12–13px` at `Lc 75`: small text is quieted by size and weight, since it needs the contrast to stay legible.
   - *Disabled / whisper chrome:* `Lc 30–40`.
 - **Modular type scale:** Pick a real ratio (`1.2` dense tool, `1.25` product app, `1.333` editorial) and round to whole pixels. Tighten tracking slightly on large headings (`-0.02em` to `-0.035em`), keep `text-wrap: balance` on headlines, `text-wrap: pretty` on prose, and `font-variant-numeric: tabular-nums` on every counter, price, date, or KPI.
 - **Vary spatial rhythm:** Group tightly related items (`4–8px`), separate sub-blocks (`16–24px`), separate major regions (`32–64px`). Monotone identical gaps everywhere signal zero hierarchy.

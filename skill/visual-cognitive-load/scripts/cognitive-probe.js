@@ -5,8 +5,9 @@
 // Purpose: Objective telemetry, tagged by the layer where each finding is fixed.
 // - Polish: APCA contrast, text size, effective hit areas, invisible boundaries,
 //   ink alignment, reading measure, overflow.
-// - Visual language / form: heading scale, CTA competition, nesting depth.
-// - Structure: page outline, height in screens, figures stated more than once.
+// - Form: nesting depth, unlabeled controls.
+// - Structure: heading scale, CTA competition, page outline, height in screens,
+//   figures stated more than once.
 // Never treats deliberate, motivated creative choices as errors — it acts strictly
 // as a carpenter's bubble level to offload mechanical checks.
 
@@ -177,9 +178,9 @@ window.__cognitiveProbe = function (opts = {}) {
     if (fs < 12) {
       push("should-fix", "cog/small-text", "polish", `Readable text below 12px (${fs.toFixed(1)}px).`, el, { fontSize: fs, shortTag: `${fs.toFixed(0)}px <12px` });
     }
-    // Floors from SKILL.md: Lc 75 body, 60 labels, 45 large headings.
+    // Floors from SKILL.md: Lc 75 body and any text under 14px, 60 larger labels, 45 large headings.
     const isUiLabel = Boolean(el.closest("nav, header, button, a, label")) || txt.length < 40;
-    const minLc = isHeading || fs >= 24 ? 45 : isUiLabel ? 60 : 75;
+    const minLc = isHeading || fs >= 24 ? 45 : isUiLabel && fs >= 14 ? 60 : 75;
     if (absLc < minLc && txt.length >= 3) {
       push(
         absLc < 35 ? "blocking" : "should-fix",
@@ -208,12 +209,12 @@ window.__cognitiveProbe = function (opts = {}) {
   const medianBody = fontSizes.body.length
     ? fontSizes.body.sort((a, b) => a - b)[Math.floor(fontSizes.body.length / 2)]
     : 14;
-  if (maxHeading && maxHeading / medianBody < 1.35) {
+  if (maxHeading && maxHeading / medianBody < 1.44) {
     push(
       "should-fix",
       "cog/flat-hierarchy",
-      "visual language",
-      `Weak heading-to-body scale ratio (${maxHeading}px / ${medianBody}px = ${(maxHeading / medianBody).toFixed(2)}x; aim >= 1.5x).`,
+      "structure",
+      `Weak heading-to-body scale ratio (${maxHeading}px / ${medianBody}px = ${(maxHeading / medianBody).toFixed(2)}x; aim for two 1.2x steps, >= 1.44x).`,
       null
     );
   }
@@ -247,7 +248,7 @@ window.__cognitiveProbe = function (opts = {}) {
       const fill = ownBg && ownBg.a > 0.02 ? boundaryContrast(ownBg, parentBg) : { lc: 0, dL: 0 };
       const bColor = parseRgba(cs.borderTopColor) || parseRgba(cs.borderLeftColor);
       const border = bColor ? boundaryContrast(bColor, parentBg) : { lc: 0, dL: 0 };
-      if (border.lc < 12 && border.dL < 12 && fill.dL < 4 && r.width > 160 && r.height > 60) {
+      if (border.lc < 15 && border.dL < 12 && fill.dL < 4 && r.width > 160 && r.height > 60) {
         invisibleBorders++;
         if (invisibleBorders <= 6) {
           push(
@@ -256,7 +257,7 @@ window.__cognitiveProbe = function (opts = {}) {
             "polish",
             `Near-invisible container boundary (border |Lc|=${border.lc}/dL=${border.dL}, surface step dL=${fill.dL}).`,
             el,
-            { borderLc: border.lc, borderDL: border.dL, fillDL: fill.dL, shortTag: `borde invisible (dL ${border.dL})` }
+            { borderLc: border.lc, borderDL: border.dL, fillDL: fill.dL, shortTag: `faint boundary (dL ${border.dL})` }
           );
         }
       }
@@ -332,7 +333,7 @@ window.__cognitiveProbe = function (opts = {}) {
       const hasWrapLabel = el.closest("label");
       const hasAria = el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
       if (!hasForLabel && !hasWrapLabel && !hasAria) {
-        push("blocking", "cog/placeholder-trap", "form",`Form control lacks a bound visible <label> or accessible name.`, el, { shortTag: "sin <label>" });
+        push("blocking", "cog/placeholder-trap", "form", `Form control lacks a bound visible <label> or accessible name.`, el, { shortTag: "no <label>" });
       }
       if (isTouch && parseFloat(cs.fontSize) < 16) {
         push("should-fix", "cog/small-text", "polish", `Mobile input font-size ${cs.fontSize} (<16px triggers iOS zoom).`, el, { shortTag: "input <16px" });
@@ -342,21 +343,21 @@ window.__cognitiveProbe = function (opts = {}) {
       const bColor = parseRgba(cs.borderBottomColor) || parseRgba(cs.borderTopColor);
       const fill = ownBg && ownBg.a > 0.02 ? boundaryContrast(ownBg, parentBg) : { lc: 0, dL: 0 };
       const border = bColor && hasVisibleBorder(cs) ? boundaryContrast(bColor, parentBg) : { lc: 0, dL: 0 };
-      if (Math.max(fill.lc, border.lc) < 12 && Math.max(fill.dL, border.dL) < 12) {
+      if (Math.max(fill.lc, border.lc) < 15 && Math.max(fill.dL, border.dL) < 12) {
         push(
           "blocking",
           "cog/invisible-boundaries",
           "polish",
           `Input control blends into background (fill dL=${fill.dL}, border |Lc|=${border.lc}/dL=${border.dL}).`,
           el,
-          { shortTag: "input invisible" }
+          { shortTag: "faint input" }
         );
       }
     }
 
     // Check clickable non-semantic div/span
     if ((el.tagName === "DIV" || el.tagName === "SPAN") && el.getAttribute("role") === "button") {
-      push("should-fix", "cog/interaction-dead-ends", "polish", `Non-semantic <${el.tagName.toLowerCase()} role="button"> used instead of <button>.`, el, { shortTag: "div role=button" });
+      push("should-fix", "cog/interaction-dead-ends", "form", `Non-semantic <${el.tagName.toLowerCase()} role="button"> used instead of <button>.`, el, { shortTag: "div role=button" });
     }
 
     // Track salient filled buttons above the fold (luminance pop OR strong chromatic fill)
@@ -376,7 +377,7 @@ window.__cognitiveProbe = function (opts = {}) {
     push(
       "should-fix",
       "cog/competing-salience",
-      "visual language",
+      "structure",
       `${aboveFoldPrimaryCtas.length} high-salience CTA buttons compete above the fold (aim for 1 dominant primary).`,
       null,
       { ctas: aboveFoldPrimaryCtas.map((c) => c.text) }

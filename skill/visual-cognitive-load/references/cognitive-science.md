@@ -86,8 +86,8 @@ Consult this reference when justifying design trade-offs, resolving edge cases (
 
 - **APCA Contrast Scale (WCAG 3.0 Draft — Polarity-Aware `|Lc|`):**
   - `Lc 90`: Fluent long-form body copy (`14–16px` normal).
-  - `Lc 75`: Minimum standard body text and form labels.
-  - `Lc 60`: Secondary readable content, navigation links, subheadings.
+  - `Lc 75`: Minimum for body text and for any text under `14px`.
+  - `Lc 60`: Labels at `14px` and up, secondary readable content, navigation links, subheadings.
   - `Lc 45`: Large headlines (`>= 24px` bold / `>= 36px` normal) and detailed icons.
   - `Lc 30`: Spot text, disabled states, subtle helper captions (never essential copy).
   - `Lc 15`: Minimum threshold for structural non-text boundaries; **`< Lc 15` reads as invisible**.
