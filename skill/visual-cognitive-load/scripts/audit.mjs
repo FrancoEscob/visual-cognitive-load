@@ -164,6 +164,11 @@ try {
     await cdp.send("Page.navigate", { url: targetUrl });
     await loaded;
     await new Promise((r) => setTimeout(r, 250));
+    // Walk the whole scroll once so content that renders on entry is present.
+    await cdp.send("Runtime.evaluate", {
+      expression: `(async () => { const h = () => document.documentElement.scrollHeight; for (let y = 0; y < h(); y += innerHeight) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } scrollTo(0, 0); })()`,
+      awaitPromise: true,
+    });
 
     const evalRes = await cdp.send("Runtime.evaluate", {
       expression: `${probeSource}\n;window.__cognitiveProbe({ draw: ${Boolean(shotsDir)} });`,
@@ -175,11 +180,21 @@ try {
     const report = evalRes.result.value;
     if (shotsDir) {
       await new Promise((r) => setTimeout(r, 100));
-      const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
       const base = path.basename(targetArg).replace(/[^a-z0-9._-]+/gi, "_").replace(/\.html?$/i, "") || "page";
+      // First screenful, then the whole scroll.
+      const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
       const shotFile = path.join(shotsDir, `${base}-${width}px.png`);
       fs.writeFileSync(shotFile, Buffer.from(shot.data, "base64"));
+      const { cssContentSize } = await cdp.send("Page.getLayoutMetrics");
+      const full = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        captureBeyondViewport: true,
+        clip: { x: 0, y: 0, width, height: Math.min(Math.ceil(cssContentSize.height), 16000), scale: 1 },
+      });
+      const fullFile = path.join(shotsDir, `${base}-${width}px-full.png`);
+      fs.writeFileSync(fullFile, Buffer.from(full.data, "base64"));
       report.screenshot = shotFile;
+      report.screenshotFull = fullFile;
     }
     reports.push(report);
   }

@@ -178,9 +178,11 @@ window.__cognitiveProbe = function (opts = {}) {
     if (fs < 12) {
       push("should-fix", "cog/small-text", "polish", `Readable text below 12px (${fs.toFixed(1)}px).`, el, { fontSize: fs, shortTag: `${fs.toFixed(0)}px <12px` });
     }
-    // Floors from SKILL.md: Lc 75 body and any text under 14px, 60 larger labels, 45 large headings.
+    // Floors from SKILL.md: Lc 45 for large headings (24px bold or 36px), 75 for body
+    // copy and any text under 14px, 60 for other labels and headings.
     const isUiLabel = Boolean(el.closest("nav, header, button, a, label")) || txt.length < 40;
-    const minLc = isHeading || fs >= 24 ? 45 : isUiLabel && fs >= 14 ? 60 : 75;
+    const isLarge = (fs >= 24 && fw >= 600) || fs >= 36;
+    const minLc = isLarge ? 45 : fs < 14 ? 75 : isHeading || isUiLabel ? 60 : 75;
     if (absLc < minLc && txt.length >= 3) {
       push(
         absLc < 35 ? "blocking" : "should-fix",
@@ -360,7 +362,7 @@ window.__cognitiveProbe = function (opts = {}) {
       push("should-fix", "cog/interaction-dead-ends", "form", `Non-semantic <${el.tagName.toLowerCase()} role="button"> used instead of <button>.`, el, { shortTag: "div role=button" });
     }
 
-    // Track salient filled buttons above the fold (luminance pop OR strong chromatic fill)
+    // Track salient filled buttons in the first screenful (luminance pop OR strong chromatic fill)
     if ((el.tagName === "BUTTON" || el.tagName === "A") && r.top >= 0 && r.bottom <= vh && r.width >= 72 && r.height >= 30) {
       const bg = parseRgba(cs.backgroundColor);
       const parentBg = el.parentElement ? effectiveBg(el.parentElement) : { r: 255, g: 255, b: 255, a: 1 };
@@ -378,13 +380,13 @@ window.__cognitiveProbe = function (opts = {}) {
       "should-fix",
       "cog/competing-salience",
       "structure",
-      `${aboveFoldPrimaryCtas.length} high-salience CTA buttons compete above the fold (aim for 1 dominant primary).`,
+      `${aboveFoldPrimaryCtas.length} high-salience CTA buttons compete in the first screenful (aim for 1 dominant primary).`,
       null,
       { ctas: aboveFoldPrimaryCtas.map((c) => c.text) }
     );
   }
 
-  // --- 5. Above-the-Fold Peer Chunk Count ---
+  // --- 5. First-Screenful Peer Chunk Count ---
   const mainRoot = document.querySelector("main") || document.body;
   const peerChunks = [...mainRoot.querySelectorAll(":scope > section, :scope > article, :scope > div > section, :scope > div > article, [data-chunk]")]
     .filter((el) => {
@@ -397,7 +399,7 @@ window.__cognitiveProbe = function (opts = {}) {
       "should-fix",
       "cog/volume-anxiety",
       "structure",
-      `${peerChunks.length} visible peer regions above the fold exceed working-memory sweet spot (<= 4 +/- 1).`,
+      `${peerChunks.length} visible peer regions in the first screenful exceed the working-memory sweet spot (<= 4 +/- 1; ordered lists and expert tables are exempt).`,
       null,
       { peerChunkCount: peerChunks.length }
     );
@@ -508,29 +510,29 @@ window.__cognitiveProbe = function (opts = {}) {
 
     let drawn = 0;
     for (const [el, info] of byEl.entries()) {
-      if (drawn >= 24) break;
+      if (drawn >= 60) break;
       drawn++;
       const r = el.getBoundingClientRect();
       const color = info.severity === "blocking" ? "#ff4d4f" : "#f5a623";
       const box = document.createElement("div");
       box.dataset.cogOverlay = "";
       Object.assign(box.style, {
-        position: "fixed",
-        left: `${r.left}px`,
-        top: `${r.top}px`,
+        position: "absolute",
+        left: `${r.left + window.scrollX}px`,
+        top: `${r.top + window.scrollY}px`,
         width: `${r.width}px`,
         height: `${r.height}px`,
         border: `2px dashed ${color}`,
         zIndex: "2147483645",
         pointerEvents: "none",
       });
-      document.body.appendChild(box);
+      document.documentElement.appendChild(box);
 
       const tag = document.createElement("div");
       tag.dataset.cogOverlay = "";
-      const tagTop = Math.max(4, r.top - 18);
+      const tagTop = Math.max(4, r.top + window.scrollY - 18);
       Object.assign(tag.style, {
-        position: "fixed",
+        position: "absolute",
         left: `${Math.min(Math.max(4, r.left), vw - 180)}px`,
         top: `${tagTop}px`,
         padding: "1px 6px",
@@ -543,7 +545,7 @@ window.__cognitiveProbe = function (opts = {}) {
         pointerEvents: "none",
       });
       tag.textContent = info.tags.slice(0, 2).join(" + ");
-      document.body.appendChild(tag);
+      document.documentElement.appendChild(tag);
     }
     const badge = document.createElement("div");
     badge.dataset.cogOverlay = "";
