@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Zero-dependency multi-viewport runner for `cognitive-probe.js` using local Chrome/Edge CDP.
 // Usage:
-//   node audit.mjs <url-or-html-file> [--widths 390,1440,2560] [--json]
+//   node audit.mjs <url-or-html-file> [--widths 390,1440,2560] [--screenshots <dir>] [--json]
 //
 // Requires Node 22+ (native WebSocket) and Chrome/Edge/Chromium installed locally.
 
@@ -158,6 +158,8 @@ try {
       deviceScaleFactor: 1,
       mobile: width <= 520,
     });
+    // Phone widths behave as a touch device, so `(pointer: coarse)` styles apply.
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: width <= 520, maxTouchPoints: 5 });
     const loaded = cdp.once("Page.loadEventFired", 15000);
     await cdp.send("Page.navigate", { url: targetUrl });
     await loaded;
@@ -192,15 +194,22 @@ try {
     for (const r of reports) {
       const s = r.summary;
       console.log(
-        `\n[${r.viewport.width}x${r.viewport.height}] blocking=${s.blocking} | should-fix=${s.shouldFix} | notes=${s.notes} | overflow=${s.overflowPx}px | maxCardDepth=${s.maxCardDepth} | CTAs=${s.aboveFoldPrimaryCtas} | chunks=${s.aboveFoldPeerChunks} | h/body=${s.headingToBodyRatio ?? "n/a"}`
+        `\n[${r.viewport.width}x${r.viewport.height}${r.viewport.isTouch ? " touch" : ""}] blocking=${s.blocking} | should-fix=${s.shouldFix} | notes=${s.notes} | overflow=${s.overflowPx}px | maxCardDepth=${s.maxCardDepth} | CTAs=${s.aboveFoldPrimaryCtas} | chunks=${s.aboveFoldPeerChunks} | h/body=${s.headingToBodyRatio ?? "n/a"} | screens=${s.screens}`
       );
       if (r.findings.length === 0) {
-        console.log("  PASS — 0 ergonomic findings.");
+        console.log("  PASS — 0 findings.");
       } else {
         for (const f of r.findings.slice(0, 18)) {
-          console.log(`  - [${f.severity.toUpperCase()}] (${f.trapId}, Axis ${f.axis}) ${f.element}: ${f.message}`);
+          console.log(`  - [${f.severity.toUpperCase()}] (${f.trapId}, ${f.layer}) ${f.element}: ${f.message}`);
         }
         if (r.findings.length > 18) console.log(`  ... +${r.findings.length - 18} more findings (pass --json for full list)`);
+      }
+      const st = r.structure;
+      if (st.outline.length) {
+        console.log("  Outline: " + st.outline.map((h) => `H${h.level} ${h.text} (screen ${h.screen})`).join(" | "));
+      }
+      if (st.repeated.length) {
+        console.log("  Stated more than once: " + st.repeated.map((f) => `${f.value} x${f.times}`).join(", "));
       }
     }
     console.log(`\nNote: ${reports[0]?.bubbleLevelNote || ""}\n`);

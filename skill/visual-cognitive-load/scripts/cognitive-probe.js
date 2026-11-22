@@ -2,9 +2,11 @@
 // Inject into any live page or run via `scripts/audit.mjs` and call:
 //   window.__cognitiveProbe({ draw: false })
 //
-// Purpose: Objective perceptual & ergonomic telemetry (APCA contrast, invisible
-// boundaries, carditis nesting depth, typography hierarchy & ch measure, hit
-// targets, above-the-fold chunk/CTA competition, ink alignment misses, overflow).
+// Purpose: Objective telemetry, tagged by the layer where each finding is fixed.
+// - Polish: APCA contrast, text size, effective hit areas, invisible boundaries,
+//   ink alignment, reading measure, overflow.
+// - Visual language / form: heading scale, CTA competition, nesting depth.
+// - Structure: page outline, height in screens, figures stated more than once.
 // Never treats deliberate, motivated creative choices as errors — it acts strictly
 // as a carpenter's bubble level to offload mechanical checks.
 
@@ -12,7 +14,8 @@ window.__cognitiveProbe = function (opts = {}) {
   const draw = opts.draw === true;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const isTouch = vw <= 520;
+  const isTouch = window.matchMedia("(pointer: coarse)").matches || vw <= 520;
+  const startScroll = { x: window.scrollX, y: window.scrollY };
 
   document.querySelectorAll("[data-cog-overlay]").forEach((n) => n.remove());
 
@@ -134,15 +137,15 @@ window.__cognitiveProbe = function (opts = {}) {
 
   const findings = [];
   const overlayTargets = [];
-  const push = (severity, trapId, axis, message, el, extra = {}) => {
-    findings.push({ severity, trapId, axis, element: el ? describe(el) : "page", message, ...extra });
+  const push = (severity, trapId, layer, message, el, extra = {}) => {
+    findings.push({ severity, trapId, layer, element: el ? describe(el) : "page", message, ...extra });
     if (el && severity !== "note") overlayTargets.push({ el, severity, trapId, shortTag: extra.shortTag || trapId });
   };
 
   // --- 1. Horizontal Overflow ---
   const overflowPx = Math.round(document.documentElement.scrollWidth - vw);
   if (overflowPx > 2) {
-    push("blocking", "cog/viewport-scale-drift", 5, `Horizontal overflow of ${overflowPx}px at ${vw}px width.`, null, { overflowPx });
+    push("blocking", "cog/viewport-scale-drift", "polish", `Horizontal overflow of ${overflowPx}px at ${vw}px width.`, null, { overflowPx });
   }
 
   // --- 2. APCA Text Legibility, Halation, Typography Scale & Reading Measure ---
@@ -172,22 +175,23 @@ window.__cognitiveProbe = function (opts = {}) {
     else if (txt.length >= 25) fontSizes.body.push(fs);
 
     if (fs < 12) {
-      push("should-fix", "cog/viewport-scale-drift", 5, `Readable text below 12px (${fs.toFixed(1)}px).`, el, { fontSize: fs, shortTag: `${fs.toFixed(0)}px <12px` });
+      push("should-fix", "cog/small-text", "polish", `Readable text below 12px (${fs.toFixed(1)}px).`, el, { fontSize: fs, shortTag: `${fs.toFixed(0)}px <12px` });
     }
+    // Floors from SKILL.md: Lc 75 body, 60 labels, 45 large headings.
     const isUiLabel = Boolean(el.closest("nav, header, button, a, label")) || txt.length < 40;
-    const minLc = isHeading || fs >= 24 ? 45 : isUiLabel ? 55 : 70;
+    const minLc = isHeading || fs >= 24 ? 45 : isUiLabel ? 60 : 75;
     if (absLc < minLc && txt.length >= 3) {
       push(
         absLc < 35 ? "blocking" : "should-fix",
-        "cog/flat-hierarchy",
-        1,
+        "cog/low-contrast",
+        "polish",
         `Low APCA contrast |Lc|=${absLc} (target >=${minLc} for ${fs.toFixed(0)}px/${fw}).`,
         el,
         { lc, absLc, minLc, fontSize: fs, shortTag: `Lc ${absLc} <${minLc}` }
       );
     }
     if (isDarkBg && fg.r >= 252 && fg.g >= 252 && fg.b >= 252 && bg.r <= 5 && bg.g <= 5 && bg.b <= 5 && txt.length >= 40) {
-      push("note", "cog/dark-halation", 5, `Pure #FFF text on #000 dark surface may trigger halation on long copy.`, el, { shortTag: "halation" });
+      push("note", "cog/dark-halation", "polish", `Pure #FFF text on #000 dark surface may trigger halation on long copy.`, el, { shortTag: "halation" });
     }
 
     // Reading measure (ch) for multi-sentence prose blocks
@@ -195,7 +199,7 @@ window.__cognitiveProbe = function (opts = {}) {
       const r = el.getBoundingClientRect();
       const approxCh = Math.round(r.width / (fs * 0.52));
       if (approxCh > 82) {
-        push("should-fix", "cog/viewport-scale-drift", 5, `Prose line width ~${approxCh}ch exceeds comfortable 45–75ch range.`, el, { approxCh, shortTag: `~${approxCh}ch >75ch` });
+        push("should-fix", "cog/viewport-scale-drift", "polish", `Prose line width ~${approxCh}ch exceeds comfortable 45–75ch range.`, el, { approxCh, shortTag: `~${approxCh}ch >75ch` });
       }
     }
   }
@@ -208,7 +212,7 @@ window.__cognitiveProbe = function (opts = {}) {
     push(
       "should-fix",
       "cog/flat-hierarchy",
-      2,
+      "visual language",
       `Weak heading-to-body scale ratio (${maxHeading}px / ${medianBody}px = ${(maxHeading / medianBody).toFixed(2)}x; aim >= 1.5x).`,
       null
     );
@@ -233,7 +237,7 @@ window.__cognitiveProbe = function (opts = {}) {
     const blc = parseRgba(cs.borderLeftColor);
     if (blw >= 2.5 && btw < 1 && brw < 1 && bbw < 1 && blc && blc.a > 0.3) {
       leftStripes++;
-      push("should-fix", "cog/left-stripe-slop", 6, `Single-side left accent stripe (${blw}px) detected.`, el, { shortTag: "left-stripe slop" });
+      push("should-fix", "cog/left-stripe-slop", "visual language",`Single-side left accent stripe (${blw}px) detected.`, el, { shortTag: "left-stripe slop" });
     }
 
     // Detect invisible borders (both APCA and CIE L* too faint, with no real surface step)
@@ -249,7 +253,7 @@ window.__cognitiveProbe = function (opts = {}) {
           push(
             "should-fix",
             "cog/invisible-boundaries",
-            4,
+            "polish",
             `Near-invisible container boundary (border |Lc|=${border.lc}/dL=${border.dL}, surface step dL=${fill.dL}).`,
             el,
             { borderLc: border.lc, borderDL: border.dL, fillDL: fill.dL, shortTag: `borde invisible (dL ${border.dL})` }
@@ -267,7 +271,7 @@ window.__cognitiveProbe = function (opts = {}) {
       }
       if (depth > maxCardDepth) maxCardDepth = depth;
       if (depth >= 3) {
-        push("should-fix", "cog/carditis", 4, `Nested surface/card depth ${depth} (card-in-card clutter).`, el, { depth, shortTag: `carditis (x${depth})` });
+        push("should-fix", "cog/carditis", "form",`Nested surface/card depth ${depth} (card-in-card clutter).`, el, { depth, shortTag: `carditis (x${depth})` });
       }
     }
   });
@@ -277,19 +281,48 @@ window.__cognitiveProbe = function (opts = {}) {
   const interactives = [...document.querySelectorAll(interactiveSel)].filter(shown);
   const aboveFoldPrimaryCtas = [];
 
+  // Effective hit area: the box plus however far beyond it the control still
+  // receives the pointer (a padded wrapper, a pseudo-element extension, a label).
+  // Returns null when the control cannot be sampled (covered or unreachable).
+  const hitArea = (el) => {
+    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const label = el.closest("label");
+    const owns = (x, y) => {
+      if (x < 0 || y < 0 || x >= vw || y >= vh) return false;
+      const hit = document.elementFromPoint(x, y);
+      return Boolean(hit) && (hit === el || el.contains(hit) || (label !== null && label.contains(hit)));
+    };
+    if (!owns(cx, cy)) return null;
+    const reach = (dx, dy, from) => {
+      let d = 0;
+      while (d < 30 && owns(cx + dx * (from + d + 1), cy + dy * (from + d + 1))) d++;
+      return d;
+    };
+    return {
+      width: Math.round(r.width + reach(-1, 0, r.width / 2) + reach(1, 0, r.width / 2)),
+      height: Math.round(r.height + reach(0, -1, r.height / 2) + reach(0, 1, r.height / 2)),
+    };
+  };
+
   interactives.forEach((el) => {
     const cs = getComputedStyle(el);
     const r = el.getBoundingClientRect();
     const minTarget = isTouch ? 44 : 24;
     if (r.width < minTarget || r.height < minTarget) {
-      push(
-        isTouch ? "blocking" : "note",
-        "cog/interaction-dead-ends",
-        5,
-        `Small hit target ${Math.round(r.width)}x${Math.round(r.height)}px (min ${minTarget}px).`,
-        el,
-        { shortTag: `target ${Math.round(r.height)}px <${minTarget}px` }
-      );
+      const hit = hitArea(el) || { width: Math.round(r.width), height: Math.round(r.height) };
+      if (hit.width < minTarget || hit.height < minTarget) {
+        push(
+          isTouch ? "blocking" : "note",
+          "cog/small-target",
+          "polish",
+          `Small hit area ${hit.width}x${hit.height}px (min ${minTarget}px).`,
+          el,
+          { shortTag: `target ${Math.min(hit.width, hit.height)}px <${minTarget}px` }
+        );
+      }
     }
 
     // Check input visibility & label binding
@@ -299,10 +332,10 @@ window.__cognitiveProbe = function (opts = {}) {
       const hasWrapLabel = el.closest("label");
       const hasAria = el.getAttribute("aria-label") || el.getAttribute("aria-labelledby");
       if (!hasForLabel && !hasWrapLabel && !hasAria) {
-        push("blocking", "cog/placeholder-trap", 5, `Form control lacks a bound visible <label> or accessible name.`, el, { shortTag: "sin <label>" });
+        push("blocking", "cog/placeholder-trap", "form",`Form control lacks a bound visible <label> or accessible name.`, el, { shortTag: "sin <label>" });
       }
       if (isTouch && parseFloat(cs.fontSize) < 16) {
-        push("should-fix", "cog/viewport-scale-drift", 5, `Mobile input font-size ${cs.fontSize} (<16px triggers iOS zoom).`, el, { shortTag: "input <16px" });
+        push("should-fix", "cog/small-text", "polish", `Mobile input font-size ${cs.fontSize} (<16px triggers iOS zoom).`, el, { shortTag: "input <16px" });
       }
       const parentBg = el.parentElement ? effectiveBg(el.parentElement) : { r: 255, g: 255, b: 255, a: 1 };
       const ownBg = parseRgba(cs.backgroundColor);
@@ -313,7 +346,7 @@ window.__cognitiveProbe = function (opts = {}) {
         push(
           "blocking",
           "cog/invisible-boundaries",
-          4,
+          "polish",
           `Input control blends into background (fill dL=${fill.dL}, border |Lc|=${border.lc}/dL=${border.dL}).`,
           el,
           { shortTag: "input invisible" }
@@ -323,7 +356,7 @@ window.__cognitiveProbe = function (opts = {}) {
 
     // Check clickable non-semantic div/span
     if ((el.tagName === "DIV" || el.tagName === "SPAN") && el.getAttribute("role") === "button") {
-      push("should-fix", "cog/interaction-dead-ends", 5, `Non-semantic <${el.tagName.toLowerCase()} role="button"> used instead of <button>.`, el, { shortTag: "div role=button" });
+      push("should-fix", "cog/interaction-dead-ends", "polish", `Non-semantic <${el.tagName.toLowerCase()} role="button"> used instead of <button>.`, el, { shortTag: "div role=button" });
     }
 
     // Track salient filled buttons above the fold (luminance pop OR strong chromatic fill)
@@ -337,12 +370,13 @@ window.__cognitiveProbe = function (opts = {}) {
       }
     }
   });
+  window.scrollTo(startScroll.x, startScroll.y);
 
   if (aboveFoldPrimaryCtas.length > 2) {
     push(
       "should-fix",
       "cog/competing-salience",
-      2,
+      "visual language",
       `${aboveFoldPrimaryCtas.length} high-salience CTA buttons compete above the fold (aim for 1 dominant primary).`,
       null,
       { ctas: aboveFoldPrimaryCtas.map((c) => c.text) }
@@ -361,7 +395,7 @@ window.__cognitiveProbe = function (opts = {}) {
     push(
       "should-fix",
       "cog/volume-anxiety",
-      3,
+      "structure",
       `${peerChunks.length} visible peer regions above the fold exceed working-memory sweet spot (<= 4 +/- 1).`,
       null,
       { peerChunkCount: peerChunks.length }
@@ -403,12 +437,62 @@ window.__cognitiveProbe = function (opts = {}) {
     push(
       "note",
       "cog/optical-misalignment",
-      5,
+      "polish",
       `Possible accidental edge drift of ${m.diffPx}px (${m.leftPx}px vs dominant ${m.dominantPx}px in ${m.container}).`,
       null,
       m
     );
   });
+
+  // --- 7. Structure: outline, height in screens, figures stated more than once ---
+  const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  const screenOf = (el) => +((el.getBoundingClientRect().top + window.scrollY) / vh + 1).toFixed(1);
+  const outline = [...document.querySelectorAll('h1, h2, h3, [role="heading"]')]
+    .filter(shown)
+    .slice(0, 40)
+    .map((h) => ({
+      level: /^H[1-6]$/.test(h.tagName) ? +h.tagName[1] : +(h.getAttribute("aria-level") || 2),
+      text: h.textContent.replace(/\s+/g, " ").trim().slice(0, 60),
+      screen: screenOf(h),
+    }));
+
+  // A figure counts with 3+ digits, or 2+ digits and a unit; bare years are skipped.
+  const figureRe = /(\d{1,3}(?:[.,  ]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(\s?[%€$£])?/g;
+  const figures = new Map();
+  const figureWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let textNode;
+  while ((textNode = figureWalker.nextNode())) {
+    const host = textNode.parentElement;
+    if (!host || !shown(host) || host.closest("script, style, time")) continue;
+    const text = textNode.textContent;
+    const unitAfter = /^\s*[%€$£]/.test(host.nextElementSibling?.textContent || "");
+    for (const m of text.matchAll(figureRe)) {
+      const value = m[1].replace(/[  ]/g, ".");
+      const digits = value.replace(/\D/g, "");
+      const hasUnit = Boolean(m[2]) || unitAfter;
+      const isYear = /^(19|20)\d{2}$/.test(value);
+      if (isYear || digits.length < (hasUnit ? 2 : 3)) continue;
+      if (!figures.has(value)) figures.set(value, []);
+      const seen = figures.get(value);
+      if (seen.some((s) => s.el === host)) continue;
+      seen.push({ el: host, screen: screenOf(host), context: text.replace(/\s+/g, " ").trim().slice(0, 48) });
+    }
+  }
+  const repeated = [...figures.entries()]
+    .filter(([, seen]) => seen.length >= 2)
+    .sort((a, b) => b[1].length - a[1].length)
+    .slice(0, 15)
+    .map(([value, seen]) => ({
+      value,
+      times: seen.length,
+      where: seen.slice(0, 6).map((s) => ({ screen: s.screen, context: s.context })),
+    }));
+  repeated
+    .filter((f) => f.times >= 3)
+    .slice(0, 5)
+    .forEach((f) => {
+      push("note", "cog/echo", "structure", `"${f.value}" is stated ${f.times} times on this page.`, null, { value: f.value, times: f.times });
+    });
 
   // Optional visual highlight overlay with inline diagnostic pill tags per element
   if (draw) {
@@ -504,7 +588,10 @@ window.__cognitiveProbe = function (opts = {}) {
       aboveFoldPeerChunks: peerChunks.length,
       alignmentMisses: alignmentMisses.length,
       headingToBodyRatio: maxHeading ? +(maxHeading / medianBody).toFixed(2) : null,
+      screens: +(docHeight / vh).toFixed(1),
+      repeatedFigures: repeated.length,
     },
+    structure: { screens: +(docHeight / vh).toFixed(1), outline, repeated },
     bubbleLevelNote:
       "Objective ergonomic telemetry only — intentional, motivated creative choices override warnings.",
     findings: dedup,

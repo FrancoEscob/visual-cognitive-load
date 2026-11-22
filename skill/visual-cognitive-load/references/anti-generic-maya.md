@@ -1,6 +1,6 @@
 # Anti-Generic Craft & MAYA (Low Cognitive Load Without SaaS Slop)
 
-Read this reference in **Branch A (Design / Redesign)** or whenever a screen feels either generic/template-like or overly theatrical.
+Read this reference when the brief opens **visual language** (a new product, a restyle), or when a screen reads as generic or theatrical. When visual language is closed, the product's existing system outranks every default here.
 
 ## Core Thesis: Separate Clarity from Generic Templates
 
@@ -65,9 +65,9 @@ Every section or domain entity must be recognizable **by silhouette and composit
 - **Forms, onboarding & e-commerce:** Product imagery or current step owns the stage, selectors show clear active state, and persistent summaries/progress stay visible without competing with the active input.
 
 ### 3-Layer Progressive Disclosure (Viewport Discipline)
-1. **Above the fold (Layer 1 — Decide / Orient in <= 1.5s):** Only the primary message, focal visual/status, and 1 dominant next step (`<= 4 +/- 1` chunks).
-2. **Below the fold (Layer 2 — Scroll for Depth):** Supporting KPIs, full metrics, explanations, proof, or comparisons — each scroll band holds its own clear focus without echoing Layer 1.
-3. **On-demand (Layer 3 — Click for Detail):** Secondary queues (*"67 pending"*), settings, help chat, advanced filters, and raw tables live inside drawers, popovers, accordions, or subviews with clear *information scent*.
+1. **First glance (decide and orient):** Only the primary message, focal visual/status, and 1 dominant next step (`<= 4 +/- 1` chunks).
+2. **On scroll (depth):** Supporting KPIs, full metrics, explanations, proof, or comparisons — each scroll band holds its own clear focus without echoing the first glance.
+3. **On demand (detail):** Secondary queues (*"67 pending"*), settings, help chat, advanced filters, and raw tables live inside drawers, popovers, accordions, or subviews with clear *information scent*.
 
 ---
 
