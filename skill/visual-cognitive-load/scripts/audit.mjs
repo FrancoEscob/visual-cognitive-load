@@ -23,8 +23,21 @@ const flag = (name) => {
 };
 const flagAll = (name) => args.flatMap((a, i) => (a === name && args[i + 1] ? [args[i + 1]] : []));
 const targetArg = args.find((a, i) => !a.startsWith("--") && !valueFlags.has(args[i - 1]));
+const help = `Usage: node audit.mjs <url-or-html-file> [options]
+
+  --widths 390,1440        Widths to measure. Widths up to 520 run as a touch phone.
+  --scope "<selector>"     Measure only inside this element.
+  --screenshots <dir>      Save the first screenful and the full page, with findings outlined.
+  --json                   Print the full report as JSON.
+  --cookie name=value      Send a cookie with the page (repeatable): a session for pages behind a login.
+  --storage-state <file>   Use a saved browser session (Playwright storage state: cookies and localStorage).
+  --help                   Show this help.`;
+if (args.includes("--help") || args.includes("-h")) {
+  console.log(help);
+  process.exit(0);
+}
 if (!targetArg) {
-  console.error('Usage: node audit.mjs <url-or-file> [--widths 390,1440] [--screenshots <dir>] [--json] [--scope "<selector>"] [--cookie name=value] [--storage-state <file.json>]');
+  console.error(help);
   process.exit(1);
 }
 

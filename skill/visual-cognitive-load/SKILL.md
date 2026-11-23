@@ -10,18 +10,9 @@ description: >-
 
 A screen costs its reader effort twice: once for the task itself, and once for the way the screen presents it. This skill is about removing the second cost while the product stays recognizably itself.
 
-Read it as a way of working, not a procedure. You already know how to design and build interfaces. What follows is what tends to go wrong when an agent does it, a vocabulary that prevents it, and the few numbers worth measuring.
+Read it as a way of working, not a procedure. You already know how to design and build interfaces. What follows is a vocabulary for locating problems, what is the owner's to decide, and the few numbers worth measuring.
 
 Scale all of it to the request. Someone who asks for one label to be easier to read wants that label fixed and checked. Someone who says a screen feels like too much is asking for everything below. When unsure how much applies, weigh what a wrong call would cost: a change that is cheap to see and undo can simply be made, and one that moves what people rely on deserves evidence, a conversation and something to look at first.
-
-## Why interface work goes wrong
-
-Four failures account for most bad outcomes. The rest of this guide exists to avoid them.
-
-- **Judging from code.** How hard a screen is to read only shows when it is rendered, at the sizes and in the states people actually meet.
-- **Fixing in the wrong layer.** Re-spacing or recoloring a screen whose trouble is its organization leaves the trouble intact. Restyling a screen whose trouble is small spends its identity for nothing.
-- **Deciding what belongs to the owner.** What the product must keep, what matters most on a screen, and what may be removed are theirs to say. An agent that guesses either rebuilds what the owner loved or polishes what they wanted rethought.
-- **Showing more than the decision.** A mockup that redraws the product gets built literally, approximations included.
 
 ## Layers
 
@@ -35,29 +26,20 @@ A screen is five layers, deep to shallow. They give you a place to put each prob
 | **Visual language** | The identity: palette, typefaces, texture, signature | A look any product could wear |
 | **Polish** | Spacing, contrast, sizes, alignment | Helper text too faint to read |
 
-A problem is fixed at its cause, which is the deepest layer it lives in. Work from there outward, because polishing something that is about to move is wasted.
+A problem is fixed at its cause, which is the deepest layer it lives in. Work from there outward, because polishing something that is about to move is wasted. The reverse holds too: restyling a screen whose trouble is small spends its identity for nothing.
 
 Emphasis belongs to structure. What a screen puts first is a decision about order, drawn with the scale, weight and color the product already has. That keeps hierarchy fixable when the owner wants the look left alone.
 
 ## Look first
 
-The render is the evidence, and code only explains it. Capture the real screen at the sizes and in the states that matter for this request, and say what you could not see instead of inferring it.
-
-- At phone widths, emulate touch. Many products size their targets only for touch, so a desktop browser narrowed to a phone measures the wrong thing.
-- A capture can mislead: an animation caught halfway, a fixed bar stamped over content, a blank tail. Confirm in the page before calling something a finding.
-- Check each theme the product offers, since contrast problems often live in only one.
+The render is the evidence, and code only explains it. Capture the real screen the way people meet it: their sizes, their kind of input, their themes, the states they land in. Say what you could not see instead of inferring it, and when a capture shows something odd, check the page before calling it a finding.
 
 The probe takes the mechanical measuring off your hands. It reports contrast grouped by color pair, text sizes, hit areas, overflow, the page outline, its height in screens, figures stated more than once, and what is loud in the first screenful.
 
+Run it on its own, or inject `scripts/cognitive-probe.js` into a browser session you are already driving and call `window.__cognitiveProbe()`:
+
 ```sh
-node <skill-dir>/scripts/audit.mjs <url-or-file> [--widths 390,1440] [--screenshots <dir>] [--scope "<selector>"] [--json]
-```
-
-For a page behind a login, pass the session with `--cookie name=value` or `--storage-state <file>`, or inject the probe into a browser you have already signed in to:
-
-```js
-await page.addScriptTag({ path: "<skill-dir>/scripts/cognitive-probe.js" });
-const report = await page.evaluate(() => window.__cognitiveProbe({ scope: "main" }));
+node <skill-dir>/scripts/audit.mjs <url-or-file>   # --help lists the options
 ```
 
 It measures; it does not judge. A motivated design choice outranks any note it prints, and it sees polish far better than structure, so what the screen puts first is still yours to read from the captures.
@@ -100,7 +82,7 @@ When the request and the product already settle the brief, go to work. When the 
 
 ## The proposal
 
-A proposal shows the decision and nothing else. Whatever is not being decided appears exactly as the product has it, or is left out. A redrawn approximation of the product's look is new visual language that nobody asked for, and it is what gets copied into the build.
+A proposal shows the decision and nothing else. Whatever is not being decided appears exactly as the product has it, or is left out. Whoever builds from a proposal builds what it shows, so anything in it that was not decided becomes a decision by accident.
 
 When you have the product's code, the cheapest faithful proposal is usually the product itself: its real pieces rearranged behind a temporary switch, or the live page rearranged in the browser, captured at real size and measured. When there is no product yet, plain blocks sized to their real content serve the same purpose. Offer two or three options when the direction is open, with your pick and its cost.
 
