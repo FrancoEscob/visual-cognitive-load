@@ -70,7 +70,6 @@ Consult this reference when justifying design trade-offs, resolving edge cases (
     1. **Information Amount:** Element/word count and color variety.
     2. **Information Organization:** Number of distinct alignment axes (fewer shared edges = lower entropy; backing `gridlines`), symmetry, and whitespace balance.
     3. **Information Discriminability:** Figure-ground separation, contour congestion, and feature congestion (Rosenholtz).
-  - **LLM Visual Plausibility Fallacy (2024–2026 Text-to-UI empirical studies):** Raw AI UIs appear polished at a glance yet score worse on perceived cognitive load, visual clutter, and micro-hierarchy than expert designs.
 
 ---
 
@@ -89,7 +88,7 @@ Consult this reference when justifying design trade-offs, resolving edge cases (
   - `Lc 75`: Minimum for body text and for any text under `14px`.
   - `Lc 60`: Labels at `14px` and up, secondary readable content, navigation links, subheadings.
   - `Lc 45`: Large headlines (`>= 24px` bold / `>= 36px` normal) and detailed icons.
-  - `Lc 30`: Spot text, disabled states, subtle helper captions (never essential copy).
+  - `Lc 30`: Disabled states and text the reader never needs in order to decide. Anything they do need follows the size rules above.
   - `Lc 15`: Minimum threshold for structural non-text boundaries; **`< Lc 15` reads as invisible**.
 
 ---

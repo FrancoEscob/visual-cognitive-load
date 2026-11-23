@@ -8,141 +8,137 @@ description: >-
 
 # Visual Cognitive Load
 
-Remove the effort a screen adds on top of the task itself, and keep the product's identity.
+A screen costs its reader effort twice: once for the task itself, and once for the way the screen presents it. This skill is about removing the second cost while the product stays recognizably itself.
 
-## How to use this guide
+Read it as a way of working, not a procedure. You already know how to design and build interfaces. What follows is what tends to go wrong when an agent does it, a vocabulary that prevents it, and the few numbers worth measuring.
 
-The process below is the full path for an open request such as "improve this screen". A request arrives with part of the **brief** already written, and each step does only the work the request leaves open. "Raise this label's contrast" names the piece, the layer and the change: look at that piece, change it, check it. Judge how much applies by what a wrong call would cost: a change that is cheap to see and undo needs little process; one that moves what people rely on needs all of it.
+Scale all of it to the request. Someone who asks for one label to be easier to read wants that label fixed and checked. Someone who says a screen feels like too much is asking for everything below. When unsure how much applies, weigh what a wrong call would cost: a change that is cheap to see and undo can simply be made, and one that moves what people rely on deserves evidence, a conversation and something to look at first.
 
-The brief is live. When the owner corrects course at any point, including after seeing the result, update the line it touches and return to the earliest step that line feeds.
+## Why interface work goes wrong
+
+Four failures account for most bad outcomes. The rest of this guide exists to avoid them.
+
+- **Judging from code.** How hard a screen is to read only shows when it is rendered, at the sizes and in the states people actually meet.
+- **Fixing in the wrong layer.** Re-spacing or recoloring a screen whose trouble is its organization leaves the trouble intact. Restyling a screen whose trouble is small spends its identity for nothing.
+- **Deciding what belongs to the owner.** What the product must keep, what matters most on a screen, and what may be removed are theirs to say. An agent that guesses either rebuilds what the owner loved or polishes what they wanted rethought.
+- **Showing more than the decision.** A mockup that redraws the product gets built literally, approximations included.
 
 ## Layers
 
-A screen is five layers, deep to shallow.
+A screen is five layers, deep to shallow. They give you a place to put each problem and a way to say what a change may touch.
 
 | Layer | Holds | A problem that lives here |
 |---|---|---|
-| **Content** | Which information and actions exist, and the words they use | A figure with nothing to judge it against |
-| **Structure** | Order, grouping, emphasis, what is said once, what sits at first glance / on scroll / on demand | The same alert stated in four blocks |
-| **Form** | The shape and behavior of each piece: card, row, bar, table, chart, control | A work queue drawn like a metric |
+| **Content** | Which information and actions exist, and the words they use | A price with nothing to compare it to |
+| **Structure** | Order, grouping, emphasis, what is said once, what waits behind a scroll or a click | A checkout that asks for the card before showing the total |
+| **Form** | The shape and behavior of each piece: card, row, table, chart, control | A to-do queue drawn like a statistic |
 | **Visual language** | The identity: palette, typefaces, texture, signature | A look any product could wear |
-| **Polish** | Spacing, contrast, sizes, alignment | A label at `Lc 44` |
+| **Polish** | Spacing, contrast, sizes, alignment | Helper text too faint to read |
 
-**Fix a problem at its cause: the deepest layer it lives in.** Polishing a screen whose problem is structure leaves the problem in place; restyling a screen whose problem is polish spends the identity for nothing.
+A problem is fixed at its cause, which is the deepest layer it lives in. Work from there outward, because polishing something that is about to move is wasted.
 
-**Emphasis is structure.** What wins the first glance is decided in structure and drawn with the scale, weight and color the visual language already has, so it stays open when the identity is closed.
+Emphasis belongs to structure. What a screen puts first is a decision about order, drawn with the scale, weight and color the product already has. That keeps hierarchy fixable when the owner wants the look left alone.
 
-## Process
+## Look first
 
-### 1. Look
+The render is the evidence, and code only explains it. Capture the real screen at the sizes and in the states that matter for this request, and say what you could not see instead of inferring it.
 
-Gather the evidence that exists before asking anything it already answers. Cover the area the request names and what surrounds it; the whole screen when it names none.
+- At phone widths, emulate touch. Many products size their targets only for touch, so a desktop browser narrowed to a phone measures the wrong thing.
+- A capture can mislead: an animation caught halfway, a fixed bar stamped over content, a blank tail. Confirm in the page before calling something a finding.
+- Check each theme the product offers, since contrast problems often live in only one.
 
-- **Code,** where you have it: components, design system and tokens, data, and what this screen shares with others.
-- **Render:** screenshots of the real screen at the sizes that matter (default `390`, `1440`, `2560`), through its whole scroll, and in the states that stress it: empty, overloaded, long text. The render is the evidence; code only explains it. Mark whatever you could read only in code, and ask the owner for those captures in step 2.
-- **Probe:** run it on the render. It measures polish (contrast, sizes, hit areas, overflow) and reports structure (page outline, height in screens, figures stated more than once).
-  ```sh
-  node <skill-dir>/scripts/audit.mjs <url-or-file> [--widths 390,1440,2560] [--screenshots <dir>] [--json]
-  ```
-  For a page behind a login, inject [`scripts/cognitive-probe.js`](scripts/cognitive-probe.js) into your own signed-in browser session and call `window.__cognitiveProbe()`.
-  Read it as a bubble level: it reports facts, and a motivated design choice outranks a warning.
+The probe takes the mechanical measuring off your hands. It reports contrast grouped by color pair, text sizes, hit areas, overflow, the page outline, its height in screens, figures stated more than once, and what is loud in the first screenful.
 
-When the screen does not exist yet, the evidence is the task, the domain, the data it will show and whatever product surrounds it (design system, neighboring screens); the inventory lists the pieces the screen will need.
+```sh
+node <skill-dir>/scripts/audit.mjs <url-or-file> [--widths 390,1440] [--screenshots <dir>] [--scope "<selector>"] [--json]
+```
 
-Write two things:
+For a page behind a login, pass the session with `--cookie name=value` or `--storage-state <file>`, or inject the probe into a browser you have already signed in to:
 
-1. **Inventory:** one row per piece the person meets in that area, shell included; for a flow, one block of rows per step — *piece · the question it answers for the person · where (first glance / scroll / on demand) · form · times the same fact is stated across the area*.
-2. **Findings:** each with its layer, its evidence (a measurement, a place in a capture), and a trap ID from [`references/llm-traps.md`](references/llm-traps.md) when one fits.
+```js
+await page.addScriptTag({ path: "<skill-dir>/scripts/cognitive-probe.js" });
+const report = await page.evaluate(() => window.__cognitiveProbe({ scope: "main" }));
+```
 
-Ask each layer its questions. For a request that names its layer, ask that layer and the ones below it, where the cause may sit.
+It measures; it does not judge. A motivated design choice outranks any note it prints, and it sees polish far better than structure, so what the screen puts first is still yours to read from the captures.
 
-| Layer | Ask of the screen |
-|---|---|
-| Polish | Do the [floors](#floors) hold at every size? |
-| Visual language | Does the identity live in atmosphere, type and one or two signatures, or could any product wear it? |
-| Form | Can each kind of thing be told apart by its silhouette? Does each control show what it does and confirm that it worked? Does each chart encode its task? |
-| Structure | In a squint of the first screenful, does one thing win, and is it the answer to the person's first question? Is each thing said once? Is every label against its value? Is each group built around one decision? Does every trigger say what it opens? Does any decision zone ask a newcomer to weigh more than `4 ± 1` unfamiliar peer chunks (ordered lists and expert tables are exempt)? |
-| Content | Does every piece, and every step of a flow, earn its place for this person's decision? Can every figure be judged against a target, a period or a threshold? Are the words the person's own? Is anything they need missing? |
+For anything larger than a single piece, write down what is on the screen: each piece, the question it answers for the reader, and where else the same fact is told. Structural problems stay invisible until they are listed.
 
-- Forms, onboarding, multi-step flows or charts in scope: read [`references/forms-and-data.md`](references/forms-and-data.md) before diagnosing, and apply it again when building.
-- For primary citations and edge cases (dark mode, expert lists, dense data): read [`references/cognitive-science.md`](references/cognitive-science.md).
+## What costs a reader effort
 
-**Done when** the captures, the probe run and the inventory cover the area and sizes in play, what you could not get is listed to request from the owner, and every finding names its layer and evidence.
+These are the mechanisms. Each one shows up differently on a form, a dashboard or a landing page, and you can recognize the instances yourself.
 
-### 2. Ask
+- **Hunting.** Nothing wins the first glance, or several things compete for it, so the reader has to work out where to start.
+- **Holding.** The reader must keep something in mind to make sense of something else: too many unfamiliar options at one level, a label far from its value, a legend far from its line, a step that depends on remembering an earlier one.
+- **Re-checking.** The same fact told in several places makes the reader verify that the copies agree. Repetition the design intends is different: a headline that states the key figure, or a status word that backs up a color, is doing a job.
+- **Decoding.** Jargon, a figure with nothing to judge it against, different kinds of things drawn alike, a chart whose encoding does not match the question.
+- **Guessing.** A control that does not say what it does or whether it worked, or a trigger that hides what it opens.
+- **Straining.** Text too faint or too small, targets too small to hit, a layout that breaks at some size.
 
-Send the owner one message in their everyday words, describing what they will see: the captures, the findings that matter most (five at most), and the questions below. Layers and trap IDs stay in your notes. When the diagnosis finds nothing serious, say so: leaving the screen as it is is a valid recommendation.
+For forms, onboarding, multi-step flows and charts, [`references/forms-and-data.md`](references/forms-and-data.md) holds the specifics. For sources and edge cases (dark mode, expert lists, dense data), see [`references/cognitive-science.md`](references/cognitive-science.md).
 
-Ask what the request and the repo leave unanswered:
+## The brief
 
-- What feels off, noisy or tiring here? What do you like and want kept?
-- Who opens this, and to decide what?
+Four things belong to the owner. A request usually settles some of them, the product settles others, and the rest you ask.
 
-Then propose the **brief**. A line the request already settles is stated; every other line carries your recommendation, worded so that "yes" accepts it.
+1. **Where.** The piece, screen or flow, and the sizes it must serve.
+2. **What is free and what stays.** Which layers may change, which specific things stay whatever happens, and whether content may be merged, moved behind a click or removed.
+3. **What comes first.** What the reader should see first and do next. Often these are a pair, such as a figure that says how bad and the action that fixes it.
+4. **How far.** A diagnosis, options to choose from, or the finished change.
 
-1. **Where:** the piece, screen or flow, and the sizes it must serve.
-2. **Free and untouchable:** which layers are open, which specific things stay whatever happens, and whether content may be merged, moved behind a click, or removed.
-3. **What must win:** the one thing that wins when not everything fits.
-4. **Deliverable:** a diagnosis, options to choose from, or the finished change.
+Ask after you have looked, so the owner answers about something concrete. Send one message in their everyday words, with the captures and the few findings that matter most, and word each recommendation so that "yes" accepts it. When the owner or the repository already has a format for agreements, write the brief in that format.
 
-Recommend from the diagnosis: open the layers where the findings live; keep the identity, every piece of information reachable, and whatever is shared with other screens (the shell, shared components) as it is, unless the request names them. When findings live in a layer the request keeps closed, say so with the evidence: the owner decides whether to open it.
+Two questions only the owner can answer, and they are worth asking openly: what feels off or tiring here, and which things about how this looks or works are not negotiable. A guess at the second is how identities get broken.
 
-When the request settles all four lines and the diagnosis agrees, go straight to the work. When the deliverable is a diagnosis, this message is the deliverable, and it ends with the brief you would recommend for the fix.
+Recommend from what you found. Open the layers where the causes are. Leave the identity, every piece of information, and whatever other screens share (the shell, shared components) as they are unless the request names them. When your strongest finding sits somewhere the request did not open, whether a closed layer, a neighboring section or a shared piece, say so with the evidence and let the owner decide.
 
-In an autonomous run with no owner present, your recommended brief stands, with Where limited to what you saw rendered: record it at the top of your output as assumed.
+Promise numbers only after measuring. "It fits in the first screen" or "half as long" is a target to take from a measured proposal.
 
-**Done when** the owner has confirmed the four lines or handed you the choice. "Assumed" is valid only in an autonomous run.
+The brief stays live. When the owner corrects course, even after seeing the result, change the line it touches and go back to whatever depended on it.
 
-### 3. Propose
+When the request and the product already settle the brief, go to work. When the diagnosis finds nothing serious, say so: leaving a screen alone is a valid recommendation. With no owner to answer, your recommended brief stands, limited to what you actually saw rendered; record it at the top of your output as assumed.
 
-A proposal renders only the open layers, true to scale, so the decision is the one thing on the page. A closed layer is shown by the product itself (its own components, or crops of its captures) or left out as plain blocks: a hand-drawn approximation of the identity is new visual language, which the brief has not opened.
+## The proposal
 
-- **Content open:** the inventory with each piece marked keep, merge, move behind a click or remove, plus what is added.
-- **Structure open:** the real pieces rearranged, or plain blocks sized to their real volume (a twelve-row table reads as twelve rows) with the real labels and figures; current beside proposed, with what moved or merged marked; two or three options when the direction is open.
-- **Form open:** the piece in variants built from the product's own components.
-- **Visual language open:** a direction on one representative piece before any full screen. Read [`references/anti-generic-maya.md`](references/anti-generic-maya.md).
-- **Only polish open, or the deliverable is a diagnosis:** skip this step.
+A proposal shows the decision and nothing else. Whatever is not being decided appears exactly as the product has it, or is left out. A redrawn approximation of the product's look is new visual language that nobody asked for, and it is what gets copied into the build.
 
-**Done when** the owner has chosen or handed you the choice. In an autonomous run, record your choice and its reason.
+When you have the product's code, the cheapest faithful proposal is usually the product itself: its real pieces rearranged behind a temporary switch, or the live page rearranged in the browser, captured at real size and measured. When there is no product yet, plain blocks sized to their real content serve the same purpose. Offer two or three options when the direction is open, with your pick and its cost.
 
-### 4. Build
+Show a proposal before building whenever the structure or form of something people rely on is changing, even if the finished change was requested, because a rebuild after "this is not what I meant" costs more than a look. Skip it when only polish is in play.
 
-Work the open layers deepest first: content, structure, form, visual language, polish. Build in the real product with its own components and real data; every closed layer comes from what exists.
+## Build and check
 
-With visual language open, apply the framing and the four craft checks in [`references/anti-generic-maya.md`](references/anti-generic-maya.md).
+Build in the real product, with its own components and data, deepest layer first. Remove whatever scaffolding the proposal needed.
 
-**Done when** every finding inside the brief is implemented in the product, and the product builds and renders without errors.
+The work is done when:
 
-### 5. Verify
+- the same captures, taken again, show the change;
+- what should come first does, in a squint of the first screenful;
+- what was to stay is unchanged, side by side with the before;
+- the change is visible in the layers the brief opened, and if the after reads like the before, you say whether the work is unfinished or the brief was wrong;
+- the product's own checks pass, or you say which you could not run;
+- your report tells the owner what changed, what you left and why, including findings that fell outside the brief.
 
-1. Capture the same sizes and states again, rerun the probe, and refill the inventory.
-2. **Floors:** they hold at every agreed size; any the owner chose to keep below is listed as an accepted exception.
-3. **Findings:** each one is resolved, or left with its reason (outside the brief, owner's choice).
-4. **Untouchable:** unchanged, side by side with the before captures.
-5. **What must win:** it wins a squint of the first screenful.
-6. **The change shows in the layers the brief opened.** With structure open, the after inventory differs from the before in order, grouping or times stated. An after that reads like the before means the work is unfinished or the brief was wrong: say which.
+## Minimums worth measuring
 
-Report the before and after captures, the changes by layer, and what was left and why.
+These are roughly where reading and tapping start to fail for many people. Use them as the bar for what you add or change, and as findings about what already exists.
 
-**Done when** every check above is answered with evidence.
+- **Text size:** 12px and up; 16px in touch inputs, since iOS zooms the page below that.
+- **Contrast (APCA):** `Lc 75` for running text and for anything under 14px, `Lc 60` for larger labels and headings, `Lc 45` for large headings (24px bold or 36px). Container and input edges `Lc 15`, or a lightness step of 12.
+- **Color is never the only carrier** of a state: pair it with a word, an icon or a shape.
+- **Hit areas:** 44px on touch, 24px with a pointer.
+- **Layout:** no horizontal scroll or overlap at any size in play; running text 45 to 75 characters wide.
 
-## Floors
+They bend in three situations, and each time the decision is the owner's.
 
-Perceptual and ergonomic minimums, measured on the render. Your own changes always meet them. An identity that already sits below one is the owner's call: raise it as a finding, change it only when they open it, and record the exception when they keep it.
+- **Rank.** Contrast is also how a screen says what is secondary. When reaching a minimum would lift a secondary text to the brightness of a primary one, do not take that step on your own. Offer the choice: a larger or heavier text at the lower contrast, or the smaller step as a recorded exception.
+- **The product's own rules.** When the product validates contrast or type with another model (WCAG ratios per token, a fixed type scale), keep the role it gives each token and report the gap once, per color pair, as a finding about the whole product.
+- **An identity below a minimum.** That is a finding for the owner. Change it when they open it, and record the exception when they keep it.
 
-1. **Legibility:** text `>= 12px` (`16px` in touch inputs); APCA `|Lc| >= 75` for body copy and for any text under `14px`, `>= 60` for larger labels and headings, `>= 45` for large headings (`24px` bold or `36px`); container and input boundaries `>= Lc 15` or CIE `dL* >= 12`.
-2. **Signal:** every state carried by color is also carried by text, an icon or a shape.
-3. **Reach:** hit areas `>= 44px` on touch and `>= 24px` on pointer; native controls with a visible bound label, a visible focus ring, and full keyboard reach.
-4. **Layout holds:** no horizontal scroll, clipping or overlap at any agreed size; prose within `45–75ch`.
-5. **States:** resting, hover, pressed, focus and disabled on controls; loading, empty and error on data views.
+## Opening the visual language
 
-## Priority
-
-1. The brief.
-2. The floors, unless the brief excepts one by name.
-3. The product's existing design system.
-4. Defaults in this skill and its references: each is a default with a reason, and a stronger reason overrides it.
+When the brief opens the look itself, for a new product or a restyle, read [`references/anti-generic-maya.md`](references/anti-generic-maya.md) before choosing anything.
 
 ## Handoffs
 
-This skill owns diagnosis, brief, structure and clarity. When these skills are installed, hand them their part: motion (`animate`, `emil-design-eng`), pixel-edge alignment (`gridlines`), stress and touch QA (`break-ui`, `mobile-native`), flow execution tests (`e2e`).
+This skill covers diagnosis, the brief, structure and clarity. Where these skills are installed, hand them their part: motion (`animate`, `emil-design-eng`), pixel-edge alignment (`gridlines`), stress and touch QA (`break-ui`, `mobile-native`), flow tests (`e2e`).

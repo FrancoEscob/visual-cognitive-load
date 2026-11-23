@@ -15,7 +15,8 @@ Combina dos capas:
 | `bench/ronda1/` | Benchmark 1: 3 modelos × 2 esfuerzos × con/sin skill, haciendo una pantalla desde cero. Reporte en `report.html`. |
 | `bench/ronda2-fallida/` | Benchmark 2, cancelado. Se guarda como lección: ver `historial/HISTORIA.md`. |
 | `bench/ronda3/` | Benchmark 3: Opus 5.5 y Fable 5.2, con/sin skill, mejorando la pantalla Negocio real de DashboardM. Brief y notas de cada corrida. |
-| `historial/` | `HISTORIA.md` (qué pasó, qué se decidió y qué sigue) y `chat-gemini.md` (la conversación completa del tramo con Gemini). |
+| `bench/ronda4/` | Benchmark 4: cuatro pedidos distintos sobre Negocio con Opus 5.5 usando la skill, con un agente haciendo de dueño. Notas de entorno y la crítica de cada agente. |
+| `historial/` | `HISTORIA.md` (rondas 1 a 3), `DISCUSION-V2.md` (por qué se rehízo), `RONDA-4.md` (la prueba con agentes y la versión 3) y `chat-gemini.md`. |
 
 ## Instalar la skill en Linux
 
