@@ -1,33 +1,46 @@
-# visual-cognitive-load
+# visual-cognitive-load (V5)
 
-Skill de diseño de interfaces para agentes (Claude Code, Codex, Antigravity) centrada en **carga cognitiva**: diseñar, rediseñar o auditar pantallas (SaaS, dashboards, landings, formularios, onboarding) para que se entiendan rápido, sin caer en plantillas genéricas.
+Skill de diseño de interfaces y microcopy para agentes de código (Claude Code, Codex, Antigravity, Cursor) enfocada en reducir **carga cognitiva extrínseca** sin empujar a plantillas genéricas de IA.
 
-Combina dos capas:
-- **Criterio** (no determinista): dirección de arte, identidad y novedad. Se apoya en el principio MAYA y en el paper de DRS 2024 sobre equilibrar la carga cognitiva en el trabajo de diseño.
-- **Medición** (determinista): un probe que corre en el navegador real y mide contraste APCA, jerarquía, longitud de línea, toques chicos, anidamiento de tarjetas y desbordes. La idea viene del método de `pritamux/gridlines`.
+Combina criterio operativo y medición real en navegador:
+- **5 modos dinámicos:** `Design`, `Redesign`, `Polish`, `Audit / Review` y `UI Copy` (escalados al riesgo del cambio, sin ceremonias rígidas).
+- **5 capas de causa raíz:** `Content` → `Structure` → `Form & Interaction` → `Visual language` → `Polish`, respetando la identidad visual cerrada de productos existentes.
+- **6 mecanismos cognitivos + ciencia con excepciones reales:** Hunting, Holding, Re-checking, Decoding, Guessing, Straining — con límites reales (Sweller, Cowan, Seow en tablas expertas, Piepenbrock en modo oscuro, MAYA, APCA).
+- **Dashboards y tablas (Knaflic / Tufte / Cleveland & McGill):** títulos con conclusión, leyendas integradas, gris + 1 acento y reducción de carditis.
+- **Microcopy sin slop (`unslop`):** elimina frases genéricas de IA y copy redundante sin aplanar la voz del producto.
+- **Sonda DOM cero dependencias (`scripts/audit.mjs` + `scripts/cognitive-probe.js`):** corre sobre Chrome/Chromium local por CDP en varios anchos (emulando touch en móvil) y mide contraste perceptual APCA (`Lc`), áreas táctiles reales (`elementFromPoint`), desbordes, bordes fantasma, anidamiento de contenedores, cifras repetidas y competencia en la primera pantalla.
 
-## Qué hay acá
+## Estructura
 
-| Carpeta | Qué es |
+| Ruta | Qué contiene |
 |---|---|
-| `skill/visual-cognitive-load/` | La skill instalable: `SKILL.md`, `references/` y `scripts/` (`audit.mjs` + `cognitive-probe.js`). |
-| `research/` | El dossier (`research-visual-cognitive-load.md`), la nota de handoff, el chat original de Linux, el paper de DRS 2024, las skills y fuentes que se estudiaron (`fuentes/`) y la prueba A/B con sus capturas. |
-| `bench/ronda1/` | Benchmark 1: 3 modelos × 2 esfuerzos × con/sin skill, haciendo una pantalla desde cero. Reporte en `report.html`. |
-| `bench/ronda2-fallida/` | Benchmark 2, cancelado. Se guarda como lección: ver `historial/HISTORIA.md`. |
-| `bench/ronda3/` | Benchmark 3: Opus 5.5 y Fable 5.2, con/sin skill, mejorando la pantalla Negocio real de DashboardM. Brief y notas de cada corrida. |
-| `bench/ronda4/` | Benchmark 4: cuatro pedidos distintos sobre Negocio con Opus 5.5 usando la skill, con un agente haciendo de dueño. Notas de entorno y la crítica de cada agente. |
-| `historial/` | `HISTORIA.md` (rondas 1 a 3), `DISCUSION-V2.md` (por qué se rehízo), `RONDA-4.md` (la prueba con agentes y la versión 3) y `chat-gemini.md`. |
+| `skill/visual-cognitive-load/SKILL.md` | Protocolo principal (5 modos, 5 capas, Surface Intent, pisos medibles y sonda). |
+| `skill/visual-cognitive-load/references/` | Referencias por dominio: `dashboards-and-tables.md`, `interactions-and-flows.md`, `ui-copy-unslop.md`, `anti-generic-maya.md`, `ai-ui-traps.md`, `cognitive-science.md`. |
+| `skill/visual-cognitive-load/scripts/` | Sonda DOM cero dependencias (`audit.mjs` + `cognitive-probe.js`). |
+| `historial/` | Evolución de V1 a V5 (`V5-DISENO.md`, `HISTORIA.md`, `DISCUSION-V2.md`, `RONDA-4.md`). |
+| `research/` | Síntesis de fuentes (`enrico-tartarotti/distilled-insights.md`, `skills-sh/distilled-skills-sh.md`, guías y dossier original). |
 
-## Instalar la skill en Linux
+## Instalación
 
 ```bash
 git clone https://github.com/FrancoEscob/visual-cognitive-load.git ~/Projects/visual-cognitive-load
+
+# Claude Code
 ln -s ~/Projects/visual-cognitive-load/skill/visual-cognitive-load ~/.claude/skills/visual-cognitive-load
-# Codex / Antigravity: el mismo enlace en su carpeta de skills, si se usan.
+
+# Codex / Antigravity / otros agentes que leen .agents/skills
+ln -s ~/Projects/visual-cognitive-load/skill/visual-cognitive-load ~/.codex/skills/visual-cognitive-load
 ```
 
-El probe necesita Node y un Chrome o Chromium local: `node skill/visual-cognitive-load/scripts/audit.mjs <url-o-archivo> [--widths 390,1440,2560] [--screenshots <dir>] [--json]`.
+### Uso de la sonda DOM
 
-## Fuente de verdad
+Requiere Node 22+ y Chrome/Chromium/Edge local (sin instalar dependencias):
 
-En Windows, la skill vive en `C:\Users\Franco\Projects\skills\visual-cognitive-load`, enlazada a `~/.claude/skills`. Ese es el original, y esta copia salió de ahí el 22/11/2026. De acá en adelante conviene editar en este repo y enlazar la skill desde acá en las dos máquinas.
+```bash
+node skill/visual-cognitive-load/scripts/audit.mjs <url-o-archivo> \
+  --widths 390,1440,2560 \
+  --screenshots ./audit-shots \
+  --json
+```
+
+Para páginas detrás de login, pasá `--cookie name=value` o `--storage-state <playwright-state.json>`.
