@@ -2,7 +2,8 @@
 // Runs `cognitive-probe.js` on a page at several widths through local Chrome/Edge (CDP, zero dependencies).
 //
 //   node audit.mjs <url-or-html-file> [--widths 390,1440] [--screenshots <dir>] [--json]
-//                  [--scope "<css selector>"] [--cookie name=value]... [--storage-state <file.json>]
+//                  [--scope "<css selector>"] [--theme light|dark] [--timeout <seconds>]
+//                  [--cookie name=value]... [--local-storage key=value]... [--storage-state <file.json>]
 //
 // Pages behind a login: pass the session with --cookie (repeatable) or with a
 // Playwright storage state file (--storage-state), saved after signing in.
@@ -16,7 +17,7 @@ import { spawn } from "node:child_process";
 import { pathToFileURL, fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
-const valueFlags = new Set(["--widths", "--screenshots", "--scope", "--cookie", "--storage-state"]);
+const valueFlags = new Set(["--widths", "--screenshots", "--scope", "--cookie", "--storage-state", "--theme", "--timeout", "--local-storage"]);
 const flag = (name) => {
   const i = args.indexOf(name);
   return i !== -1 && args[i + 1] ? args[i + 1] : null;
@@ -26,10 +27,14 @@ const targetArg = args.find((a, i) => !a.startsWith("--") && !valueFlags.has(arg
 const help = `Usage: node audit.mjs <url-or-html-file> [options]
 
   --widths 390,1440        Widths to measure. Widths up to 520 run as a touch phone.
-  --scope "<selector>"     Measure only inside this element.
-  --screenshots <dir>      Save the first screenful and the full page, with findings outlined.
+  --scope "<selector>"     Measure only inside this element: the piece you changed, not the app shell around it.
+  --screenshots <dir>      Save the first screenful and the full page, clean (to judge the design) and
+                           *-marked.png with findings outlined.
+  --theme light|dark       Emulate prefers-color-scheme. For themes kept in localStorage, use --local-storage.
+  --timeout <seconds>      How long to wait for each page load (default 60; a dev server's first compile is slow).
   --json                   Print the full report as JSON.
   --cookie name=value      Send a cookie with the page (repeatable): a session for pages behind a login.
+  --local-storage key=value  Set a localStorage item on the page's origin before it loads (repeatable).
   --storage-state <file>   Use a saved browser session (Playwright storage state: cookies and localStorage).
   --help                   Show this help.`;
 if (args.includes("--help") || args.includes("-h")) {
@@ -46,6 +51,12 @@ const widths = (flag("--widths") || "390,1440").split(",").map((w) => parseInt(w
 const shotsDir = flag("--screenshots") ? path.resolve(flag("--screenshots")) : null;
 if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
 const scope = flag("--scope");
+const theme = flag("--theme");
+if (theme && !["light", "dark"].includes(theme)) {
+  console.error("--theme takes light or dark.");
+  process.exit(1);
+}
+const loadTimeoutMs = (parseFloat(flag("--timeout")) || 60) * 1000;
 const targetUrl = /^https?:|^file:/i.test(targetArg) ? targetArg : pathToFileURL(path.resolve(targetArg)).href;
 
 // Session: cookies from --cookie and from a Playwright storage state; localStorage from the latter.
@@ -63,6 +74,14 @@ if (flag("--storage-state")) {
     cookies.push(cookie);
   }
   for (const o of state.origins || []) localStorageByOrigin[o.origin] = o.localStorage || [];
+}
+const extraStorage = flagAll("--local-storage").map((pair) => {
+  const eq = pair.indexOf("=");
+  return { name: pair.slice(0, eq), value: pair.slice(eq + 1) };
+});
+if (extraStorage.length && /^https?:/i.test(targetUrl)) {
+  const origin = new URL(targetUrl).origin;
+  localStorageByOrigin[origin] = [...(localStorageByOrigin[origin] || []).filter((i) => !extraStorage.some((e) => e.name === i.name)), ...extraStorage];
 }
 
 const probeSource = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "cognitive-probe.js"), "utf8");
@@ -200,12 +219,14 @@ try {
     });
   }
 
+  if (theme) await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }] });
+
   const reports = [];
   for (const width of widths) {
     const phone = width <= 520;
     await cdp.send("Emulation.setDeviceMetricsOverride", { width, height: phone ? 844 : width >= 2000 ? 1440 : 900, deviceScaleFactor: 1, mobile: phone });
     await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: phone, maxTouchPoints: 5 });
-    const loaded = cdp.once("Page.loadEventFired", 15000);
+    const loaded = cdp.once("Page.loadEventFired", loadTimeoutMs);
     await cdp.send("Page.navigate", { url: targetUrl });
     await loaded;
     await new Promise((r) => setTimeout(r, 250));
@@ -224,19 +245,26 @@ try {
 
     if (shotsDir) {
       await new Promise((r) => setTimeout(r, 100));
-      const base = path.basename(targetArg).replace(/[^a-z0-9._-]+/gi, "_").replace(/\.html?$/i, "") || "page";
-      // First screenful, then the whole scroll.
-      const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
-      report.screenshot = path.join(shotsDir, `${base}-${width}px.png`);
-      fs.writeFileSync(report.screenshot, Buffer.from(shot.data, "base64"));
-      const { cssContentSize } = await cdp.send("Page.getLayoutMetrics");
-      const full = await cdp.send("Page.captureScreenshot", {
-        format: "png",
-        captureBeyondViewport: true,
-        clip: { x: 0, y: 0, width, height: Math.min(Math.ceil(cssContentSize.height), 16000), scale: 1 },
-      });
-      report.screenshotFull = path.join(shotsDir, `${base}-${width}px-full.png`);
-      fs.writeFileSync(report.screenshotFull, Buffer.from(full.data, "base64"));
+      const base = (path.basename(targetArg).replace(/[^a-z0-9._-]+/gi, "_").replace(/\.html?$/i, "") || "page") + (theme ? `-${theme}` : "");
+      // First screenful, then the whole scroll: once with the findings outlined, then clean to judge the design.
+      const capture = async (suffix) => {
+        const shot = await cdp.send("Page.captureScreenshot", { format: "png" });
+        const first = path.join(shotsDir, `${base}-${width}px${suffix}.png`);
+        fs.writeFileSync(first, Buffer.from(shot.data, "base64"));
+        const { cssContentSize } = await cdp.send("Page.getLayoutMetrics");
+        const full = await cdp.send("Page.captureScreenshot", {
+          format: "png",
+          captureBeyondViewport: true,
+          clip: { x: 0, y: 0, width, height: Math.min(Math.ceil(cssContentSize.height), 16000), scale: 1 },
+        });
+        const whole = path.join(shotsDir, `${base}-${width}px-full${suffix}.png`);
+        fs.writeFileSync(whole, Buffer.from(full.data, "base64"));
+        return [first, whole];
+      };
+      [report.screenshotMarked, report.screenshotFullMarked] = await capture("-marked");
+      await cdp.send("Runtime.evaluate", { expression: `document.querySelectorAll("[data-cog-overlay]").forEach((el) => el.remove())` });
+      await new Promise((r) => setTimeout(r, 50));
+      [report.screenshot, report.screenshotFull] = await capture("");
     }
     reports.push(report);
   }
@@ -245,7 +273,8 @@ try {
   if (jsonOnly) {
     console.log(JSON.stringify({ url: targetUrl, reports }, null, 2));
   } else {
-    console.log(`\nCognitive probe — ${targetUrl}`);
+    console.log(`\nCognitive probe — ${targetUrl}${theme ? ` (${theme})` : ""}`);
+    if (!scope) console.log("Measured the whole page, app shell included. To judge only the piece you changed, pass --scope \"<selector>\".");
     for (const r of reports) printReport(r);
     console.log("\nThese are measurements, not verdicts: a motivated design choice outranks a note.\n");
   }
