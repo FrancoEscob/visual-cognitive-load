@@ -55,7 +55,9 @@ Look for **clusters of tells**, not isolated single words, so you remove model r
 
 ### Gen-2 Tells (Subtle Modern Model Habits)
 - **Self-congratulatory virtue words:** calling the product *honest, calm, quiet, thoughtful, intentional, steady, genuinely, simply*. Show it with a fact; never self-certify.
-- **Mind-verbs on inanimate UI:** *"The dashboard knows / understands / decides"* -> use literal tool verbs (*"filters"*, *"flags"*, *"sorts"*).
+- **Mind-verbs on inanimate UI:** *"The dashboard knows / understands / decides"* -> use literal tool verbs (*"filters"*, *"flags"*, *"sorts"*). Same for physical verbs: *"hand the browser a URL"* -> *"the browser fetches the URL"*; *"the token holds"* -> *"the token is stored"*.
+- **Paragraph-joint tics** (from [Vercel's writing guidelines](https://github.com/vercel-labs/writing-guidelines)): recap openers (*"Now that we've set this up…"*, *"With this in place…"*) -> pivot straight to the next point; stop-start fragments that split one idea (*"It used to be manual. Now it's automatic. That saves time."*) -> one sentence; spec-sheet voice (*"provides"*, *"is configurable"*, *"is explicitly labeled"*) -> say what the person does or gets; template framing borrowed from nowhere (*"The question most teams face is whether…"*) -> take the angle from this product.
+- **Pressure and vague quantity words:** *easy, simple, quick, just, very, really* put pressure on the reader or pad the line -> describe the concrete effort (*"one click"*, *"default settings"*). *Significantly, many, often, near-zero, sub-second* -> give the figure, or cut the claim.
 - **Repeated structural tics:** strips of 3–4 invented KPI figures under the hero; repeated `"X. Y."` two-fragment headings or number-pair headings (*"Four projects, four problems"*); negation lists (*"No forms, no setup, no waiting"* — keep at most one verifiable refusal near a CTA); deferred subjects / teaser reveals (*"The result? 3x faster"*, *"The Silent Killer: Slow Builds"*); essay headers (*"Overview"*, *"Key Takeaways"*); bullets used to write a causal argument (keep `because/so` reasoning in short prose); process talk (*"Below, you'll find..."*); apologetic `"Sample data"` labels; or a hand-tuned hero sitting above stock generic errors.
 - **Two-tone heading hygiene:** if a heading dims its second half (`.muted`), end the first half cleanly as a complete clause rather than splitting one run-on sentence by color.
 
@@ -74,3 +76,4 @@ Read all visible text on the screen in isolation (stripped of layout):
 1. **Rival-swap check:** paste a competitor's name into the headline and section headers — if a line still reads true, rewrite it from real product facts.
 2. **Deletion check:** cut every word that neither clarifies state nor helps the user act.
 3. **Human-read-aloud check:** fix any remaining AI-tell cluster or over-corrected robotic cadence before shipping.
+4. **Second-read check:** read each line once at speaking pace. If you had to re-read it to parse it, name who acts, what they do, and what happens.
