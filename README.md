@@ -18,20 +18,40 @@ Combina criterio operativo y medición real en navegador:
 | `skill/visual-cognitive-load/SKILL.md` | Protocolo principal (5 modos, 5 capas, Surface Intent, pruebas de contrato, pisos medibles y sonda). |
 | `skill/visual-cognitive-load/references/` | Referencias por dominio: `dashboards-and-tables.md`, `interactions-and-flows.md`, `ui-copy-unslop.md`, `anti-generic-maya.md`, `ai-ui-traps.md`, `cognitive-science.md`. |
 | `skill/visual-cognitive-load/scripts/` | Sonda DOM cero dependencias (`audit.mjs` + `cognitive-probe.js`). |
-| `historial/` | Evolución de V1 a V5 (`V5-DISENO.md`, `HISTORIA.md`, `DISCUSION-V2.md`, `RONDA-4.md`). |
+| `historial/` | Evolución de V1 a V6 (`V5-DISENO.md`, `HISTORIA.md`, `DISCUSION-V2.md`, `RONDA-4.md`). La V6 suma las pruebas de contrato y la sonda con capturas limpias, tema y alcance. |
 | `research/` | Síntesis de fuentes (`enrico-tartarotti/distilled-insights.md`, `skills-sh/distilled-skills-sh.md`, guías y dossier original). |
 
 ## Instalación
 
 ```bash
 git clone https://github.com/FrancoEscob/visual-cognitive-load.git ~/Projects/visual-cognitive-load
+S=~/Projects/visual-cognitive-load/skill/visual-cognitive-load
 
-# Claude Code
-ln -s ~/Projects/visual-cognitive-load/skill/visual-cognitive-load ~/.claude/skills/visual-cognitive-load
-
-# Codex / Antigravity / otros agentes que leen .agents/skills
-ln -s ~/Projects/visual-cognitive-load/skill/visual-cognitive-load ~/.codex/skills/visual-cognitive-load
+ln -s "$S" ~/.claude/skills/visual-cognitive-load          # Claude Code
+ln -s "$S" ~/.agents/skills/visual-cognitive-load          # Codex, Grok Build y Gemini CLI
+ln -s "$S" ~/.gemini/config/skills/visual-cognitive-load   # Antigravity
 ```
+
+En Windows (PowerShell), lo mismo con enlaces de carpeta, que no piden permisos de administrador:
+
+```powershell
+git clone https://github.com/FrancoEscob/visual-cognitive-load.git $HOME\Projects\visual-cognitive-load
+$S = "$HOME\Projects\visual-cognitive-load\skill\visual-cognitive-load"
+foreach ($d in "$HOME\.claude\skills", "$HOME\.agents\skills", "$HOME\.gemini\config\skills") {
+  New-Item -ItemType Directory -Force $d | Out-Null
+  cmd /c mklink /J "$d\visual-cognitive-load" "$S"
+}
+```
+
+Para actualizar: `git pull` en el repo; los agentes ven el cambio solos.
+
+### Skills que la acompañan (opcionales)
+
+La skill funciona sola. Si además instalás estas, les pasa los trabajos especializados (movimiento, gestos, demos de producto, accesibilidad estática) y, si alguna contradice sus reglas de jerarquía o de texto, manda esta:
+
+- [emilkowalski/skills](https://github.com/emilkowalski/skills): `animate`, `remove-animations`, `choreograph`, `gestures`, `emil-design-eng`, `mobile-native`, `break-ui`.
+- [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills): `web-design-guidelines`, `vercel-composition-patterns`, `vercel-react-view-transitions`.
+- [benjitaylor/skills](https://github.com/benjitaylor/skills): `stageshow`.
 
 ### Uso de la sonda DOM
 
