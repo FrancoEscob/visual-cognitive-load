@@ -1,4 +1,4 @@
-# visual-cognitive-load (V6)
+# visual-cognitive-load
 
 Skill de diseño de interfaces y microcopy para agentes de código (Claude Code, Codex, Antigravity, Cursor) enfocada en reducir **carga cognitiva extrínseca** sin empujar a plantillas genéricas de IA.
 
@@ -18,8 +18,6 @@ Combina criterio operativo y medición real en navegador:
 | `skill/visual-cognitive-load/SKILL.md` | Protocolo principal (5 modos, 5 capas, Surface Intent, pruebas de contrato, pisos medibles y sonda). |
 | `skill/visual-cognitive-load/references/` | Referencias por dominio: `dashboards-and-tables.md`, `interactions-and-flows.md`, `ui-copy-unslop.md`, `anti-generic-maya.md`, `ai-ui-traps.md`, `cognitive-science.md`. |
 | `skill/visual-cognitive-load/scripts/` | Sonda DOM cero dependencias (`audit.mjs` + `cognitive-probe.js`). |
-| `historial/` | Evolución de V1 a V6 (`V5-DISENO.md`, `HISTORIA.md`, `DISCUSION-V2.md`, `RONDA-4.md`). La V6 suma las pruebas de contrato y la sonda con capturas limpias, tema y alcance. |
-| `research/` | Síntesis de fuentes (`enrico-tartarotti/distilled-insights.md`, `skills-sh/distilled-skills-sh.md`, guías y dossier original). |
 
 ## Instalación
 
@@ -68,3 +66,7 @@ node skill/visual-cognitive-load/scripts/audit.mjs <url-o-archivo> \
 `--screenshots` guarda cada captura dos veces: limpia, para juzgar el diseño, y `*-marked.png`, con los hallazgos marcados. `--scope` mide solo la pieza que cambiaste. `--timeout` (60 s por defecto) da margen al primer render de un servidor de desarrollo, y `--json` devuelve el informe completo.
 
 Para páginas detrás de login, pasá `--cookie name=value` o `--storage-state <playwright-state.json>`. Si el tema de la app se guarda en localStorage, usá `--local-storage clave=valor`.
+
+## Licencia
+
+MIT. Ver [`LICENSE`](LICENSE).
